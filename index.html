@@ -250,7 +250,7 @@
 
 <script>
 (() => {
-    const STORAGE_KEY = 'zixeus_endless_v11';
+    const STORAGE_KEY = 'zixeus_endless_v12';
     const AVATAR_FILES = ['avatar-zixeus.png', '14359.png', '14349_2.jpg', '14349.jpg'];
     const SHIP_FILES = ['zixeus-ship.png', '14352.png'];
 
@@ -394,12 +394,102 @@
         notify(`Trophy unlocked: ${label}`);
     }
 
+    // Flood-fill background removal from outer edges so white ship highlights stay intact
+    function buildCutoutCanvas(img) {
+        try {
+            const c = document.createElement('canvas');
+            const w = img.naturalWidth || img.width;
+            const h = img.naturalHeight || img.height;
+            if (!w || !h) return null;
+            c.width = w; c.height = h;
+            const g = c.getContext('2d');
+            g.drawImage(img, 0, 0);
+            const data = g.getImageData(0, 0, w, h);
+            const px = data.data;
+
+            const corners = [
+                0,
+                (w - 1) * 4,
+                (h - 1) * w * 4,
+                ((h - 1) * w + (w - 1)) * 4
+            ];
+            let bgR = 0, bgG = 0, bgB = 0, samples = 0;
+            corners.forEach(i => {
+                if (px[i + 3] > 200) {
+                    bgR += px[i]; bgG += px[i + 1]; bgB += px[i + 2]; samples++;
+                }
+            });
+            if (!samples) return c;
+            bgR /= samples; bgG /= samples; bgB /= samples;
+            // Only key out bright/near-white or solid flat outer backgrounds
+            if (bgR < 205 || bgG < 205 || bgB < 205) return c;
+
+            const total = w * h;
+            const visited = new Uint8Array(total);
+            const queue = new Int32Array(total);
+            let head = 0, tail = 0;
+
+            const isBg = idx => {
+                const p = idx * 4;
+                if (px[p + 3] < 16) return true;
+                const dr = Math.abs(px[p] - bgR);
+                const dg = Math.abs(px[p + 1] - bgG);
+                const db = Math.abs(px[p + 2] - bgB);
+                return (dr + dg + db) < 62 && px[p] > 195 && px[p + 1] > 195 && px[p + 2] > 195;
+            };
+
+            const push = idx => {
+                if (idx >= 0 && idx < total && !visited[idx] && isBg(idx)) {
+                    visited[idx] = 1;
+                    queue[tail++] = idx;
+                }
+            };
+
+            for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+            for (let y = 0; y < h; y++) { push(y * w); push(y * w + (w - 1)); }
+
+            while (head < tail) {
+                const cur = queue[head++];
+                const x = cur % w;
+                if (x > 0) push(cur - 1);
+                if (x < w - 1) push(cur + 1);
+                if (cur >= w) push(cur - w);
+                if (cur < total - w) push(cur + w);
+            }
+
+            for (let i = 0; i < total; i++) {
+                if (visited[i]) {
+                    px[i * 4 + 3] = 0;
+                } else {
+                    const p = i * 4;
+                    const nearEdge =
+                        (i % w > 0 && visited[i - 1]) ||
+                        (i % w < w - 1 && visited[i + 1]) ||
+                        (i >= w && visited[i - w]) ||
+                        (i < total - w && visited[i + w]);
+                    if (nearEdge && px[p] > 215 && px[p + 1] > 215 && px[p + 2] > 215) {
+                        px[p + 3] = Math.round(px[p + 3] * 0.25);
+                    }
+                }
+            }
+            g.putImageData(data, 0, 0);
+            return c;
+        } catch {
+            return null;
+        }
+    }
+
     const spriteCache = {};
-    function loadSprite(name, onReady) {
+    function loadSprite(name, onReady, withCutout = false) {
         if (spriteCache[name]) return spriteCache[name];
         const img = new Image();
         img.ready = false;
-        img.onload = () => { img.ready = true; if (onReady) onReady(name); };
+        img.cutout = null;
+        img.onload = () => {
+            img.ready = true;
+            if (withCutout) img.cutout = buildCutoutCanvas(img);
+            if (onReady) onReady(name);
+        };
         img.onerror = () => { img.ready = false; };
         img.src = name;
         spriteCache[name] = img;
@@ -414,20 +504,20 @@
             avatarReady = true; avatarFileName = f;
             el('avatar-img').src = f; el('top-profile-img').src = f;
             syncUI();
-        });
+        }, false);
         img.addEventListener('error', () => tryAvatar(idx + 1), { once: true });
     }
     tryAvatar(0);
 
-    let shipImg = loadSprite(SHIP_FILES[0]);
+    let shipImg = loadSprite(SHIP_FILES[0], null, true);
     function tryShip(idx = 0) {
         if (idx >= SHIP_FILES.length) return;
         const f = SHIP_FILES[idx];
-        const img = loadSprite(f, () => { shipImg = img; syncUI(); });
+        const img = loadSprite(f, () => { shipImg = img; syncUI(); }, true);
         img.addEventListener('error', () => tryShip(idx + 1), { once: true });
     }
     tryShip(0);
-    BOSS_ROSTER.forEach(b => loadSprite(b.sprite));
+    BOSS_ROSTER.forEach(b => loadSprite(b.sprite, null, false));
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -490,7 +580,7 @@
         document.querySelectorAll('#diff-row .btn').forEach(b => b.classList.toggle('active', b.dataset.diff === profile.diff));
 
         el('profile-summary').innerHTML = `
-            Ship: <strong>${shipImg.ready ? 'zixeus-ship.png' : 'Fallback'}</strong> • BG: <strong>${BG_SKINS[profile.equipped.bg].label}</strong><br>
+            Ship: <strong>${shipImg.ready ? (shipImg.cutout ? 'Cutout Ready' : 'Soft Blend') : 'Fallback'}</strong> • BG: <strong>${BG_SKINS[profile.equipped.bg].label}</strong><br>
             Record: <strong>${profile.bestScore} PTS</strong> (Sector ${profile.bestSector}) • Bosses every 3 sectors
         `;
         syncAudioButtons();
@@ -535,7 +625,7 @@
         const hp = 22 + bossCycle * 10;
         boss = {
             name: cfg.name, trophy: cfg.trophy, label: cfg.label, color: cfg.color, sprite: cfg.sprite,
-            x: canvas.width / 2, y: 158, r: 54, vx: 1.7 + Math.min(1.6, bossCycle * 0.35),
+            x: canvas.width / 2, y: 162, r: 58, vx: 1.7 + Math.min(1.6, bossCycle * 0.35),
             hp, maxHp: hp, pulse: Math.max(66, 98 - bossCycle * 8), pulseTimer: 0, flash: 0
         };
         bossCycle++;
@@ -719,8 +809,8 @@
         if (!playing || paused || surge < 100) return;
         surge = 0;
         heroAnim.state = 'surgeJump'; heroAnim.timer = 38; heroAnim.maxTimer = 38;
-        rings.push({ x: heroAnim.x, y: canvas.height - 54, r: 16, maxR: 120, life: 1, color: '#ffd700' });
-        spawnTapEffect(heroAnim.x, canvas.height - 54, '#ffd700');
+        rings.push({ x: heroAnim.x, y: canvas.height - 58, r: 16, maxR: 120, life: 1, color: '#ffd700' });
+        spawnTapEffect(heroAnim.x, canvas.height - 58, '#ffd700');
         playSfx(240, 60, 0.5, 'sawtooth', 0.24);
         if (boss) {
             boss.hp = Math.max(0, boss.hp - 10); boss.flash = 1; score += 18;
@@ -738,7 +828,7 @@
         const rect = canvas.getBoundingClientRect();
         const x = e.clientX - rect.left, y = e.clientY - rect.top;
         heroAnim.aimX = x;
-        const ox = heroAnim.x, oy = canvas.height - 56;
+        const ox = heroAnim.x, oy = canvas.height - 60;
 
         if (boss && Math.hypot(boss.x - x, boss.y - y) <= boss.r + 18) {
             boss.hp -= 1; boss.flash = 1; score += Math.round(4 * DIFFS[profile.diff].mult);
@@ -813,31 +903,47 @@
 
     function drawZixeusShip() {
         const w = canvas.width, h = canvas.height;
-        const baseY = h - 54;
+        const baseY = h - 58;
         let bobY = 0, tilt = 0;
 
         if (heroAnim.state === 'surgeJump') {
             const p = heroAnim.timer / Math.max(1, heroAnim.maxTimer);
-            bobY = -Math.sin(p * Math.PI) * 52; tilt = Math.sin(p * Math.PI * 2) * 0.25;
+            bobY = -Math.sin(p * Math.PI) * 52; tilt = Math.sin(p * Math.PI * 2) * 0.22;
         } else if (heroAnim.state === 'dance') {
-            bobY = -Math.abs(Math.sin(performance.now() * 0.014)) * 12; tilt = Math.sin(performance.now() * 0.014) * 0.2;
+            bobY = -Math.abs(Math.sin(performance.now() * 0.014)) * 12; tilt = Math.sin(performance.now() * 0.014) * 0.18;
         } else if (heroAnim.state === 'sadWalk') {
             heroAnim.x += heroAnim.dir * 1.1;
             if (heroAnim.x < 48 || heroAnim.x > w - 48) heroAnim.dir *= -1;
             tilt = heroAnim.dir * 0.14;
         } else {
-            const targetX = Math.max(54, Math.min(w - 54, heroAnim.aimX || w / 2));
+            const targetX = Math.max(58, Math.min(w - 58, heroAnim.aimX || w / 2));
             heroAnim.x += (targetX - heroAnim.x) * 0.09; bobY = Math.sin(performance.now() * 0.005) * 2.5;
         }
 
+        const accent = ORB_SKINS[profile.equipped.orb]?.color || '#00f0ff';
         ctx.save();
         ctx.translate(heroAnim.x, baseY + bobY); ctx.rotate(tilt);
 
-        if (shipImg.ready) {
-            ctx.drawImage(shipImg, -46, -46, 92, 92);
+        // Soft thruster glow under the ship
+        const glow = ctx.createRadialGradient(0, 26, 2, 0, 26, 44);
+        glow.addColorStop(0, accent + '66');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.ellipse(0, 26, 44, 18, 0, 0, Math.PI * 2); ctx.fill();
+
+        if (shipImg.ready && shipImg.cutout) {
+            ctx.shadowColor = accent;
+            ctx.shadowBlur = 14;
+            ctx.drawImage(shipImg.cutout, -52, -52, 104, 104);
+            ctx.shadowBlur = 0;
+        } else if (shipImg.ready) {
+            ctx.save();
+            ctx.beginPath(); ctx.ellipse(0, 0, 34, 46, 0, 0, Math.PI * 2); ctx.clip();
+            ctx.drawImage(shipImg, -50, -50, 100, 100);
+            ctx.restore();
         } else {
             ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(28, 22); ctx.lineTo(0, 12); ctx.lineTo(-28, 22); ctx.closePath();
-            ctx.fillStyle = '#e2e8f0'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#00f0ff'; ctx.stroke();
+            ctx.fillStyle = '#e2e8f0'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = accent; ctx.stroke();
         }
 
         if (heroAnim.timer > 0) { heroAnim.timer--; if (heroAnim.timer === 0 && playing) heroAnim.state = 'idle'; }
@@ -849,18 +955,45 @@
         const img = spriteCache[boss.sprite];
         ctx.save();
         ctx.translate(boss.x, boss.y);
+
+        // Bubble aura & glass sphere
+        const aura = ctx.createRadialGradient(0, 0, boss.r * 0.4, 0, 0, boss.r + 18);
+        aura.addColorStop(0, boss.color + '28');
+        aura.addColorStop(0.75, boss.color + '55');
+        aura.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath(); ctx.arc(0, 0, boss.r + 18, 0, Math.PI * 2); ctx.fill();
+
         if (img && img.ready) {
-            ctx.drawImage(img, -64, -64, 128, 128);
+            ctx.save();
+            ctx.beginPath(); ctx.arc(0, 0, boss.r, 0, Math.PI * 2); ctx.clip();
+            const bg = ctx.createRadialGradient(-boss.r * 0.25, -boss.r * 0.3, 6, 0, 0, boss.r * 1.1);
+            bg.addColorStop(0, '#1e293b');
+            bg.addColorStop(1, '#090d1c');
+            ctx.fillStyle = bg; ctx.fillRect(-boss.r, -boss.r, boss.r * 2, boss.r * 2);
+            ctx.drawImage(img, -boss.r - 4, -boss.r - 12, (boss.r + 4) * 2, (boss.r + 12) * 2);
+
+            // Subtle bubble highlight
+            const sheen = ctx.createRadialGradient(-boss.r * 0.35, -boss.r * 0.4, 2, -boss.r * 0.2, -boss.r * 0.2, boss.r * 0.9);
+            sheen.addColorStop(0, 'rgba(255,255,255,0.34)');
+            sheen.addColorStop(0.45, 'rgba(255,255,255,0.06)');
+            sheen.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = sheen; ctx.fillRect(-boss.r, -boss.r, boss.r * 2, boss.r * 2);
+
             if (boss.flash > 0) {
-                ctx.globalAlpha = boss.flash * 0.55;
-                ctx.beginPath(); ctx.arc(0, 0, boss.r, 0, Math.PI * 2);
-                ctx.fillStyle = '#fff'; ctx.fill();
+                ctx.fillStyle = `rgba(255,255,255,${boss.flash * 0.55})`;
+                ctx.fillRect(-boss.r, -boss.r, boss.r * 2, boss.r * 2);
             }
+            ctx.restore();
         } else {
             ctx.beginPath(); ctx.arc(0, 0, boss.r, 0, Math.PI * 2);
             ctx.fillStyle = boss.flash > 0 ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.12)';
-            ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = boss.color; ctx.stroke();
+            ctx.fill();
         }
+
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = boss.color;
+        ctx.beginPath(); ctx.arc(0, 0, boss.r, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
     }
 
@@ -876,7 +1009,7 @@
                 if (boss.flash > 0) boss.flash = Math.max(0, boss.flash - 0.12);
                 if (++boss.pulseTimer >= boss.pulse) {
                     boss.pulseTimer = 0;
-                    targets.push({ x: boss.x, y: boss.y + boss.r * 0.7, vy: d.speed + 0.75, vx: (Math.random() - 0.5) * 1.2, r: 17, type: 'hazard', color: '#ff3b5c' });
+                    targets.push({ x: boss.x, y: boss.y + boss.r * 0.75, vy: d.speed + 0.75, vx: (Math.random() - 0.5) * 1.2, r: 17, type: 'hazard', color: '#ff3b5c' });
                 }
             } else if (++spawnTimer >= Math.max(18, d.spawn - sector * 1.8)) {
                 spawnTimer = 0;
