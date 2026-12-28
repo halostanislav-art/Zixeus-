@@ -17,8 +17,7 @@
             position: relative; width: 100%; max-width: 480px; height: 100%; max-height: 860px;
             box-shadow: 0 0 50px rgba(0, 240, 255, 0.15); overflow: hidden; background: #090d16;
         }
-        canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
-        #bot-trap { position: absolute; left: -9999px; opacity: 0; }
+        canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
         .overlay {
             position: absolute; inset: 0;
             background: radial-gradient(circle at center, rgba(15, 23, 42, 0.88), rgba(3, 4, 7, 0.96));
@@ -79,7 +78,6 @@
     </style>
 </head>
 <body>
-<button id="bot-trap" tabindex="-1" aria-hidden="true">Claim Reward</button>
 <div id="game-container">
     <canvas id="gameCanvas"></canvas>
 
@@ -149,9 +147,6 @@
 </div>
 
 <script>
-    let isBotFlagged = false;
-    document.getElementById('bot-trap').addEventListener('click', () => { isBotFlagged = true; });
-
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const startMenu = document.getElementById('start-menu');
@@ -170,28 +165,248 @@
     const surgeBtn = document.getElementById('surge-btn');
     const surgePct = document.getElementById('surge-pct');
 
-    let selectedChar = 'aetheron', selectedEnv = 'spire';
-    let sfxEnabled = true, musicEnabled = true, isPlaying = false;
-    let score = 0, level = 1, levelProgress = 0, levelGoal = 12;
-    let combo = 0, maxCombo = 0, lives = 3, surgeCharge = 0;
+    let selectedChar = 'aetheron';
+    let selectedEnv = 'spire';
+    let sfxEnabled = true;
+    let musicEnabled = true;
+    let isPlaying = false;
 
-    let bestScore = parseInt(localStorage.getItem('zixeus_orig_score')) || 0;
-    let bestLevel = parseInt(localStorage.getItem('zixeus_orig_level')) || 1;
+    let score = 0;
+    let level = 1;
+    let levelProgress = 0;
+    let levelGoal = 12;
+    let combo = 0;
+    let maxCombo = 0;
+    let lives = 3;
+    let surgeCharge = 0;
+
+    let bestScore = parseInt(localStorage.getItem('zixeus_orig_score'), 10) || 0;
+    let bestLevel = parseInt(localStorage.getItem('zixeus_orig_level'), 10) || 1;
     const menuBest = document.getElementById('menu-best');
     const gameoverBest = document.getElementById('gameover-best');
-    const updateBestLabels = () => {
-        const text = `RECORD: SECTOR ${bestLevel} • ${bestScore} PTS`; menuBest.textContent = text; gameoverBest.textContent = `BEST: SECTOR ${bestLevel} • ${bestScore} PTS`; }; updateBestLabels();  let targets = [], bolts = [], particles = [], bgElements = [], spawnTimer = 0, screenShake = 0;  function initBgElements() { bgElements = Array.from({ length: 25 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, size: 1 + Math.random() * 2.5, speed: 0.2 + Math.random() * 0.6, alpha: 0.1 + Math.random() * 0.4 })); } function resizeCanvas() { const c = document.getElementById('game-container'); canvas.width = c.clientWidth; canvas.height = c.clientHeight; initBgElements(); } window.addEventListener('resize', resizeCanvas); resizeCanvas();  const AudioCtx = window.AudioContext \vert{}\vert{} window.webkitAudioContext; let audioCtx, musicInterval, noteStep = 0; function initAudio() { if (!audioCtx) audioCtx = new AudioCtx(); if (audioCtx.state === 'suspended') audioCtx.resume(); } function stopAmbientMusic() { if (musicInterval) clearInterval(musicInterval); } function startAmbientMusic() { stopAmbientMusic(); if (!musicEnabled) return; const scales = { spire: [261.63, 293.66, 329.63, 392, 440], grid: [220, 261.63, 293.66, 329.63, 392], core: [146.83, 174.61, 196, 220, 261.63] }; const pattern = [0, 2, 4, 2, 1, 3, 4, 2]; musicInterval = setInterval(() => { if (!isPlaying \vert{}\vert{} !musicEnabled \vert{}\vert{} !audioCtx) return; const now = audioCtx.currentTime; const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(scales[selectedEnv][pattern[noteStep++ \% pattern.length]], now); gain.gain.setValueAtTime(0.03, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.65); }, Math.max(320, 560 - level * 20)); } function playSound(freqStart, freqEnd, dur, type = 'triangle', vol = 0.16) { if (!sfxEnabled \vert{}\vert{} !audioCtx) return; const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freqStart, now); osc.frequency.exponentialRampToValueAtTime(freqEnd, now + dur); gain.gain.setValueAtTime(vol, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + dur); }  document.querySelectorAll('#char-options .opt-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#char-options .opt-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); selectedChar = btn.dataset.char; })); document.querySelectorAll('#env-options .opt-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#env-options .opt-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); selectedEnv = btn.dataset.env; initBgElements(); })); musicToggle.addEventListener('click', e => { e.stopPropagation(); musicEnabled = !musicEnabled; musicToggle.classList.toggle('muted', !musicEnabled); musicEnabled && isPlaying ? startAmbientMusic() : stopAmbientMusic(); }); sfxToggle.addEventListener('click', e => { e.stopPropagation(); sfxEnabled = !sfxEnabled; sfxToggle.classList.toggle('muted', !sfxEnabled); });  function showBanner(title, sub) { bannerTitle.textContent = title; bannerSub.textContent = sub; levelBanner.classList.add('show'); setTimeout(() => levelBanner.classList.remove('show'), 1200); }  function updateHud() { scoreDisplay.textContent = score; levelBadge.textContent = `SECTOR ${level}`;
+
+    function updateBestLabels() {
+        const text = `RECORD: SECTOR ${bestLevel} • ${bestScore} PTS`;
+        menuBest.textContent = text;
+        gameoverBest.textContent = `BEST: SECTOR ${bestLevel} • ${bestScore} PTS`;
+    }
+    updateBestLabels();
+
+    let targets = [];
+    let bolts = [];
+    let particles = [];
+    let bgElements = [];
+    let spawnTimer = 0;
+    let screenShake = 0;
+    let bannerTimeout = null;
+
+    function initBgElements() {
+        bgElements = Array.from({ length: 25 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            size: 1 + Math.random() * 2.5,
+            speed: 0.2 + Math.random() * 0.6,
+            alpha: 0.1 + Math.random() * 0.4
+        }));
+    }
+
+    function resizeCanvas() {
+        const container = document.getElementById('game-container');
+        canvas.width = container.clientWidth || 480;
+        canvas.height = container.clientHeight || 800;
+        initBgElements();
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    let musicInterval = null;
+    let noteStep = 0;
+
+    function initAudio() {
+        if (!AudioCtx) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+
+    function stopAmbientMusic() {
+        if (musicInterval) {
+            clearInterval(musicInterval);
+            musicInterval = null;
+        }
+    }
+
+    function startAmbientMusic() {
+        stopAmbientMusic();
+        if (!musicEnabled || !audioCtx) return;
+        const scales = {
+            spire: [261.63, 293.66, 329.63, 392, 440],
+            grid: [220, 261.63, 293.66, 329.63, 392],
+            core: [146.83, 174.61, 196, 220, 261.63]
+        };
+        const pattern = [0, 2, 4, 2, 1, 3, 4, 2];
+        musicInterval = setInterval(() => {
+            if (!isPlaying || !musicEnabled || !audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(scales[selectedEnv][pattern[noteStep++ % pattern.length]], now);
+            gain.gain.setValueAtTime(0.03, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.65);
+        }, Math.max(320, 560 - level * 20));
+    }
+
+    function playSound(freqStart, freqEnd, dur, type = 'triangle', vol = 0.16) {
+        if (!sfxEnabled || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+    }
+
+    document.querySelectorAll('#char-options .opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#char-options .opt-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedChar = btn.dataset.char;
+        });
+    });
+
+    document.querySelectorAll('#env-options .opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#env-options .opt-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedEnv = btn.dataset.env;
+            initBgElements();
+        });
+    });
+
+    musicToggle.addEventListener('click', e => {
+        e.stopPropagation();
+        musicEnabled = !musicEnabled;
+        musicToggle.classList.toggle('muted', !musicEnabled);
+        if (musicEnabled && isPlaying) {
+            initAudio();
+            startAmbientMusic();
+        } else {
+            stopAmbientMusic();
+        }
+    });
+
+    sfxToggle.addEventListener('click', e => {
+        e.stopPropagation();
+        sfxEnabled = !sfxEnabled;
+        sfxToggle.classList.toggle('muted', !sfxEnabled);
+    });
+
+    function showBanner(title, sub) {
+        bannerTitle.textContent = title;
+        bannerSub.textContent = sub;
+        levelBanner.classList.add('show');
+        if (bannerTimeout) clearTimeout(bannerTimeout);
+        bannerTimeout = setTimeout(() => levelBanner.classList.remove('show'), 1200);
+    }
+
+    function updateHud() {
+        scoreDisplay.textContent = score;
+        levelBadge.textContent = `SECTOR ${level}`;
         livesDisplay.textContent = '⚡'.repeat(Math.max(0, lives));
-        comboDisplay.textContent = `${combo}x ⚡`; comboDisplay.style.opacity = combo >= 2 ? '1' : '0'; progressBar.style.width = `${Math.min(100, (levelProgress / levelGoal) * 100)}%`;
-        surgePct.textContent = `${Math.min(100, surgeCharge)}\%`; surgeBtn.classList.toggle('ready', surgeCharge >= 100); }  function spawnParticles(x, y, color, count = 10) { for (let i = 0; i < count; i++) { const a = Math.random() * Math.PI * 2, s = 1.5 + Math.random() * 4; particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color }); } }  function startGame() { if (isBotFlagged) return; initAudio(); score = 0; level = 1; levelProgress = 0; levelGoal = 12; combo = 0; maxCombo = 0; lives = 3; surgeCharge = 0; targets = []; bolts = []; particles = []; spawnTimer = 0; isPlaying = true; startMenu.classList.add('hidden'); gameoverMenu.classList.add('hidden'); hud.classList.remove('hidden'); surgeBtn.classList.remove('hidden'); updateHud(); showBanner('SECTOR 1', 'IGNITION'); startAmbientMusic(); }  function endGame() { isPlaying = false; stopAmbientMusic(); if (score > bestScore \vert{}\vert{} (score === bestScore && level > bestLevel)) { bestScore = score; bestLevel = level; localStorage.setItem('zixeus_orig_score', bestScore); localStorage.setItem('zixeus_orig_level', bestLevel); } updateBestLabels(); document.getElementById('final-score').textContent = score; document.getElementById('final-stats').textContent = `Sector ${level} • Max Streak: ${maxCombo}x`; hud.classList.add('hidden'); surgeBtn.classList.add('hidden'); gameoverMenu.classList.remove('hidden'); }  document.getElementById('start-btn').addEventListener('click', startGame); document.getElementById('restart-btn').addEventListener('click', startGame); document.getElementById('share-btn').addEventListener('click', async () => { const msg = `ZIXEUS: ${score} PTS (Sector ${level}, Max Streak${maxCombo}x)`;
-        try { await navigator.clipboard.writeText(msg); alert('Skóre skopírované!'); } catch { alert(msg); }
+        comboDisplay.textContent = `${combo}x ⚡`;
+        comboDisplay.style.opacity = combo >= 2 ? '1' : '0';
+        progressBar.style.width = `${Math.min(100, (levelProgress / levelGoal) * 100)}%`;
+        surgePct.textContent = `${Math.min(100, surgeCharge)}%`;
+        surgeBtn.classList.toggle('ready', surgeCharge >= 100);
+    }
+
+    function spawnParticles(x, y, color, count = 10) {
+        for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const s = 1.5 + Math.random() * 4;
+            particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color });
+        }
+    }
+
+    function startGame() {
+        initAudio();
+        score = 0;
+        level = 1;
+        levelProgress = 0;
+        levelGoal = 12;
+        combo = 0;
+        maxCombo = 0;
+        lives = 3;
+        surgeCharge = 0;
+        targets = [];
+        bolts = [];
+        particles = [];
+        spawnTimer = 0;
+        isPlaying = true;
+        startMenu.classList.add('hidden');
+        gameoverMenu.classList.add('hidden');
+        hud.classList.remove('hidden');
+        surgeBtn.classList.remove('hidden');
+        updateHud();
+        showBanner('SECTOR 1', 'IGNITION');
+        startAmbientMusic();
+    }
+
+    function endGame() {
+        isPlaying = false;
+        stopAmbientMusic();
+        if (score > bestScore || (score === bestScore && level > bestLevel)) {
+            bestScore = score;
+            bestLevel = level;
+            try {
+                localStorage.setItem('zixeus_orig_score', String(bestScore));
+                localStorage.setItem('zixeus_orig_level', String(bestLevel));
+            } catch (_) {}
+        }
+        updateBestLabels();
+        document.getElementById('final-score').textContent = score;
+        document.getElementById('final-stats').textContent = `Sector ${level} • Max Streak: ${maxCombo}x`;
+        hud.classList.add('hidden');
+        surgeBtn.classList.add('hidden');
+        gameoverMenu.classList.remove('hidden');
+    }
+
+    document.getElementById('start-btn').addEventListener('click', startGame);
+    document.getElementById('restart-btn').addEventListener('click', startGame);
+
+    document.getElementById('share-btn').addEventListener('click', () => {
+        const msg = `ZIXEUS: ${score} PTS (Sector ${level}, Max Streak ${maxCombo}x)`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(msg)
+                .then(() => alert('Skóre skopírované!'))
+                .catch(() => alert(msg));
+        } else {
+            alert(msg);
+        }
     });
 
     surgeBtn.addEventListener('click', e => {
         e.stopPropagation();
         if (surgeCharge < 100 || !isPlaying) return;
-        surgeCharge = 0; screenShake = 14; playSound(240, 60, 0.5, 'sawtooth', 0.25);
-        targets.filter(t => t.type !== 'hazard').forEach(t => { score += 2; spawnParticles(t.x, t.y, '#ffd700', 12); });
+        surgeCharge = 0;
+        screenShake = 14;
+        playSound(240, 60, 0.5, 'sawtooth', 0.25);
+        targets.filter(t => t.type !== 'hazard').forEach(t => {
+            score += 2;
+            spawnParticles(t.x, t.y, '#ffd700', 12);
+        });
         targets = targets.filter(t => t.type === 'hazard');
         updateHud();
     });
@@ -199,44 +414,107 @@
     canvas.addEventListener('pointerdown', e => {
         if (!isPlaying) return;
         const rect = canvas.getBoundingClientRect();
-        const x = e.clientX - rect.left, y = e.clientY - rect.top;
-        const originX = canvas.width / 2, originY = canvas.height - 40;
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const originX = canvas.width / 2;
+        const originY = canvas.height - 40;
+
         let hitIndex = -1;
         for (let i = targets.length - 1; i >= 0; i--) {
-            if (Math.hypot(targets[i].x - x, targets[i].y - y) <= targets[i].r + 12) { hitIndex = i; break; }
+            if (Math.hypot(targets[i].x - x, targets[i].y - y) <= targets[i].r + 14) {
+                hitIndex = i;
+                break;
+            }
         }
-        if (hitIndex === -1) { combo = 0; playSound(300, 120, 0.08, 'sawtooth', 0.06); updateHud(); return; }
+
+        if (hitIndex === -1) {
+            combo = 0;
+            playSound(300, 120, 0.08, 'sawtooth', 0.06);
+            updateHud();
+            return;
+        }
 
         const t = targets.splice(hitIndex, 1)[0];
         bolts.push({ x1: originX, y1: originY, x2: t.x, y2: t.y, color: t.color, life: 1 });
 
         if (t.type === 'hazard') {
-            lives--; combo = 0; screenShake = 12; playSound(140, 45, 0.3, 'sawtooth', 0.25);
+            lives--;
+            combo = 0;
+            screenShake = 12;
+            playSound(140, 45, 0.3, 'sawtooth', 0.25);
             spawnParticles(t.x, t.y, '#ff3b5c', 16);
-            if (lives <= 0) return endGame();
+            if (lives <= 0) {
+                updateHud();
+                endGame();
+                return;
+            }
         } else {
-            combo++; maxCombo = Math.max(maxCombo, combo);
+            combo++;
+            maxCombo = Math.max(maxCombo, combo);
             const pts = (t.type === 'chain' ? 5 : 1) * Math.max(1, Math.floor(combo / 3) + 1);
-            score += pts; levelProgress++; surgeCharge = Math.min(100, surgeCharge + (t.type === 'chain' ? 25 : 10));
+            score += pts;
+            levelProgress++;
+            surgeCharge = Math.min(100, surgeCharge + (t.type === 'chain' ? 25 : 10));
             playSound(340 + combo * 20, 760, 0.12, 'triangle', 0.16);
             spawnParticles(t.x, t.y, t.color, 12);
+
             if (t.type === 'chain') {
-                targets.slice(0, 2).forEach(extra => {
+                const extras = targets.splice(0, 2);
+                extras.forEach(extra => {
                     bolts.push({ x1: t.x, y1: t.y, x2: extra.x, y2: extra.y, color: '#ffd700', life: 0.8 });
                     spawnParticles(extra.x, extra.y, '#ffd700', 8);
                     score += 2;
                 });
-                targets = targets.slice(2);
             }
+
             if (levelProgress >= levelGoal) {
-                level++; levelProgress = 0; levelGoal = Math.round(levelGoal * 1.25);
-                playSound(440, 880, 0.35, 'triangle', 0.2); showBanner(`SECTOR ${level}`, 'OVERDRIVE'); startAmbientMusic(); } } updateHud(); });  function drawEnvironment() { const w = canvas.width, h = canvas.height, grad = ctx.createLinearGradient(0, 0, 0, h); if (selectedEnv === 'spire') { grad.addColorStop(0, '#090d16'); grad.addColorStop(1, '#1e293b'); } else if (selectedEnv === 'grid') { grad.addColorStop(0, '#03030a'); grad.addColorStop(1, '#0f0722'); } else { grad.addColorStop(0, '#140404'); grad.addColorStop(1, '#2b0d0d'); } ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h); bgElements.forEach(el => { el.y += el.speed; if (el.y > h) { el.y = 0; el.x = Math.random() * w; } ctx.fillStyle = `rgba(255,255,255,${el.alpha})`; ctx.beginPath(); ctx.arc(el.x, el.y, el.size, 0, Math.PI * 2); ctx.fill();
+                level++;
+                levelProgress = 0;
+                levelGoal = Math.round(levelGoal * 1.25);
+                playSound(440, 880, 0.35, 'triangle', 0.2);
+                showBanner(`SECTOR ${level}`, 'OVERDRIVE');
+                startAmbientMusic();
+            }
+        }
+        updateHud();
+    });
+
+    function drawEnvironment() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        if (selectedEnv === 'spire') {
+            grad.addColorStop(0, '#090d16');
+            grad.addColorStop(1, '#1e293b');
+        } else if (selectedEnv === 'grid') {
+            grad.addColorStop(0, '#03030a');
+            grad.addColorStop(1, '#0f0722');
+        } else {
+            grad.addColorStop(0, '#140404');
+            grad.addColorStop(1, '#2b0d0d');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        bgElements.forEach(el => {
+            el.y += el.speed;
+            if (el.y > h) {
+                el.y = 0;
+                el.x = Math.random() * w;
+            }
+            ctx.fillStyle = `rgba(255,255,255,${el.alpha})`;
+            ctx.beginPath();
+            ctx.arc(el.x, el.y, el.size, 0, Math.PI * 2);
+            ctx.fill();
         });
     }
 
     function loop() {
         ctx.save();
-        if (screenShake > 0) { ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake); screenShake *= 0.85; }
+        if (screenShake > 0) {
+            ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+            screenShake *= 0.85;
+        }
         drawEnvironment();
 
         if (isPlaying) {
@@ -246,29 +524,56 @@
                 const r = Math.random();
                 const type = r < 0.2 ? 'hazard' : (r < 0.42 ? 'chain' : 'core');
                 const color = type === 'hazard' ? '#ff3b5c' : (type === 'chain' ? '#ffd700' : (selectedChar === 'pyra' ? '#ff7b00' : '#00f0ff'));
-                targets.push({ x: 40 + Math.random() * (canvas.width - 80), y: -20, vy: 1.4 + level * 0.22 + Math.random(), r: 22, type, color });
+                targets.push({
+                    x: 40 + Math.random() * Math.max(40, canvas.width - 80),
+                    y: -20,
+                    vy: 1.4 + level * 0.22 + Math.random(),
+                    r: 22,
+                    type,
+                    color
+                });
             }
+
             for (let i = targets.length - 1; i >= 0; i--) {
-                const t = targets[i]; t.y += t.vy;
-                ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
-                ctx.fillStyle = t.color + '33'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = t.color; ctx.stroke();
+                const t = targets[i];
+                t.y += t.vy;
+                ctx.beginPath();
+                ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+                ctx.fillStyle = t.color + '33';
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = t.color;
+                ctx.stroke();
                 if (t.y > canvas.height + 30) targets.splice(i, 1);
             }
         }
 
-        bolts.forEach((b, i) => {
-            ctx.strokeStyle = b.color; ctx.globalAlpha = b.life; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
-            b.life -= 0.12; if (b.life <= 0) bolts.splice(i, 1);
-        });
+        for (let i = bolts.length - 1; i >= 0; i--) {
+            const b = bolts[i];
+            ctx.strokeStyle = b.color;
+            ctx.globalAlpha = Math.max(0, b.life);
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(b.x1, b.y1);
+            ctx.lineTo(b.x2, b.y2);
+            ctx.stroke();
+            b.life -= 0.12;
+            if (b.life <= 0) bolts.splice(i, 1);
+        }
         ctx.globalAlpha = 1;
 
-        particles.forEach((p, i) => {
-            p.x += p.vx; p.y += p.vy; p.life -= 0.04;
-            ctx.fillStyle = p.color; ctx.globalAlpha = Math.max(0, p.life);
-            ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= 0.04;
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+            ctx.fill();
             if (p.life <= 0) particles.splice(i, 1);
-        });
+        }
         ctx.globalAlpha = 1;
         ctx.restore();
         requestAnimationFrame(loop);
