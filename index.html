@@ -1,962 +1,142 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ZIXEUS — Rift Chronicles</title>
-    <meta name="theme-color" content="#030407">
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-        body {
-            background: #030407; color: #fff;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            display: flex; align-items: center; justify-content: center; min-height: 100vh; overflow: hidden;
-        }
-        #game-container {
-            position: relative; width: 100%; max-width: 480px; height: 100vh; max-height: 860px;
-            background: #050814; overflow: hidden; box-shadow: 0 0 60px rgba(0, 240, 255, 0.24);
-        }
-        canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
-        .overlay {
-            position: absolute; inset: 0;
-            background: linear-gradient(180deg, rgba(7, 11, 28, 0.86), rgba(5, 8, 20, 0.96));
-            backdrop-filter: blur(7px);
-            display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-            padding: 14px; overflow-y: auto; z-index: 20; text-align: center;
-        }
-        h1 { font-size: 1.95rem; letter-spacing: 6px; font-weight: 900; color: var(--accent, #00f0ff); margin-bottom: 2px; }
-        .sub { color: #cbd5e1; font-size: 0.72rem; margin-bottom: 8px; }
-        .top-profile-bar {
-            display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
-            background: linear-gradient(135deg, rgba(168,85,247,0.28), rgba(0,240,255,0.18));
-            border: 1px solid rgba(0,240,255,0.45); border-radius: 16px; padding: 8px 12px; margin-bottom: 9px;
-            cursor: pointer; text-align: left;
-        }
-        .top-profile-mini-wrap {
-            width: 48px; height: 48px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
-            border: 2px solid var(--accent, #00f0ff); background: #0b1224;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .top-profile-mini-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; }
-        .avatar-card {
-            display: flex; align-items: center; gap: 12px; width: 100%;
-            background: linear-gradient(145deg, rgba(20,28,58,0.88), rgba(10,15,34,0.94));
-            border: 1px solid rgba(255,255,255,0.16); border-radius: 18px; padding: 10px 12px; margin-bottom: 8px; text-align: left;
-        }
-        .avatar-frame {
-            width: 84px; height: 84px; border-radius: 50%; flex-shrink: 0;
-            border: 2px solid var(--accent, #00f0ff); background: #0b1224;
-            overflow: hidden; display: flex; align-items: center; justify-content: center;
-        }
-        .avatar-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
-        .input {
-            width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
-            background: rgba(15,23,42,0.84); color: #fff; font-size: 0.84rem; margin-bottom: 6px;
-        }
-        .row { display: flex; gap: 6px; width: 100%; margin-bottom: 7px; flex-wrap: wrap; }
-        .btn {
-            flex: 1; min-width: 70px; padding: 8px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
-            background: rgba(15,23,42,0.78); color: #e2e8f0; font-weight: 700; font-size: 0.71rem; cursor: pointer;
-        }
-        .btn.active { border-color: var(--accent, #00f0ff); background: rgba(0,240,255,0.22); color: #fff; }
-        .btn.locked { opacity: 0.45; border-style: dashed; }
-        .primary { background: linear-gradient(135deg, var(--accent, #00f0ff), #a855f7); color: #030407; border: none; font-weight: 900; }
-        .gold { border-color: #ffd700; color: #ffd700; background: rgba(255,215,0,0.12); }
-        .panel {
-            width: 100%; background: rgba(10,15,34,0.84); border: 1px solid rgba(255,255,255,0.12);
-            border-radius: 12px; padding: 9px 10px; margin: 5px 0; text-align: left; font-size: 0.74rem; line-height: 1.45;
-        }
-        .menu-trophy-strip { display: flex; gap: 6px; width: 100%; overflow-x: auto; padding: 6px 2px; margin-bottom: 6px; }
-        .mini-trophy {
-            min-width: 96px; padding: 6px 8px; border-radius: 10px; font-size: 0.63rem; font-weight: 700;
-            background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.14); color: #94a3b8; flex-shrink: 0;
-        }
-        .mini-trophy.done { border-color: #ffd700; color: #fde047; background: rgba(255,215,0,0.12); }
-        .chapter-list { display: flex; flex-direction: column; gap: 5px; width: 100%; margin: 6px 0 8px; max-height: 220px; overflow-y: auto; padding-right: 2px; }
-        .chap-btn {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
-            background: rgba(15,23,42,0.85); color: #e2e8f0; font-size: 0.72rem; font-weight: 800; cursor: pointer; text-align: left;
-        }
-        .chap-btn span.meta { font-size: 0.62rem; color: #94a3b8; font-weight: 600; }
-        .chap-btn.cleared { border-color: #34d399; color: #6ee7b7; }
-        .chap-btn.selected { border-color: var(--accent, #00f0ff); box-shadow: 0 0 12px rgba(0,240,255,0.28); }
-        .chap-btn.locked { opacity: 0.4; }
-        .trophy-track {
-            display: flex; align-items: center; gap: 20px; overflow-x: auto; padding: 16px 12px;
-            background: rgba(10,15,34,0.84); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; width: 100%; margin: 8px 0;
-        }
-        .trophy-node {
-            position: relative; min-width: 136px; padding: 11px 9px; border-radius: 12px;
-            border: 1px solid rgba(255,255,255,0.15); background: rgba(15,23,42,0.92); text-align: center; flex-shrink: 0;
-        }
-        .trophy-node:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 50%; transform: translateY(-50%); color: #64748b; font-weight: 900; }
-        .trophy-node.done { border-color: #ffd700; box-shadow: 0 0 14px rgba(255,215,0,0.22); }
-        #hud { position: absolute; top: 10px; left: 12px; right: 12px; z-index: 10; pointer-events: none; display: flex; flex-direction: column; gap: 6px; }
-        .hud-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-        .hud-actions { display: flex; gap: 5px; pointer-events: auto; }
-        .icon-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); background: rgba(15,23,42,0.88); color: #fff; cursor: pointer; font-weight: 800; font-size: 0.8rem; }
-        .icon-btn.muted { opacity: 0.35; }
-        .bar { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
-        .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent, #00f0ff), #ffd700); transition: width 0.15s; }
-        .shield-pill { font-size: 0.72rem; color: #38bdf8; font-weight: 800; }
-        #boss-hud { position: absolute; top: 66px; left: 16px; right: 16px; z-index: 10; pointer-events: none; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(255, 59, 92, 0.65); border-radius: 10px; padding: 6px 10px; }
-        #boss-hud .label { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 800; color: #ff7b93; margin-bottom: 4px; }
-        #boss-bar { height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
-        #boss-bar > div { height: 100%; width: 100%; background: linear-gradient(90deg, #ff3b5c, #ffd700); transition: width 0.12s; }
-        #intro-banner {
-            position: absolute; left: 18px; right: 18px; top: 128px; z-index: 15; pointer-events: none;
-            background: rgba(10, 15, 34, 0.93); border: 1px solid #ffd700; border-radius: 14px;
-            padding: 12px 14px; text-align: center; box-shadow: 0 0 28px rgba(255, 215, 0, 0.25);
-        }
-        #surge-btn { position: absolute; right: 16px; bottom: 16px; width: 64px; height: 64px; border-radius: 50%; border: 2px solid #475569; background: rgba(15,23,42,0.92); color: #94a3b8; font-weight: 900; z-index: 10; cursor: pointer; }
-        #surge-btn.ready { border-color: #ffd700; color: #ffd700; box-shadow: 0 0 20px rgba(255,215,0,0.6); }
-        #toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 25; background: rgba(15,23,42,0.96); border: 1px solid #ffd700; color: #ffd700; padding: 8px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; pointer-events: none; }
-        .hidden { display: none !important; }
-    </style>
-</head>
-<body>
-<div id="game-container">
-    <canvas id="gameCanvas"></canvas>
-
-    <div id="hud" class="hidden">
-        <div class="hud-top">
-            <div>
-                <strong id="hud-score" style="font-size:1.35rem;">0</strong>
-                <span id="hud-chapter" style="font-size:0.74rem;color:var(--accent,#00f0ff);margin-left:6px;">OUTER DRIFT</span>
-                <span id="hud-combo" style="font-size:0.74rem;color:#ffd700;margin-left:6px;"></span>
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-                <span id="hud-shield" class="shield-pill">🛡 100%</span>
-                <span id="hud-lives" style="font-size:0.86rem;">♥♥♥♥</span>
-                <div class="hud-actions">
-                    <button id="hud-pause" class="icon-btn" title="Pause">II</button>
-                    <button id="hud-music" class="icon-btn" title="Music">🎵</button>
-                    <button id="hud-sfx" class="icon-btn" title="SFX">🔊</button>
-                    <button id="hud-menu" class="icon-btn" title="Menu">⌂</button>
-                </div>
-            </div>
-        </div>
-        <div class="bar"><div id="hud-progress"></div></div>
-    </div>
-
-    <div id="boss-hud" class="hidden">
-        <div class="label"><span id="boss-name">AEGIS CORE</span><span id="boss-hp-text">100%</span></div>
-        <div id="boss-bar"><div></div></div>
-    </div>
-
-    <div id="intro-banner" class="hidden">
-        <div id="intro-title" style="font-weight:900;font-size:0.95rem;color:#ffd700;letter-spacing:1px;"></div>
-        <div id="intro-quote" style="font-size:0.76rem;color:#e2e8f0;margin-top:4px;"></div>
-    </div>
-
-    <button id="surge-btn" class="hidden">⚡<br><span id="surge-pct">0%</span></button>
-    <div id="toast" class="hidden"></div>
-
-    <div id="start-menu" class="overlay">
-        <button id="top-profile-bar" class="top-profile-bar" type="button">
-            <div style="display:flex;align-items:center;gap:10px;">
-                <div class="top-profile-mini-wrap">
-                    <img id="top-profile-img" alt="Profile">
-                    <span id="top-profile-emoji" style="font-size:0.95rem;font-weight:900;color:#00f0ff;">ZX</span>
-                </div>
-                <div>
-                    <div id="top-profile-name" style="font-weight:900;font-size:0.92rem;">Player · ZIX-01</div>
-                    <div id="top-profile-meta" style="font-size:0.7rem;color:#cbd5e1;">🏆 0/4 • Ascension A0</div>
-                </div>
-            </div>
-            <span style="font-size:0.72rem;color:#ffd700;font-weight:800;">PROFILE</span>
-        </button>
-
-        <h1>ZIXEUS</h1>
-        <div class="sub">Bubble Shield • Smart Dodge AI • 15 Sectors • Endless Rift</div>
-
-        <div class="avatar-card">
-            <div class="avatar-frame">
-                <img id="avatar-img" class="hidden" alt="ZIXEUS Avatar">
-                <div id="avatar-placeholder" style="font-weight:900;font-size:1.05rem;color:#00f0ff;">ZIXEUS</div>
-            </div>
-            <div style="flex:1;">
-                <div id="avatar-title" style="font-weight:900;font-size:0.96rem;">Player · ZIX-01</div>
-                <div id="avatar-badge" style="font-size:0.73rem;color:#cbd5e1;">Best 0 PTS · 🏆 0/4</div>
-                <div id="asset-status" style="font-size:0.65rem;color:#38bdf8;margin-top:2px;">Scanning sprites...</div>
-            </div>
-        </div>
-
-        <div id="menu-trophy-strip" class="menu-trophy-strip"></div>
-
-        <div id="profile-form" style="width:100%;">
-            <input id="player-name" class="input" placeholder="Enter player name" maxlength="16">
-            <input id="player-tag" class="input" placeholder="Callsign (optional)" maxlength="16">
-            <button id="save-profile-btn" class="btn gold" style="width:100%;margin-bottom:7px;">Save Profile</button>
-        </div>
-
-        <div class="chapter-list" id="chapter-list"></div>
-
-        <div class="row" id="diff-row">
-            <button class="btn active" data-diff="simple">Chill</button>
-            <button class="btn" data-diff="hard">Arcade 🔒</button>
-            <button class="btn" data-diff="veryhard">Turbo 🔒</button>
-            <button class="btn" data-diff="hardcore">Ace 🔒</button>
-        </div>
-
-        <div class="row">
-            <button id="start-btn" class="btn primary">ENTER SECTOR</button>
-            <button id="rift-btn" class="btn gold locked">ENDLESS RIFT 🔒</button>
-        </div>
-        <div class="row">
-            <button id="open-trophies-btn" class="btn gold">🏆 Trophies</button>
-            <button id="reset-run-btn" class="btn">Reset Progress</button>
-        </div>
-
-        <div class="panel" id="profile-summary"></div>
-    </div>
-
-    <div id="profile-menu" class="overlay hidden">
-        <h1 style="font-size:1.65rem;">PROFILE</h1>
-        <div class="sub">Active profile &amp; sprite diagnostics</div>
-        <div class="panel" id="profile-detail"></div>
-        <button id="reopen-edit-btn" class="btn gold" style="width:100%;margin-bottom:6px;">Change Name / Callsign</button>
-        <button class="btn close-overlay" style="width:100%;">Back</button>
-    </div>
-
-    <div id="pause-menu" class="overlay hidden">
-        <h1 style="font-size:2rem;">PAUSED</h1>
-        <div id="pause-info" class="sub"></div>
-        <div class="row">
-            <button id="resume-btn" class="btn primary">Resume</button>
-            <button id="restart-pause-btn" class="btn">Restart</button>
-            <button id="menu-pause-btn" class="btn">Menu</button>
-        </div>
-    </div>
-
-    <div id="end-menu" class="overlay hidden">
-        <h1 id="end-title">SHIP DOWN</h1>
-        <div id="end-summary" class="sub"></div>
-        <div class="panel" id="end-notes"></div>
-        <div class="row">
-            <button id="continue-btn" class="btn gold hidden">⚡ Second Wind (1x)</button>
-            <button id="next-chap-btn" class="btn primary hidden">Next Sector</button>
-            <button id="retry-btn" class="btn primary">Restart</button>
-            <button id="menu-end-btn" class="btn">Menu</button>
-        </div>
-    </div>
-
-    <div id="trophies-menu" class="overlay hidden">
-        <h1 style="font-size:1.75rem;">🏆 TROPHIES</h1>
-        <div class="sub">Sovereigns &amp; Ascension Milestones</div>
-        <div id="trophy-track" class="trophy-track"></div>
-        <button class="btn close-overlay" style="width:100%;">Back</button>
-    </div>
-</div>
-
-<script>
-(() => {
-    const STORAGE_KEY = 'zixeus_chronicles_v18';
-    const DIRS = ['', 'assets/', 'img/', 'images/'];
-    const AVATAR_NAMES = ['avatar-zixeus.png', '14359.png'];
-    const SHIP_NAMES = ['zixeus-ship.png', '14352.png'];
-
-    const BOSS_ASSETS = {
-        aegis:  { name: 'AEGIS CORE',    color: '#38bdf8', file: 'aegis-core.png',    trophy: 'b_aegis',  quote: '“Nothing passes my grid.”' },
-        vortex: { name: 'VORTEX RELAY',  color: '#c084fc', file: 'vortex-relay.png',  trophy: 'b_vortex', quote: '“Spin until your radar breaks.”' },
-        chrono: { name: 'CHRONO WARDEN', color: '#2dd4bf', file: 'chrono-warden.png', trophy: 'b_chrono', quote: '“Every second favors me.”' },
-        omega:  { name: 'ZIXEUS OMEGA',  color: '#facc15', file: 'chrono-warden.png', trophy: 'b_omega',  quote: '“Kneel before the endless storm.”' }
-    };
-
-    const SECTORS = [
-        { act: 'Act I',   title: 'Outer Drift',        goal: 34, speed: 1.95, spawn: 32, hazard: 0.24, sway: 1.3, bossKey: 'aegis',  hp: 95,  shots: 1, prelude: 'Outer telemetry detects Aegis probes.' },
-        { act: 'Act I',   title: 'Ion Corridor',       goal: 40, speed: 2.20, spawn: 29, hazard: 0.27, sway: 1.8, bossKey: 'aegis',  hp: 120, shots: 2, prelude: 'Ion relays lock onto your thrusters.' },
-        { act: 'Act I',   title: 'Relay Outpost',      goal: 46, speed: 2.45, spawn: 27, hazard: 0.30, sway: 2.2, bossKey: 'aegis',  hp: 145, shots: 2, prelude: 'Shielded sentinels guard the rim.' },
-        { act: 'Act I',   title: 'Aegis Gate',         goal: 52, speed: 2.65, spawn: 25, hazard: 0.32, sway: 2.5, bossKey: 'aegis',  hp: 175, shots: 2, prelude: 'Aegis Core powers up ahead.' },
-        { act: 'Act I',   title: 'Aegis Breach',       goal: 58, speed: 2.85, spawn: 23, hazard: 0.35, sway: 2.8, bossKey: 'aegis',  hp: 210, shots: 3, prelude: 'Final Act I sovereign lock.' },
-        { act: 'Act II',  title: 'Vortex Spires',      goal: 62, speed: 3.00, spawn: 22, hazard: 0.36, sway: 3.1, bossKey: 'vortex', hp: 235, shots: 2, prelude: 'Gravity eddies twist incoming fire.' },
-        { act: 'Act II',  title: 'Gravimetric Sink',   goal: 66, speed: 3.15, spawn: 21, hazard: 0.38, sway: 3.4, bossKey: 'vortex', hp: 265, shots: 3, prelude: 'Dense cores pull toward your bubble.' },
-        { act: 'Act II',  title: 'Phase Conduit',      goal: 70, speed: 3.30, spawn: 20, hazard: 0.40, sway: 3.7, bossKey: 'vortex', hp: 295, shots: 3, prelude: 'Harmonic mines drift across lanes.' },
-        { act: 'Act II',  title: 'Subspace Vault',     goal: 74, speed: 3.45, spawn: 19, hazard: 0.41, sway: 3.9, bossKey: 'vortex', hp: 330, shots: 3, prelude: 'Relay defenses enter overdrive.' },
-        { act: 'Act II',  title: 'Relay Citadel',      goal: 78, speed: 3.60, spawn: 18, hazard: 0.43, sway: 4.2, bossKey: 'vortex', hp: 370, shots: 4, prelude: 'Vortex Relay commands the citadel.' },
-        { act: 'Act III', title: 'Temporal Fracture',  goal: 82, speed: 3.72, spawn: 17, hazard: 0.44, sway: 4.4, bossKey: 'chrono', hp: 400, shots: 3, prelude: 'Time pulses warp the sector grid.' },
-        { act: 'Act III', title: 'Chrono Bastion',     goal: 86, speed: 3.84, spawn: 16, hazard: 0.45, sway: 4.6, bossKey: 'chrono', hp: 440, shots: 4, prelude: 'Warden locks onto your core.' },
-        { act: 'Act III', title: 'Eclipse Vault',      goal: 90, speed: 3.96, spawn: 15, hazard: 0.46, sway: 4.8, bossKey: 'chrono', hp: 485, shots: 4, prelude: 'Twin volleys sweep the rift.' },
-        { act: 'Act III', title: 'Event Horizon',      goal: 94, speed: 4.08, spawn: 14, hazard: 0.48, sway: 5.0, bossKey: 'chrono', hp: 535, shots: 4, prelude: 'Threshold before the throne.' },
-        { act: 'Act III', title: 'Omega Throne',       goal: 100,speed: 4.25, spawn: 13, hazard: 0.50, sway: 5.3, bossKey: 'omega',  hp: 650, shots: 5, prelude: 'Final sovereign awakens.' }
-    ];
-
-    const MUTATORS = ['Twin Volleys', 'Mirror Drift', 'Overcharged Core', 'Tempo Surge'];
-
-    const DIFFS = {
-        simple:   { label: 'Chill',  lives: 3.5, speedMul: 0.96, hpMul: 1.0,  mult: 1.0,  unlockIdx: 0 },
-        hard:     { label: 'Arcade', lives: 3.0, speedMul: 1.14, hpMul: 1.2,  mult: 1.35, unlockIdx: 4 },
-        veryhard: { label: 'Turbo',  lives: 2.5, speedMul: 1.30, hpMul: 1.4,  mult: 1.75, unlockIdx: 9 },
-        hardcore: { label: 'Ace',    lives: 2.0, speedMul: 1.48, hpMul: 1.65, mult: 2.25, unlockIdx: 14 }
-    };
-
-    const defaultProfile = () => ({
-        name: '', tag: 'ZIX-01', profileSaved: false,
-        diff: 'simple', selectedSector: 0, maxUnlockedSector: 0,
-        sectorStars: Array(SECTORS.length).fill(0),
-        campaignCleared: false, ascension: 0, riftDepth: 1,
-        bestScore: 0, bestCombo: 0, music: true, sfx: true,
-        trophies: { b_aegis: false, b_vortex: false, b_chrono: false, b_omega: false }
-    });
-
-    let profile = loadProfile();
-    function loadProfile() {
-        try {
-            const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-            const base = defaultProfile();
-            const stars = Array.isArray(raw?.sectorStars) ? raw.sectorStars.slice(0, SECTORS.length) : [];
-            while (stars.length < SECTORS.length) stars.push(0);
-            return { ...base, ...(raw || {}), sectorStars: stars, trophies: { ...base.trophies, ...(raw?.trophies || {}) } };
-        } catch { return defaultProfile(); }
-    }
-    function saveProfile() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch {} }
-
+// --- CYBERPUNK ADAPTIVE AUDIO ENGINE (Web Audio API) ---
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    let audioCtx = null, musicTimer = null, step = 0;
+    let audioCtx = null, masterGain = null, noiseBuffer = null;
+    let musicTimer = null, musicStep = 0;
+
+    // A minor pentatonic frequencies for musical hit SFX
+    const CYBER_SCALE = [220, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
+    const BASS_SEQ = [55, 55, 55, 65.41, 55, 55, 73.42, 65.41, 55, 55, 55, 82.41, 73.42, 65.41, 49, 55];
+
     function initAudio() {
         if (!AudioCtx) return;
-        if (!audioCtx) audioCtx = new AudioCtx();
+        if (!audioCtx) {
+            audioCtx = new AudioCtx();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = 0.75;
+            masterGain.connect(audioCtx.destination);
+
+            // Pre-generate short white noise buffer for hi-hats & impacts
+            const bufLen = audioCtx.sampleRate * 0.25;
+            noiseBuffer = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+        }
         if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     }
-    function stopMusic() { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } }
+
+    function stopMusic() {
+        if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+    }
+
+    function playKick(now) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 0.14);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain); gain.connect(masterGain);
+        osc.start(now); osc.stop(now + 0.2);
+    }
+
+    function playHat(now, vol = 0.05) {
+        if (!noiseBuffer) return;
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'highpass'; filter.frequency.value = 7000;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        src.connect(filter); filter.connect(gain); gain.connect(masterGain);
+        src.start(now); src.stop(now + 0.05);
+    }
+
+    function playBass(now, freq, intensity = 1) {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(220 + intensity * 280, now);
+        filter.frequency.exponentialRampToValueAtTime(110, now + 0.16);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(filter); filter.connect(gain); gain.connect(masterGain);
+        osc.start(now); osc.stop(now + 0.19);
+    }
+
     function startMusic() {
         stopMusic();
         if (!profile.music || !audioCtx) return;
-        const bass = [55, 55, 65.41, 82.41, 55, 55, 98, 73.42];
-        const arp = [220, 261.63, 329.63, 392, 440, 392, 329.63, 293.66];
+        const stepMs = Math.max(115, 165 - (boss ? 22 : currentSector * 4));
         musicTimer = setInterval(() => {
             if (!playing || paused || !profile.music || !audioCtx) return;
-            const now = audioCtx.currentTime, i = step % 8;
-            const o1 = audioCtx.createOscillator(), g1 = audioCtx.createGain();
-            o1.type = 'sawtooth'; o1.frequency.setValueAtTime(bass[i], now);
-            g1.gain.setValueAtTime(0.024, now); g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-            o1.connect(g1); g1.connect(audioCtx.destination); o1.start(now); o1.stop(now + 0.24);
-            if (step % 2 === 0) {
-                const o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
-                o2.type = 'triangle'; o2.frequency.setValueAtTime(arp[(step / 2) % arp.length], now);
-                g2.gain.setValueAtTime(0.015, now); g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
-                o2.connect(g2); g2.connect(audioCtx.destination); o2.start(now); o2.stop(now + 0.35);
+            const now = audioCtx.currentTime;
+            const s = musicStep % 16;
+            const intensity = boss ? 1.6 : (combo >= 6 ? 1.3 : 1.0);
+
+            // 4/4 cyberpunk kick
+            if (s % 4 === 0) playKick(now);
+            // Driving acid bassline
+            playBass(now, BASS_SEQ[s], intensity);
+            // Crisp off-beat hi-hat (faster on high combo or boss)
+            if (s % 2 === 1 || (boss && s % 2 === 0)) playHat(now, boss ? 0.065 : 0.04);
+
+            // Subtle high synth arpeggio when combo >= 4 or during boss
+            if ((combo >= 4 || boss) && s % 2 === 0) {
+                const note = CYBER_SCALE[(musicStep * 3) % CYBER_SCALE.length];
+                const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(note * 0.5, now);
+                g.gain.setValueAtTime(0.032, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                osc.connect(g); g.connect(masterGain);
+                osc.start(now); osc.stop(now + 0.15);
             }
-            step++;
-        }, Math.max(145, 235 - (riftMode ? profile.riftDepth * 8 : currentSector * 6)));
+            musicStep++;
+        }, stepMs);
     }
+
+    // Musical hit sound aligned to the cyberpunk scale
+    function playMusicalHit(kind = 'core') {
+        if (!profile.sfx || !audioCtx || paused) return;
+        const now = audioCtx.currentTime;
+        const idx = (combo + Math.floor(Math.random() * 2)) % CYBER_SCALE.length;
+        const f = CYBER_SCALE[idx];
+
+        if (kind === 'chain') {
+            // Shimmering cyberpunk chord
+            [f, f * 1.25, f * 1.5].forEach((freq, i) => {
+                const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.type = 'triangle'; o.frequency.setValueAtTime(freq, now + i * 0.025);
+                g.gain.setValueAtTime(0.09, now + i * 0.025);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.28 + i * 0.03);
+                o.connect(g); g.connect(masterGain);
+                o.start(now + i * 0.025); o.stop(now + 0.32 + i * 0.03);
+            });
+            return;
+        }
+
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = kind === 'boss' ? 'sawtooth' : 'triangle';
+        o.frequency.setValueAtTime(f, now);
+        o.frequency.exponentialRampToValueAtTime(f * (kind === 'boss' ? 0.6 : 1.04), now + 0.11);
+        g.gain.setValueAtTime(kind === 'boss' ? 0.08 : 0.12, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        o.connect(g); g.connect(masterGain);
+        o.start(now); o.stop(now + 0.15);
+    }
+
     function playSfx(f1, f2, dur, type = 'triangle', vol = 0.14) {
         if (!profile.sfx || !audioCtx || paused) return;
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = type; osc.frequency.setValueAtTime(f1, now); osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
-        gain.gain.setValueAtTime(vol, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + dur);
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain); gain.connect(masterGain || audioCtx.destination);
+        osc.start(now); osc.stop(now + dur);
     }
-
-    const el = id => document.getElementById(id);
-    let toastTimer = null, introTimer = null;
-    function notify(msg) {
-        const t = el('toast'); t.textContent = msg; t.classList.remove('hidden');
-        clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
-    }
-    function showPrelude(title, quote, ms = 2400) {
-        el('intro-title').textContent = title; el('intro-quote').textContent = quote;
-        el('intro-banner').classList.remove('hidden');
-        clearTimeout(introTimer); introTimer = setTimeout(() => el('intro-banner').classList.add('hidden'), ms);
-    }
-
-    const loadedSprites = {};
-    const foundPaths = {};
-    function resolveSprite(key, candidates, onReady) {
-        const list = [];
-        candidates.forEach(name => DIRS.forEach(dir => list.push(dir + name)));
-        let idx = 0;
-        const next = () => {
-            if (idx >= list.length) { onReady(null); return; }
-            const path = list[idx++];
-            const img = new Image();
-            img.onload = () => { loadedSprites[key] = img; foundPaths[key] = path; onReady(img); };
-            img.onerror = next;
-            img.src = path;
-        };
-        next();
-    }
-
-    let avatarReady = false, shipReady = false;
-    resolveSprite('avatar', AVATAR_NAMES, img => {
-        if (img) { avatarReady = true; el('avatar-img').src = foundPaths.avatar; el('top-profile-img').src = foundPaths.avatar; }
-        updateAssetStatus();
-    });
-    resolveSprite('ship', SHIP_NAMES, img => { shipReady = !!img; updateAssetStatus(); });
-    Object.entries(BOSS_ASSETS).forEach(([k, v]) => resolveSprite('boss_' + k, [v.file], () => updateAssetStatus()));
-
-    function updateAssetStatus() {
-        const heads = ['aegis', 'vortex', 'chrono'].filter(k => !!loadedSprites['boss_' + k]).length;
-        el('asset-status').textContent = `Avatar: ${avatarReady ? 'OK' : '—'} • Ship: ${shipReady ? 'OK' : '—'} • Heads: ${heads}/3`;
-        syncUI();
-    }
-
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    let stars = [];
-    const initStars = () => {
-        stars = Array.from({ length: 72 }, () => ({
-            x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-            r: 0.7 + Math.random() * 2.2, speed: 24 + Math.random() * 84,
-            alpha: 0.25 + Math.random() * 0.75, pink: Math.random() < 0.22
-        }));
-    };
-    const resize = () => { const box = document.getElementById('game-container'); canvas.width = box.clientWidth || 480; canvas.height = box.clientHeight || 800; initStars(); };
-    window.addEventListener('resize', resize); resize();
-
-    const OVERLAYS = ['start-menu','profile-menu','pause-menu','end-menu','trophies-menu'];
-    const showOverlay = id => OVERLAYS.forEach(o => el(o).classList.toggle('hidden', o !== id));
-    const hideOverlays = () => OVERLAYS.forEach(o => el(o).classList.add('hidden'));
-
-    let playing = false, paused = false, riftMode = false, secondWindUsed = false;
-    let currentSector = 0, activeMutator = MUTATORS[0];
-    let score = 0, combo = 0, maxCombo = 0;
-    let sectorHits = 0, lives = 3.5, shield = 100, shieldRegenDelay = 0, shieldPulse = 0;
-    let surge = 0, spawnTimer = 0, bossSpawned = false, shipHitFlash = 0;
-    let targets = [], bolts = [], particles = [], rings = [], boss = null;
-    let heroAnim = { state: 'idle', x: 0, vx: 0, dir: 1, timer: 0, maxTimer: 0, aimX: 0, dodgeCd: 0 };
-
-    const isDiffUnlocked = k => profile.maxUnlockedSector >= DIFFS[k].unlockIdx;
-
-    function getActiveConfig() {
-        if (riftMode) {
-            const d = profile.riftDepth;
-            const keys = ['aegis', 'vortex', 'chrono', 'omega'];
-            const bossKey = keys[(d - 1) % keys.length];
-            return {
-                act: 'Endless Rift', title: `Rift Depth ${d}`,
-                goal: 45 + d * 8, speed: Math.min(5.4, 2.8 + d * 0.18),
-                spawn: Math.max(11, 24 - d), hazard: Math.min(0.52, 0.32 + d * 0.015),
-                sway: Math.min(6.2, 2.8 + d * 0.22), bossKey,
-                hp: 320 + d * 85, shots: Math.min(5, 2 + Math.floor(d / 2)),
-                prelude: `Mutator: ${activeMutator}`
-            };
-        }
-        return SECTORS[currentSector];
-    }
-
-    function renderMenuTrophies() {
-        const list = [
-            { key: 'b_aegis',  label: 'AEGIS CORE' },
-            { key: 'b_vortex', label: 'VORTEX RELAY' },
-            { key: 'b_chrono', label: 'CHRONO WARDEN' },
-            { key: 'b_omega',  label: 'ZIXEUS OMEGA' }
-        ];
-        el('menu-trophy-strip').innerHTML = list.map(t => {
-            const done = !!profile.trophies[t.key];
-            return `<div class="mini-trophy ${done ? 'done' : ''}">${done ? '🏆 ' : '🔒 '}${t.label.split(' ')[0]}</div>`;
-        }).join('');
-    }
-
-    function renderSectors() {
-        el('chapter-list').innerHTML = SECTORS.map((s, i) => {
-            const unlocked = i <= profile.maxUnlockedSector;
-            const stars = profile.sectorStars[i] || 0;
-            const selected = i === profile.selectedSector;
-            return `<button class="chap-btn ${unlocked ? '' : 'locked'} ${stars ? 'cleared' : ''} ${selected ? 'selected' : ''}" data-idx="${i}">
-                <div>${unlocked ? '' : '🔒 '}${s.act} · ${s.title} <span class="meta">(${BOSS_ASSETS[s.bossKey].name})</span></div>
-                <div style="color:#ffd700;">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
-            </button>`;
-        }).join('');
-        el('chapter-list').querySelectorAll('.chap-btn').forEach(btn => btn.addEventListener('click', () => {
-            const idx = Number(btn.dataset.idx);
-            if (idx > profile.maxUnlockedSector) return notify('Clear the previous sector sovereign first.');
-            profile.selectedSector = idx; saveProfile(); syncUI();
-        }));
-    }
-
-    function syncAudioButtons() {
-        el('hud-music').classList.toggle('muted', !profile.music);
-        el('hud-sfx').classList.toggle('muted', !profile.sfx);
-    }
-
-    function syncUI() {
-        const displayName = profile.name || 'Player';
-        const unlocked = Object.values(profile.trophies).filter(Boolean).length;
-
-        el('avatar-img').classList.toggle('hidden', !avatarReady);
-        el('avatar-placeholder').classList.toggle('hidden', avatarReady);
-        el('top-profile-img').classList.toggle('hidden', !avatarReady);
-        el('top-profile-emoji').classList.toggle('hidden', avatarReady);
-
-        el('avatar-title').textContent = `${displayName} · ${profile.tag}`;
-        el('avatar-badge').textContent = `Best ${profile.bestScore} PTS · 🏆 ${unlocked}/4`;
-        el('top-profile-name').textContent = `${displayName} · ${profile.tag}`;
-        el('top-profile-meta').textContent = `🏆 ${unlocked}/4 • Ascension A${profile.ascension}`;
-
-        el('profile-form').classList.toggle('hidden', !!profile.profileSaved);
-        el('player-name').value = profile.name; el('player-tag').value = profile.tag;
-
-        document.querySelectorAll('#diff-row .btn').forEach(b => {
-            const k = b.dataset.diff, ok = isDiffUnlocked(k);
-            b.classList.toggle('active', k === profile.diff); b.classList.toggle('locked', !ok);
-            b.textContent = `${DIFFS[k].label}${ok ? '' : ' 🔒'}`;
-        });
-
-        el('rift-btn').classList.toggle('locked', !profile.campaignCleared);
-        el('rift-btn').textContent = profile.campaignCleared ? `RIFT D${profile.riftDepth}` : 'ENDLESS RIFT 🔒';
-
-        renderSectors(); renderMenuTrophies();
-        const s = SECTORS[profile.selectedSector];
-        el('profile-summary').innerHTML = `<strong>${s.act} — ${s.title}</strong> • Bubble shield absorbs &amp; shrinks on hits, ship auto-dodges threats.`;
-        syncAudioButtons();
-    }
-
-    function updateHUD() {
-        const cfg = getActiveConfig();
-        el('hud-score').textContent = score;
-        el('hud-chapter').textContent = boss ? boss.name : cfg.title.toUpperCase();
-        el('hud-combo').textContent = combo >= 2 ? `${combo}x` : '';
-        const sh = Math.max(0, Math.round(shield));
-        el('hud-shield').textContent = `🛡 ${sh}%`;
-        el('hud-shield').style.color = sh > 50 ? '#38bdf8' : (sh > 20 ? '#fbbf24' : '#ff3b5c');
-        const full = Math.floor(lives), half = (lives % 1) >= 0.5 ? 1 : 0;
-        el('hud-lives').textContent = '♥'.repeat(full) + (half ? '◧' : '') || '0';
-        el('hud-progress').style.width = boss ? '100%' : `${Math.min(100, (sectorHits / cfg.goal) * 100)}%`;
-        el('surge-pct').textContent = `${Math.min(100, surge)}%`;
-        el('surge-btn').classList.toggle('ready', surge >= 100);
-
-        if (boss) {
-            el('boss-hud').classList.remove('hidden');
-            const pct = Math.max(0, Math.round((boss.hp / boss.maxHp) * 100));
-            const phase = pct > 65 ? 'P1' : (pct > 30 ? 'P2' : 'ENRAGE');
-            el('boss-name').textContent = `${boss.name} · ${phase}`;
-            el('boss-hp-text').textContent = `${pct}%`;
-            el('boss-bar').firstElementChild.style.width = `${pct}%`;
-        } else {
-            el('boss-hud').classList.add('hidden');
-        }
-    }
-
-    function spawnTapEffect(x, y, color) {
-        for (let i = 0; i < 12; i++) {
-            const a = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
-            const s = 90 + Math.random() * 190;
-            particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color });
-        }
-        rings.push({ x, y, r: 8, maxR: 44, life: 1, color });
-    }
-
-    function spawnSectorBoss() {
-        if (bossSpawned) return;
-        bossSpawned = true;
-        const cfg = getActiveConfig();
-        const asset = BOSS_ASSETS[cfg.bossKey];
-        const hp = Math.round(cfg.hp * DIFFS[profile.diff].hpMul * (1 + profile.ascension * 0.25));
-        boss = {
-            key: cfg.bossKey, name: asset.name, color: asset.color, trophy: asset.trophy,
-            x: canvas.width / 2, y: 170,
-            vx: (115 + currentSector * 10 + (riftMode ? profile.riftDepth * 14 : 0)) * DIFFS[profile.diff].speedMul,
-            hp, maxHp: hp, r: cfg.bossKey === 'omega' ? 68 : 60,
-            shots: cfg.shots, pulseTimer: 0, chargeLine: 0, flash: 0, angle: 0
-        };
-        targets = [];
-        playSfx(160, 55, 0.55, 'sawtooth', 0.24);
-        showPrelude(asset.name, asset.quote, 2500);
-        updateHUD();
-    }
-
-    function startRun(idx = profile.selectedSector, isContinue = false, isRift = false) {
-        initAudio();
-        if (!profile.name) profile.name = (el('player-name').value || 'Player').trim();
-        profile.tag = (el('player-tag').value || 'ZIX-01').trim();
-        riftMode = isRift;
-        currentSector = idx;
-        activeMutator = MUTATORS[(profile.riftDepth - 1) % MUTATORS.length];
-        if (!isRift) profile.selectedSector = idx;
-        saveProfile();
-
-        const d = DIFFS[profile.diff];
-        playing = true; paused = false;
-        if (!isContinue) { secondWindUsed = false; score = 0; maxCombo = 0; }
-        combo = 0; sectorHits = 0; bossSpawned = false; shipHitFlash = 0;
-        lives = isContinue ? 2.0 : d.lives;
-        shield = isContinue ? 100 : 100; shieldRegenDelay = 0; shieldPulse = 0;
-        surge = isContinue ? 100 : 0; spawnTimer = 0;
-        targets = []; bolts = []; particles = []; rings = []; boss = null;
-        heroAnim = { state: 'idle', x: canvas.width / 2, vx: 0, dir: 1, timer: 0, maxTimer: 0, aimX: canvas.width / 2, dodgeCd: 0 };
-
-        el('hud').classList.remove('hidden'); el('surge-btn').classList.remove('hidden');
-        hideOverlays(); updateHUD(); startMusic();
-        const cfg = getActiveConfig();
-        showPrelude(cfg.title.toUpperCase(), cfg.prelude, 2100);
-    }
-
-    function finishRun(won) {
-        playing = false; paused = false; stopMusic();
-        if (maxCombo > profile.bestCombo) profile.bestCombo = maxCombo;
-        if (score > profile.bestScore) profile.bestScore = score;
-
-        if (won) {
-            if (riftMode) { profile.riftDepth++; score += Math.round(120 * DIFFS[profile.diff].mult); }
-            else {
-                const stars = lives >= 3 ? 3 : (lives >= 1.5 ? 2 : 1);
-                if (stars > profile.sectorStars[currentSector]) profile.sectorStars[currentSector] = stars;
-                if (currentSector < SECTORS.length - 1 && profile.maxUnlockedSector < currentSector + 1) profile.maxUnlockedSector = currentSector + 1;
-                if (currentSector === SECTORS.length - 1) { profile.campaignCleared = true; profile.ascension = Math.min(5, profile.ascension + 1); }
-                score += Math.round(70 * DIFFS[profile.diff].mult);
-            }
-            if (score > profile.bestScore) profile.bestScore = score;
-        }
-        saveProfile(); syncUI();
-
-        heroAnim.state = won ? 'dance' : 'sadWalk'; heroAnim.timer = 1.6; heroAnim.maxTimer = 1.6;
-        setTimeout(() => {
-            el('hud').classList.add('hidden'); el('boss-hud').classList.add('hidden'); el('surge-btn').classList.add('hidden');
-            const canContinue = !won && !secondWindUsed;
-            const hasNext = won && !riftMode && currentSector < SECTORS.length - 1;
-            el('continue-btn').classList.toggle('hidden', !canContinue);
-            el('next-chap-btn').classList.toggle('hidden', !hasNext);
-            el('end-title').textContent = won ? (riftMode ? `🏆 RIFT D${profile.riftDepth - 1}` : `🏆 ${SECTORS[currentSector].title.toUpperCase()}`) : 'SHIP DOWN';
-            el('end-summary').textContent = `${profile.name || 'Player'} • ${score} PTS • Max ${maxCombo}x`;
-            el('end-notes').innerHTML = won
-                ? (riftMode ? 'Next Rift depth unlocked.' : (hasNext ? `Unlocked: <strong>${SECTORS[currentSector + 1].title}</strong>.` : 'Campaign cleared! <strong>Endless Rift</strong> unlocked.'))
-                : (canContinue ? '<strong>Second Wind</strong> restores shield, 2 hearts &amp; 100% Surge.' : 'Restart to chase a higher rating.');
-            showOverlay('end-menu');
-        }, 900);
-    }
-
-    function defeatBoss() {
-        const defeated = boss; boss = null;
-        if (!riftMode && defeated.trophy) profile.trophies[defeated.trophy] = true;
-        playSfx(520, 920, 0.3, 'triangle', 0.2);
-        notify(`🏆 ${defeated.name} defeated`);
-        score += Math.round((90 + currentSector * 20) * DIFFS[profile.diff].mult);
-        finishRun(true);
-    }
-
-    // Shield absorbs impact first, shrinks bubble, then hull takes damage
-    function applyImpact(hullDamage, shieldDrain) {
-        combo = 0; shieldRegenDelay = 3.2; shieldPulse = 1;
-        if (shield > 0) {
-            const absorbed = Math.min(shield, shieldDrain);
-            shield -= absorbed;
-            const overflow = 1 - absorbed / Math.max(1, shieldDrain);
-            rings.push({ x: heroAnim.x, y: canvas.height - 62, r: 28, maxR: 66, life: 0.9, color: shield > 25 ? '#38bdf8' : '#ff3b5c' });
-            playSfx(260, 110, 0.16, 'square', 0.12);
-            if (shield <= 0 && overflow > 0.2) {
-                lives -= hullDamage * 0.5;
-                shipHitFlash = 1;
-            }
-        } else {
-            lives -= hullDamage;
-            shipHitFlash = 1;
-            playSfx(140, 45, 0.25, 'sawtooth', 0.22);
-        }
-        updateHUD();
-        if (lives <= 0) finishRun(false);
-    }
-
-    el('save-profile-btn').addEventListener('click', () => {
-        const name = el('player-name').value.trim();
-        if (!name) return notify('Enter a player name first.');
-        profile.name = name; profile.tag = (el('player-tag').value || 'ZIX-01').trim();
-        profile.profileSaved = true; saveProfile(); syncUI();
-    });
-    el('top-profile-bar').addEventListener('click', () => {
-        const unlocked = Object.values(profile.trophies).filter(Boolean).length;
-        const paths = Object.entries(foundPaths).map(([k, v]) => `${k}: ${v}`).join('<br>') || 'Using fallbacks';
-        el('profile-detail').innerHTML = `Name: <strong>${profile.name || 'Player'}</strong> (${profile.tag})<br>Best: <strong>${profile.bestScore} PTS</strong> • 🏆 <strong>${unlocked}/4</strong> • Ascension <strong>A${profile.ascension}</strong><br><br><strong>Sprites:</strong><br>${paths}`;
-        showOverlay('profile-menu');
-    });
-    el('reopen-edit-btn').addEventListener('click', () => { profile.profileSaved = false; syncUI(); showOverlay('start-menu'); });
-
-    document.querySelectorAll('#diff-row .btn').forEach(b => b.addEventListener('click', () => {
-        const k = b.dataset.diff;
-        if (!isDiffUnlocked(k)) return notify(`Reach ${SECTORS[DIFFS[k].unlockIdx].title} first.`);
-        profile.diff = k; saveProfile(); syncUI();
-    }));
-
-    el('reset-run-btn').addEventListener('click', () => { profile = defaultProfile(); saveProfile(); syncUI(); notify('Progress reset.'); });
-    el('start-btn').addEventListener('click', () => startRun(profile.selectedSector, false, false));
-    el('rift-btn').addEventListener('click', () => {
-        if (!profile.campaignCleared) return notify('Clear Omega Throne to unlock Endless Rift.');
-        startRun(SECTORS.length - 1, false, true);
-    });
-    el('continue-btn').addEventListener('click', () => { secondWindUsed = true; startRun(currentSector, true, riftMode); });
-    el('next-chap-btn').addEventListener('click', () => startRun(Math.min(SECTORS.length - 1, currentSector + 1), false, false));
-    el('retry-btn').addEventListener('click', () => startRun(currentSector, false, riftMode));
-    el('resume-btn').addEventListener('click', () => { paused = false; el('pause-menu').classList.add('hidden'); startMusic(); });
-    el('restart-pause-btn').addEventListener('click', () => startRun(currentSector, false, riftMode));
-
-    const toMenu = () => {
-        playing = false; paused = false; stopMusic();
-        el('hud').classList.add('hidden'); el('boss-hud').classList.add('hidden'); el('surge-btn').classList.add('hidden');
-        syncUI(); showOverlay('start-menu');
-    };
-    el('hud-menu').addEventListener('click', toMenu); el('menu-pause-btn').addEventListener('click', toMenu); el('menu-end-btn').addEventListener('click', toMenu);
-    document.querySelectorAll('.close-overlay').forEach(b => b.addEventListener('click', toMenu));
-
-    el('hud-music').addEventListener('click', e => { e.stopPropagation(); profile.music = !profile.music; saveProfile(); syncAudioButtons(); if (profile.music && playing && !paused) { initAudio(); startMusic(); } else stopMusic(); });
-    el('hud-sfx').addEventListener('click', e => { e.stopPropagation(); profile.sfx = !profile.sfx; saveProfile(); syncAudioButtons(); });
-
-    const togglePause = () => { if (!playing) return; paused = !paused; el('pause-info').textContent = `Score: ${score}`; el('pause-menu').classList.toggle('hidden', !paused); if (paused) stopMusic(); else startMusic(); };
-    el('hud-pause').addEventListener('click', togglePause);
-    window.addEventListener('keydown', e => {
-        if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') togglePause();
-        if (e.key === ' ' && playing && !paused && surge >= 100) { e.preventDefault(); el('surge-btn').click(); }
-    });
-
-    el('open-trophies-btn').addEventListener('click', () => {
-        const rows = [
-            { key: 'b_aegis',  act: 'Act I',   title: 'AEGIS CORE',    desc: 'Defeat Aegis sovereign' },
-            { key: 'b_vortex', act: 'Act II',  title: 'VORTEX RELAY',  desc: 'Defeat Vortex sovereign' },
-            { key: 'b_chrono', act: 'Act III', title: 'CHRONO WARDEN', desc: 'Defeat Chrono sovereign' },
-            { key: 'b_omega',  act: 'Throne',  title: 'ZIXEUS OMEGA',  desc: 'Clear campaign & Rift' }
-        ];
-        el('trophy-track').innerHTML = rows.map(r => {
-            const done = !!profile.trophies[r.key];
-            return `<div class="trophy-node ${done ? 'done' : ''}"><div style="font-size:0.64rem;color:#94a3b8;">${r.act}</div><div style="font-weight:800;font-size:0.74rem;margin:3px 0;">${done ? '🏆 ' : '🔒 '}${r.title}</div><div style="font-size:0.64rem;color:#cbd5e1;">${r.desc}</div></div>`;
-        }).join('');
-        showOverlay('trophies-menu');
-    });
-
-    el('surge-btn').addEventListener('click', () => {
-        if (!playing || paused || surge < 100) return;
-        surge = 0; shield = Math.min(100, shield + 35);
-        heroAnim.state = 'surgeJump'; heroAnim.timer = 0.65; heroAnim.maxTimer = 0.65;
-        rings.push({ x: heroAnim.x, y: canvas.height - 62, r: 16, maxR: 125, life: 1, color: '#ffd700' });
-        spawnTapEffect(heroAnim.x, canvas.height - 62, '#ffd700');
-        playSfx(240, 60, 0.5, 'sawtooth', 0.24);
-        if (boss) { boss.hp = Math.max(0, boss.hp - 24); boss.flash = 1; score += 28; updateHUD(); if (boss.hp <= 0) defeatBoss(); return; }
-        targets = targets.filter(t => { if (t.type !== 'hazard') { score += 3; sectorHits++; spawnTapEffect(t.x, t.y, '#ffd700'); return false; } return true; });
-        updateHUD(); if (sectorHits >= getActiveConfig().goal) spawnSectorBoss();
-    });
-
-    canvas.addEventListener('pointerdown', e => {
-        if (!playing || paused) return; initAudio();
-        const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
-        heroAnim.aimX = x; const ox = heroAnim.x, oy = canvas.height - 62;
-
-        if (boss && Math.hypot(boss.x - x, boss.y - y) <= boss.r + 18) {
-            boss.hp -= 1; boss.flash = 1; score += Math.round(4 * DIFFS[profile.diff].mult);
-            surge = Math.min(100, surge + 7); playSfx(420, 780, 0.1, 'triangle', 0.14);
-            bolts.push({ x1: ox, y1: oy, x2: boss.x, y2: boss.y, color: boss.color, life: 1 });
-            spawnTapEffect(x, y, boss.color); updateHUD(); if (boss.hp <= 0) defeatBoss(); return;
-        }
-        const idx = targets.findIndex(t => Math.hypot(t.x - x, t.y - y) <= t.r + 16);
-        if (idx === -1) { combo = 0; playSfx(300, 120, 0.08, 'sawtooth', 0.06); updateHUD(); return; }
-
-        const t = targets.splice(idx, 1)[0];
-        bolts.push({ x1: ox, y1: oy, x2: t.x, y2: t.y, color: t.color, life: 1 });
-        if (t.type === 'hazard') { spawnTapEffect(t.x, t.y, '#ff3b5c'); return applyImpact(0.5, 34); }
-
-        combo++; maxCombo = Math.max(maxCombo, combo);
-        shield = Math.min(100, shield + 2.5);
-        score += Math.round((t.type === 'chain' ? 5 : 2) * Math.max(1, Math.floor(combo / 4) + 1) * DIFFS[profile.diff].mult);
-        sectorHits++; surge = Math.min(100, surge + (t.type === 'chain' ? 22 : 12));
-        playSfx(340 + combo * 16, 760, 0.11, 'triangle', 0.15);
-        spawnTapEffect(t.x, t.y, t.color);
-        if (t.type === 'chain') {
-            targets.splice(0, 2).forEach(ex => { bolts.push({ x1: t.x, y1: t.y, x2: ex.x, y2: ex.y, color: '#ffd700', life: 0.85 }); score += 2; sectorHits++; });
-        }
-        updateHUD(); if (sectorHits >= getActiveConfig().goal) spawnSectorBoss();
-    });
-
-    function drawSpaceBg() {
-        const w = canvas.width, h = canvas.height;
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, riftMode ? '#140826' : '#0a1026');
-        grad.addColorStop(0.55, riftMode ? '#3b1054' : '#25154a');
-        grad.addColorStop(1, '#08172e');
-        ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
-
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.14)'; ctx.lineWidth = 1;
-        const off = (performance.now() * 0.04) % 36;
-        for (let gx = 0; gx < w; gx += 36) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
-        for (let gy = off; gy < h; gy += 36) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
-    }
-
-    // Smart dodge AI: scans incoming hazards above ship and steers to safer side
-    function updateShipDodge(dt) {
-        const w = canvas.width, h = canvas.height, shipY = h - 62;
-        heroAnim.dodgeCd = Math.max(0, heroAnim.dodgeCd - dt);
-
-        let threatForce = 0;
-        for (const t of targets) {
-            if (t.type !== 'hazard') continue;
-            const dy = shipY - t.y;
-            if (dy > 0 && dy < 230) {
-                const dx = heroAnim.x - t.x;
-                if (Math.abs(dx) < 88) {
-                    const urgency = (230 - dy) / 230;
-                    const pushDir = dx >= 0 ? 1 : -1;
-                    threatForce += pushDir * urgency * 420;
-                }
-            }
-        }
-
-        if (Math.abs(threatForce) > 35 && heroAnim.dodgeCd <= 0) {
-            heroAnim.vx = threatForce;
-            heroAnim.dodgeCd = 0.18;
-        }
-
-        const desiredX = Math.max(62, Math.min(w - 62, heroAnim.aimX || w / 2));
-        const followVx = (desiredX - heroAnim.x) * 4.2;
-        heroAnim.vx += (followVx - heroAnim.vx) * Math.min(1, dt * 8);
-        heroAnim.x += heroAnim.vx * dt;
-
-        // Keep away from edges so dodge always has room
-        if (heroAnim.x < 62) { heroAnim.x = 62; heroAnim.vx = Math.abs(heroAnim.vx) * 0.5; }
-        if (heroAnim.x > w - 62) { heroAnim.x = w - 62; heroAnim.vx = -Math.abs(heroAnim.vx) * 0.5; }
-    }
-
-    function drawZixeusShip(dt) {
-        const h = canvas.height, baseY = h - 62;
-        let bobY = 0, tilt = Math.max(-0.24, Math.min(0.24, heroAnim.vx / 750));
-        if (heroAnim.state === 'surgeJump') { const p = heroAnim.timer / Math.max(0.01, heroAnim.maxTimer); bobY = -Math.sin(p * Math.PI) * 52; tilt = Math.sin(p * Math.PI * 2) * 0.2; }
-        else if (heroAnim.state === 'dance') { bobY = -Math.abs(Math.sin(performance.now() * 0.014)) * 12; tilt = Math.sin(performance.now() * 0.014) * 0.18; }
-        else { bobY = Math.sin(performance.now() * 0.005) * 2.5; }
-
-        // Bubble shield radius shrinks with shield strength (28px when depleted -> 46px at 100%)
-        const ratio = Math.max(0, Math.min(1, shield / 100));
-        const bubbleR = 28 + ratio * 18 + shieldPulse * 4;
-        const bubbleColor = ratio > 0.5 ? '#38bdf8' : (ratio > 0.2 ? '#fbbf24' : '#ff3b5c');
-
-        ctx.save(); ctx.translate(heroAnim.x, baseY + bobY); ctx.rotate(tilt);
-
-        // Ship core
-        ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.clip();
-        ctx.fillStyle = '#090d1c'; ctx.fillRect(-26, -26, 52, 52);
-        if (loadedSprites.ship) ctx.drawImage(loadedSprites.ship, -31, -31, 62, 62);
-        if (shipHitFlash > 0) { ctx.fillStyle = `rgba(255,59,92,${shipHitFlash * 0.6})`; ctx.fillRect(-26, -26, 52, 52); }
-        ctx.restore();
-
-        // Shrinking energy shield bubble
-        if (shield > 1) {
-            const g = ctx.createRadialGradient(-bubbleR * 0.25, -bubbleR * 0.3, 4, 0, 0, bubbleR);
-            g.addColorStop(0, 'rgba(255,255,255,0.14)');
-            g.addColorStop(0.75, bubbleColor + '22');
-            g.addColorStop(1, bubbleColor + '55');
-            ctx.fillStyle = g;
-            ctx.beginPath(); ctx.arc(0, 0, bubbleR, 0, Math.PI * 2); ctx.fill();
-
-            ctx.lineWidth = 1.5 + ratio * 2.5;
-            ctx.strokeStyle = bubbleColor;
-            ctx.globalAlpha = 0.35 + ratio * 0.65;
-            ctx.beginPath(); ctx.arc(0, 0, bubbleR, 0, Math.PI * 2); ctx.stroke();
-            ctx.globalAlpha = 1;
-        }
-
-        if (heroAnim.timer > 0) { heroAnim.timer = Math.max(0, heroAnim.timer - dt); if (heroAnim.timer === 0 && playing) heroAnim.state = 'idle'; }
-        ctx.restore();
-    }
-
-    function drawBoss(dt) {
-        if (!boss) return;
-        const img = loadedSprites['boss_' + boss.key];
-        boss.angle += dt * (1.2 + currentSector * 0.2);
-        ctx.save(); ctx.translate(boss.x, boss.y);
-
-        if (boss.chargeLine > 0) {
-            ctx.save(); ctx.strokeStyle = `rgba(255,59,92,${Math.min(0.85, boss.chargeLine)})`;
-            ctx.setLineDash([8, 6]); ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.moveTo(0, boss.r); ctx.lineTo(heroAnim.x - boss.x, canvas.height - 62 - boss.y); ctx.stroke();
-            ctx.restore();
-        }
-        ctx.save(); ctx.beginPath(); ctx.arc(0, 0, boss.r, 0, Math.PI * 2); ctx.clip();
-        ctx.fillStyle = '#090d1c'; ctx.fillRect(-boss.r, -boss.r, boss.r * 2, boss.r * 2);
-        if (img) ctx.drawImage(img, -boss.r - 4, -boss.r - 12, (boss.r + 4) * 2, (boss.r + 12) * 2);
-        if (boss.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${boss.flash * 0.55})`; ctx.fillRect(-boss.r, -boss.r, boss.r * 2, boss.r * 2); }
-        ctx.restore();
-        ctx.save(); ctx.rotate(boss.angle); ctx.setLineDash([10, 7]); ctx.lineWidth = 3.5; ctx.strokeStyle = boss.color;
-        ctx.beginPath(); ctx.arc(0, 0, boss.r + 5, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-        ctx.restore();
-    }
-
-    let lastTime = performance.now();
-    function loop(now) {
-        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
-        lastTime = now;
-        const cfg = getActiveConfig(), d = DIFFS[profile.diff];
-        drawSpaceBg();
-
-        stars.forEach(s => {
-            if (playing && !paused) { s.y += s.speed * dt; if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; } }
-            ctx.fillStyle = s.pink ? `rgba(232,121,249,${s.alpha})` : `rgba(0,240,255,${s.alpha * 0.7})`;
-            ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
-        });
-
-        if (shipHitFlash > 0) shipHitFlash = Math.max(0, shipHitFlash - dt * 3.5);
-        if (shieldPulse > 0) shieldPulse = Math.max(0, shieldPulse - dt * 4.5);
-
-        if (playing && !paused) {
-            updateShipDodge(dt);
-
-            if (shieldRegenDelay > 0) shieldRegenDelay = Math.max(0, shieldRegenDelay - dt);
-            else if (shield < 100) { shield = Math.min(100, shield + dt * 5.5); updateHUD(); }
-
-            if (boss) {
-                boss.x += boss.vx * dt;
-                if (boss.x < boss.r + 22 || boss.x > canvas.width - boss.r - 22) boss.vx *= -1;
-                if (boss.flash > 0) boss.flash = Math.max(0, boss.flash - dt * 6);
-                const ratio = boss.hp / boss.maxHp;
-                const interval = ratio < 0.3 ? 0.80 : (ratio < 0.65 ? 1.10 : 1.40);
-                boss.pulseTimer += dt;
-                boss.chargeLine = boss.pulseTimer > interval - 0.42 ? (boss.pulseTimer - (interval - 0.42)) * 2 : 0;
-                if (boss.pulseTimer >= interval) {
-                    boss.pulseTimer = 0; boss.chargeLine = 0;
-                    const aimVx = Math.max(-160, Math.min(160, (heroAnim.x - boss.x) * 0.95));
-                    const count = ratio < 0.3 ? boss.shots + 1 : boss.shots;
-                    for (let k = 0; k < count; k++) {
-                        const off = (k - (count - 1) / 2) * 72;
-                        targets.push({ x: boss.x, y: boss.y + boss.r * 0.75, vy: cfg.speed * 58 * d.speedMul + 55, vx: aimVx + off, r: 17, type: 'hazard', color: '#ff3b5c' });
-                    }
-                }
-            } else {
-                spawnTimer += dt;
-                const spawnInterval = Math.max(0.24, (cfg.spawn / 60) / d.speedMul);
-                if (spawnTimer >= spawnInterval) {
-                    spawnTimer = 0;
-                    const r = Math.random();
-                    const type = r < cfg.hazard ? 'hazard' : (r < cfg.hazard + 0.22 ? 'chain' : 'core');
-                    const color = type === 'hazard' ? '#ff3b5c' : (type === 'chain' ? '#ffd700' : '#00f0ff');
-                    targets.push({ x: 38 + Math.random() * Math.max(30, canvas.width - 76), y: -20, vy: cfg.speed * 56 * d.speedMul, vx: (Math.random() - 0.5) * cfg.sway * 36, r: 21, type, color });
-                }
-            }
-            const bubbleR = 28 + Math.max(0, Math.min(1, shield / 100)) * 18;
-            for (let i = targets.length - 1; i >= 0; i--) {
-                const t = targets[i]; t.y += t.vy * dt; t.x += (t.vx || 0) * dt;
-                if (t.x < t.r + 10 || t.x > canvas.width - t.r - 10) t.vx = -(t.vx || 0);
-                if (Math.hypot(t.x - heroAnim.x, t.y - (canvas.height - 62)) < t.r + bubbleR) {
-                    targets.splice(i, 1);
-                    if (t.type === 'hazard') { spawnTapEffect(t.x, t.y, '#ff3b5c'); applyImpact(0.5, 34); }
-                    continue;
-                }
-                if (t.y > canvas.height + 25) { targets.splice(i, 1); if (t.type !== 'hazard') applyImpact(0.25, 16); }
-            }
-        }
-
-        drawBoss(dt);
-        targets.forEach(t => {
-            const g = ctx.createRadialGradient(t.x - t.r * 0.3, t.y - t.r * 0.3, 2, t.x, t.y, t.r);
-            g.addColorStop(0, '#ffffff66'); g.addColorStop(0.55, t.color + '55'); g.addColorStop(1, t.color + '18');
-            ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = t.color; ctx.stroke();
-        });
-        for (let i = rings.length - 1; i >= 0; i--) {
-            const rg = rings[i]; ctx.strokeStyle = rg.color; ctx.globalAlpha = Math.max(0, rg.life); ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); ctx.stroke();
-            if (!paused) { rg.r += 190 * dt; rg.life -= 3.5 * dt; } if (rg.life <= 0 || rg.r >= rg.maxR) rings.splice(i, 1);
-        }
-        for (let i = bolts.length - 1; i >= 0; i--) {
-            const b = bolts[i]; ctx.strokeStyle = b.color; ctx.globalAlpha = Math.max(0, b.life); ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
-            if (!paused) b.life -= 7 * dt; if (b.life <= 0) bolts.splice(i, 1);
-        }
-        for (let i = particles.length - 1; i >= 0; i--) {
-            const p = particles[i]; if (!paused) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= 2.4 * dt; }
-            ctx.fillStyle = p.color; ctx.globalAlpha = Math.max(0, p.life); ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
-            if (p.life <= 0) particles.splice(i, 1);
-        }
-        ctx.globalAlpha = 1;
-        drawZixeusShip(dt);
-        requestAnimationFrame(loop);
-    }
-
-    syncUI(); showOverlay('start-menu'); requestAnimationFrame(loop);
-})();
-</script>
-</body>
-</html>
