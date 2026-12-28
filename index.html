@@ -14,39 +14,40 @@
         }
         #game-container {
             position: relative; width: 100%; max-width: 480px; height: 100vh; max-height: 860px;
-            background: #050814; overflow: hidden; box-shadow: 0 0 60px rgba(0, 240, 255, 0.2);
+            background: #050814; overflow: hidden; box-shadow: 0 0 60px rgba(0, 240, 255, 0.22);
         }
         canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
         .overlay {
-            position: absolute; inset: 0; background: rgba(5, 9, 20, 0.94); backdrop-filter: blur(12px);
+            position: absolute; inset: 0; background: rgba(5, 9, 20, 0.95); backdrop-filter: blur(12px);
             display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-            padding: 16px; overflow-y: auto; z-index: 20; text-align: center;
+            padding: 15px; overflow-y: auto; z-index: 20; text-align: center;
         }
-        h1 { font-size: 2.1rem; letter-spacing: 6px; font-weight: 900; color: var(--accent, #00f0ff); margin-bottom: 2px; }
-        .sub { color: #94a3b8; font-size: 0.74rem; margin-bottom: 10px; letter-spacing: 1px; }
+        h1 { font-size: 2.05rem; letter-spacing: 6px; font-weight: 900; color: var(--accent, #00f0ff); margin-bottom: 2px; }
+        .sub { color: #94a3b8; font-size: 0.73rem; margin-bottom: 9px; letter-spacing: 1px; }
+        .top-profile-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+            background: linear-gradient(135deg, rgba(168,85,247,0.18), rgba(0,240,255,0.12));
+            border: 1px solid rgba(0,240,255,0.35); border-radius: 14px; padding: 7px 11px; margin-bottom: 9px;
+            cursor: pointer; text-align: left;
+        }
+        .top-profile-mini { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; object-position: 50% 14%; border: 1.5px solid var(--accent, #00f0ff); }
         .avatar-card {
             display: flex; align-items: center; gap: 12px; width: 100%;
-            background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(15,23,42,0.75));
+            background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(15,23,42,0.78));
             border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 10px 12px; margin-bottom: 9px; text-align: left;
         }
         .avatar-frame {
-            width: 82px; height: 82px; border-radius: 24px; padding: 4px; flex-shrink: 0;
-            background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.28), rgba(7,11,24,0.98) 70%);
+            position: relative; width: 88px; height: 102px; border-radius: 20px; padding: 3px; flex-shrink: 0;
+            background: radial-gradient(circle at 30% 20%, rgba(168,85,247,0.35), rgba(7,11,24,0.98) 72%);
             border: 2px solid var(--accent, #00f0ff);
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 22px rgba(0, 240, 255, 0.25);
-            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.55), 0 0 22px rgba(0,240,255,0.25);
+            overflow: hidden; display: flex; align-items: center; justify-content: center;
         }
-        .avatar-frame svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.55)); }
-        @keyframes eyeBlink {
-            0%, 91%, 100% { transform: scaleY(1); }
-            95% { transform: scaleY(0.12); }
-        }
-        .avatar-eyes { transform-box: fill-box; transform-origin: center; animation: eyeBlink 4.2s infinite; }
-        .profile-pill {
-            display: flex; align-items: center; justify-content: space-between; width: 100%;
-            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14);
-            border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; font-size: 0.82rem;
-        }
+        .avatar-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; border-radius: 16px; }
+        .avatar-frame.style-visor img { filter: hue-rotate(25deg) contrast(1.12) saturate(1.25); }
+        .avatar-frame.style-synth img { filter: hue-rotate(175deg) saturate(1.3); }
+        .avatar-frame.style-joy img { filter: brightness(1.14) saturate(1.35); }
+        .avatar-frame svg { width: 100%; height: 100%; overflow: visible; }
         .input {
             width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
             background: rgba(255,255,255,0.06); color: #fff; font-size: 0.85rem; margin-bottom: 6px;
@@ -58,13 +59,25 @@
         }
         .btn.active { border-color: var(--accent, #00f0ff); background: rgba(255,255,255,0.14); color: #fff; }
         .btn.locked { opacity: 0.45; }
-        .primary { background: linear-gradient(135deg, var(--accent, #00f0ff), #0066ff); color: #030407; border: none; font-weight: 900; }
+        .primary { background: linear-gradient(135deg, var(--accent, #00f0ff), #a855f7); color: #030407; border: none; font-weight: 900; }
         .gold { border-color: #ffd700; color: #ffd700; background: rgba(255,215,0,0.08); }
         .panel {
             width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
             border-radius: 12px; padding: 10px; margin: 6px 0; text-align: left; font-size: 0.78rem; line-height: 1.5;
         }
         .inv-section-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin: 8px 0 4px; font-weight: 800; }
+        .trophy-track {
+            display: flex; align-items: center; gap: 18px; overflow-x: auto; padding: 14px 10px;
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; width: 100%; margin: 8px 0;
+        }
+        .trophy-node {
+            position: relative; min-width: 112px; padding: 10px 8px; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.15); background: rgba(15,23,42,0.85); text-align: center; flex-shrink: 0;
+        }
+        .trophy-node:not(:last-child)::after {
+            content: "→"; position: absolute; right: -16px; top: 50%; transform: translateY(-50%); color: #64748b; font-weight: 900;
+        }
+        .trophy-node.done { border-color: #ffd700; box-shadow: 0 0 14px rgba(255,215,0,0.22); }
         #hud {
             position: absolute; top: 10px; left: 12px; right: 12px; z-index: 10; pointer-events: none;
             display: flex; flex-direction: column; gap: 6px;
@@ -93,7 +106,7 @@
         #surge-btn.ready { border-color: #ffd700; color: #ffd700; box-shadow: 0 0 20px rgba(255,215,0,0.6); }
         #toast {
             position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 25;
-            background: rgba(15,23,42,0.95); border: 1px solid #ffd700; color: #ffd700;
+            background: rgba(15,23,42,0.96); border: 1px solid #ffd700; color: #ffd700;
             padding: 8px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; pointer-events: none;
         }
         .hidden { display: none !important; }
@@ -132,48 +145,33 @@
     <div id="toast" class="hidden"></div>
 
     <div id="start-menu" class="overlay">
+        <button id="top-profile-bar" class="top-profile-bar" type="button" title="Open profile details">
+            <div style="display:flex;align-items:center;gap:9px;">
+                <img id="top-profile-img" class="top-profile-mini" src="avatar-zixeus.png" alt="Profile">
+                <div>
+                    <div id="top-profile-name" style="font-weight:800;font-size:0.82rem;">Player · ZIX-01</div>
+                    <div id="top-profile-meta" style="font-size:0.68rem;color:#94a3b8;">Tap for profile &amp; edit</div>
+                </div>
+            </div>
+            <span style="font-size:0.72rem;color:#ffd700;font-weight:800;">PROFILE</span>
+        </button>
+
         <h1>ZIXEUS</h1>
-        <div class="sub">Endless Space • 3D Avatar • Backpack • Bosses</div>
+        <div class="sub">Endless Space • ZIXEUS Avatar • Character Lab • Trophies</div>
 
         <div class="avatar-card">
             <div class="avatar-frame" id="avatar-frame">
-                <svg id="avatar-svg" viewBox="0 0 64 64" aria-hidden="true">
-                    <defs>
-                        <radialGradient id="faceShade" cx="35%" cy="25%" r="75%">
-                            <stop offset="0%" stop-color="#334155"/>
-                            <stop offset="65%" stop-color="#0f172a"/>
-                            <stop offset="100%" stop-color="#020617"/>
-                        </radialGradient>
-                    </defs>
-                    <path id="av-crown" d="M18 14 L25 5 L32 12 L39 5 L46 14 Z" fill="#ffd700" opacity="0"/>
-                    <path d="M15 24 C15 11, 49 11, 49 24 L51 41 C50 52, 41 58, 32 58 C23 58, 14 52, 13 41 Z"
-                          fill="url(#faceShade)" stroke="var(--accent, #00f0ff)" stroke-width="2.3"/>
-                    <ellipse cx="26" cy="20" rx="8" ry="3.5" fill="rgba(255,255,255,0.16)"/>
-                    <path id="av-brow" d="M19 26 Q25 22 30 25 M34 25 Q39 22 45 26" fill="none" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
-                    <g class="avatar-eyes">
-                        <ellipse cx="25" cy="34" rx="4.4" ry="5.2" fill="#fff"/>
-                        <circle id="av-pupil-l" cx="25.5" cy="34" r="2.3" fill="var(--accent, #00f0ff)"/>
-                        <ellipse cx="39" cy="34" rx="4.4" ry="5.2" fill="#fff"/>
-                        <circle id="av-pupil-r" cx="39.5" cy="34" r="2.3" fill="var(--accent, #00f0ff)"/>
-                    </g>
-                    <path id="av-cheek-l" d="M18 40 Q21 43 24 41" fill="none" stroke="#fb7185" stroke-width="1.8" opacity="0.75"/>
-                    <path id="av-cheek-r" d="M40 41 Q43 43 46 40" fill="none" stroke="#fb7185" stroke-width="1.8" opacity="0.75"/>
-                    <path id="av-mouth" d="M26 47 Q32 52 38 47" fill="none" stroke="#fef08a" stroke-width="2.4" stroke-linecap="round"/>
-                    <path id="av-visor" d="M16 31 L48 31" fill="none" stroke="#00f0ff" stroke-width="1.2" opacity="0"/>
-                </svg>
+                <img id="avatar-img" src="avatar-zixeus.png" alt="ZIXEUS Avatar">
+                <svg id="avatar-custom-svg" class="hidden" viewBox="0 0 64 64" aria-hidden="true"></svg>
             </div>
             <div style="flex:1;">
                 <div id="avatar-title" style="font-weight:800;font-size:0.9rem;">Player · ZIX-01</div>
-                <div id="avatar-badge" style="font-size:0.72rem;color:#94a3b8;">Best 0 PTS · 0/6 trophies</div>
+                <div id="avatar-badge" style="font-size:0.72rem;color:#94a3b8;">Best 0 PTS · 0/8 trophies</div>
                 <div class="row" style="margin:6px 0 0;">
                     <button class="btn" id="cycle-avatar-btn" style="padding:5px 6px;">Face Style: Hero</button>
+                    <button class="btn" id="open-char-btn" style="padding:5px 6px;">Character Editor</button>
                 </div>
             </div>
-        </div>
-
-        <div id="profile-pill" class="profile-pill hidden">
-            <span id="profile-pill-text"></span>
-            <button class="btn" id="edit-profile-btn" style="flex:0;padding:4px 10px;">Edit</button>
         </div>
 
         <div id="profile-form" style="width:100%;">
@@ -183,8 +181,8 @@
         </div>
 
         <div class="row" id="zone-row">
-            <button class="btn active" data-zone="nebula">Nebula</button>
-            <button class="btn" data-zone="grid">Cyber Grid</button>
+            <button class="btn active" data-zone="zixeus">ZIXEUS Grid</button>
+            <button class="btn" data-zone="nebula">Nebula</button>
             <button class="btn" data-zone="eclipse">Eclipse</button>
         </div>
 
@@ -195,15 +193,28 @@
             <button class="btn" data-diff="hardcore">Hardcore</button>
         </div>
 
-        <div class="row">
-            <button id="start-btn" class="btn primary">LAUNCH ENDLESS</button>
-        </div>
+        <div class="row"><button id="start-btn" class="btn primary">LAUNCH ENDLESS</button></div>
         <div class="row">
             <button id="open-inv-btn" class="btn">Backpack / Inventory</button>
-            <button id="open-trophies-btn" class="btn gold">Trophies</button>
+            <button id="open-trophies-btn" class="btn gold">Trophy Path</button>
         </div>
 
         <div class="panel" id="profile-summary"></div>
+    </div>
+
+    <div id="char-menu" class="overlay hidden">
+        <h1 style="font-size:1.6rem;">CHARACTER LAB</h1>
+        <div class="sub">Build your own face parts or keep ZIXEUS image</div>
+        <div class="panel" id="char-controls"></div>
+        <button class="btn close-overlay" style="width:100%;">Save &amp; Back</button>
+    </div>
+
+    <div id="profile-menu" class="overlay hidden">
+        <h1 style="font-size:1.65rem;">PROFILE</h1>
+        <div class="sub">Active profile overview</div>
+        <div class="panel" id="profile-detail"></div>
+        <button id="reopen-edit-btn" class="btn gold" style="width:100%;margin-bottom:6px;">Change Name / Callsign</button>
+        <button class="btn close-overlay" style="width:100%;">Back</button>
     </div>
 
     <div id="inv-menu" class="overlay hidden">
@@ -234,21 +245,31 @@
     </div>
 
     <div id="trophies-menu" class="overlay hidden">
-        <h1 style="font-size:1.8rem;">TROPHIES</h1>
-        <div class="sub">Saved locally in this browser</div>
-        <div class="panel" id="trophies-list"></div>
+        <h1 style="font-size:1.75rem;">TROPHY PATH</h1>
+        <div class="sub">Horizontal progression from Light to Hardest</div>
+        <div id="trophy-track" class="trophy-track"></div>
         <button class="btn close-overlay" style="width:100%;">Back</button>
     </div>
 </div>
 
 <script>
 (() => {
-    const STORAGE_KEY = 'zixeus_endless_v5';
+    const STORAGE_KEY = 'zixeus_endless_v7';
     const FACE_STYLES = [
-        { name: 'Hero',   mouth: 'M26 47 Q32 52 38 47', brow: 'M19 26 Q25 22 30 25 M34 25 Q39 22 45 26', visor: '0',   cheek: '0.75' },
-        { name: 'Fierce', mouth: 'M26 49 L32 46 L38 49', brow: 'M18 23 L30 28 M34 28 L46 23',       visor: '0',   cheek: '0.25' },
-        { name: 'Synth',  mouth: 'M24 47 L40 47',       brow: 'M19 25 L30 25 M34 25 L45 25',       visor: '0.7', cheek: '0.4' },
-        { name: 'Joy',    mouth: 'M24 45 Q32 55 40 45', brow: 'M19 24 Q25 18 30 23 M34 23 Q39 18 45 24', visor: '0',   cheek: '1' }
+        { name: 'Hero',  cls: '' },
+        { name: 'Visor', cls: 'style-visor' },
+        { name: 'Synth', cls: 'style-synth' },
+        { name: 'Joy',   cls: 'style-joy' }
+    ];
+    const TROPHY_DEFS = [
+        { key: 'explorer', title: '1. Light: Explorer',    desc: 'Try all zones',           tier: 'Light' },
+        { key: 'boss1',    title: '2. Aegis Breaker',      desc: 'Defeat AEGIS CORE',       tier: 'Medium' },
+        { key: 'sector5',  title: '3. Sector 5 Runner',    desc: 'Reach Sector 5',          tier: 'Hard' },
+        { key: 'boss2',    title: '4. Vortex Sovereign',   desc: 'Defeat VORTEX RELAY',     tier: 'Hard' },
+        { key: 'sector10', title: '5. Sector 10 Veteran',  desc: 'Reach Sector 10',         tier: 'Very Hard' },
+        { key: 'boss3',    title: '6. Chrono Master',      desc: 'Defeat CHRONO WARDEN',    tier: 'Very Hard' },
+        { key: 'combo20',  title: '7. Hyper Streak',       desc: 'Reach 20x combo',         tier: 'Extreme' },
+        { key: 'sector15', title: '8. Hardest: Rift God',  desc: 'Reach Sector 15',         tier: 'Hardest' }
     ];
     const BOSS_ROSTER = [
         { name: 'AEGIS CORE',    color: '#ff3b5c', trophy: 'boss1', label: 'Aegis Breaker' },
@@ -256,10 +277,10 @@
         { name: 'CHRONO WARDEN', color: '#f97316', trophy: 'boss3', label: 'Chrono Master' }
     ];
     const DIFFS = {
-        simple:   { label: 'Simple',    lives: 3,   spawn: 40, speed: 1.95, mult: 1.0 },
-        hard:     { label: 'Hard',      lives: 3,   spawn: 30, speed: 2.55, mult: 1.35 },
-        veryhard: { label: 'Very Hard', lives: 2.5, spawn: 24, speed: 3.15, mult: 1.7 },
-        hardcore: { label: 'Hardcore',  lives: 1.5, spawn: 19, speed: 3.75, mult: 2.2 }
+        simple:   { label: 'Simple',    lives: 2.5, spawn: 34, speed: 2.35, mult: 1.0 },
+        hard:     { label: 'Hard',      lives: 2.5, spawn: 26, speed: 3.05, mult: 1.45 },
+        veryhard: { label: 'Very Hard', lives: 2,   spawn: 20, speed: 3.7,  mult: 1.9 },
+        hardcore: { label: 'Hardcore',  lives: 1.5, spawn: 16, speed: 4.35, mult: 2.5 }
     };
     const ORB_SKINS = {
         classic: { label: 'Classic',      color: '#00f0ff', req: null },
@@ -268,8 +289,8 @@
         aurora:  { label: 'Aurora Prism', color: '#34d399', req: 'boss2' }
     };
     const BG_SKINS = {
+        zixeus:  { label: 'ZIXEUS Grid',   req: null },
         nebula:  { label: 'Deep Nebula',   req: null },
-        grid:    { label: 'Cyber Grid',    req: null },
         eclipse: { label: 'Solar Eclipse', req: null },
         astral:  { label: 'Astral Rift',   req: 'sector10' }
     };
@@ -281,11 +302,13 @@
 
     const defaultProfile = () => ({
         name: '', tag: 'ZIX-01', profileSaved: false,
-        avatarStyle: 0, diff: 'hard',
-        equipped: { orb: 'classic', bg: 'nebula', tap: 'burst' },
+        avatarStyle: 0, useCustomChar: false,
+        charParts: { head: 'round', eyes: 'visor', nose: 'sharp', mouth: 'grin', bot: 'cube' },
+        diff: 'hard',
+        equipped: { orb: 'classic', bg: 'zixeus', tap: 'burst' },
         music: true, sfx: true, bestScore: 0, bestSector: 1,
-        visitedZones: ['nebula'],
-        trophies: { sector5: false, sector10: false, boss1: false, boss2: false, boss3: false, explorer: false }
+        visitedZones: ['zixeus'],
+        trophies: { explorer: false, boss1: false, sector5: false, boss2: false, sector10: false, boss3: false, combo20: false, sector15: false }
     });
 
     let profile = loadProfile();
@@ -295,10 +318,11 @@
             const base = defaultProfile();
             const eq = { ...base.equipped, ...((raw && raw.equipped) || {}) };
             if (!ORB_SKINS[eq.orb]) eq.orb = 'violet';
-            if (!BG_SKINS[eq.bg]) eq.bg = 'nebula';
+            if (!BG_SKINS[eq.bg]) eq.bg = 'zixeus';
             if (!TAP_ANIMS[eq.tap]) eq.tap = 'burst';
             return {
                 ...base, ...(raw || {}),
+                charParts: { ...base.charParts, ...((raw && raw.charParts) || {}) },
                 equipped: eq,
                 visitedZones: Array.isArray(raw?.visitedZones) ? raw.visitedZones : base.visitedZones,
                 trophies: { ...base.trophies, ...(raw?.trophies || {}) }
@@ -319,8 +343,8 @@
         stopMusic();
         if (!profile.music || !audioCtx) return;
         const bassByZone = {
+            zixeus:  [55, 55, 65.41, 82.41, 55, 55, 98, 73.42],
             nebula:  [55, 55, 65.41, 73.42, 55, 55, 82.41, 73.42],
-            grid:    [49, 49, 58.27, 65.41, 49, 49, 73.42, 65.41],
             eclipse: [43.65, 43.65, 55, 65.41, 43.65, 43.65, 73.42, 65.41],
             astral:  [61.74, 61.74, 73.42, 82.41, 61.74, 61.74, 92.5, 82.41]
         };
@@ -349,7 +373,7 @@
                 arp.start(now); arp.stop(now + 0.38);
             }
             step++;
-        }, Math.max(140, 225 - Math.min(80, sector * 4)));
+        }, Math.max(135, 220 - Math.min(82, sector * 4)));
     }
     function playSfx(f1, f2, dur, type = 'triangle', vol = 0.15) {
         if (!profile.sfx || !audioCtx || paused) return;
@@ -370,7 +394,7 @@
     function notify(msg) {
         const t = el('toast');
         t.textContent = msg; t.classList.remove('hidden');
-        clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
     }
     function unlockTrophy(key, label) {
         if (profile.trophies[key]) return;
@@ -379,16 +403,22 @@
         notify(`Trophy unlocked: ${label}`);
     }
 
+    const avatarImg = new Image();
+    let avatarReady = false;
+    avatarImg.onload = () => { avatarReady = true; syncUI(); };
+    avatarImg.onerror = () => { avatarReady = false; syncUI(); };
+    avatarImg.src = 'avatar-zixeus.png';
+
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     let stars = [];
     const initStars = () => {
-        stars = Array.from({ length: 65 }, () => ({
+        stars = Array.from({ length: 70 }, () => ({
             x: Math.random() * canvas.width,
             y: Math.random() * canvas.height,
-            r: 0.7 + Math.random() * 2.1,
-            speed: 0.35 + Math.random() * 1.4,
-            alpha: 0.25 + Math.random() * 0.7
+            r: 0.7 + Math.random() * 2.2,
+            speed: 0.4 + Math.random() * 1.5,
+            alpha: 0.25 + Math.random() * 0.75
         }));
     };
     const resize = () => {
@@ -398,13 +428,14 @@
     };
     window.addEventListener('resize', resize); resize();
 
-    const showOverlay = id => ['start-menu','inv-menu','pause-menu','end-menu','trophies-menu'].forEach(o => el(o).classList.toggle('hidden', o !== id));
-    const hideOverlays = () => ['start-menu','inv-menu','pause-menu','end-menu','trophies-menu'].forEach(o => el(o).classList.add('hidden'));
+    const OVERLAYS = ['start-menu','char-menu','profile-menu','inv-menu','pause-menu','end-menu','trophies-menu'];
+    const showOverlay = id => OVERLAYS.forEach(o => el(o).classList.toggle('hidden', o !== id));
+    const hideOverlays = () => OVERLAYS.forEach(o => el(o).classList.add('hidden'));
 
     let playing = false, paused = false;
     let score = 0, combo = 0, maxCombo = 0;
-    let sector = 1, sectorHits = 0, sectorGoal = 14;
-    let lives = 3, surge = 0, spawnTimer = 0, bossCycle = 0;
+    let sector = 1, sectorHits = 0, sectorGoal = 16;
+    let lives = 2.5, surge = 0, spawnTimer = 0, bossCycle = 0;
     let targets = [], bolts = [], particles = [], rings = [], boss = null;
     let heroAnim = { state: 'idle', x: 0, dir: 1, timer: 0, maxTimer: 0, aimX: 0 };
 
@@ -413,29 +444,51 @@
         el('hud-sfx').classList.toggle('muted', !profile.sfx);
     }
 
+    function renderCustomCharSvg() {
+        const p = profile.charParts;
+        const headShape = p.head === 'square'
+            ? '<rect x="14" y="14" width="36" height="40" rx="8" fill="#141e33" stroke="#00f0ff" stroke-width="2.4"/>'
+            : '<circle cx="32" cy="34" r="21" fill="#141e33" stroke="#a855f7" stroke-width="2.4"/>';
+        const eyes = p.eyes === 'visor'
+            ? '<rect x="17" y="27" width="30" height="8" rx="4" fill="#00f0ff" opacity="0.85"/>'
+            : '<circle cx="24" cy="31" r="3.6" fill="#fff"/><circle cx="40" cy="31" r="3.6" fill="#fff"/>';
+        const nose = p.nose === 'bot'
+            ? '<rect x="30" y="34" width="4" height="7" rx="1" fill="#94a3b8"/>'
+            : '<path d="M32 33 L35 40 L30 40" fill="none" stroke="#e2e8f0" stroke-width="2"/>';
+        const mouth = p.mouth === 'smirk'
+            ? '<path d="M24 46 Q33 49 41 44" fill="none" stroke="#ffd700" stroke-width="2.4"/>'
+            : '<path d="M23 45 Q32 53 41 45" fill="none" stroke="#fef08a" stroke-width="2.4"/>';
+        const bot = p.bot === 'drone'
+            ? '<rect x="44" y="6" width="14" height="10" rx="3" fill="#38bdf8"/>'
+            : '<rect x="45" y="7" width="12" height="12" rx="2" fill="#a855f7"/>';
+        el('avatar-custom-svg').innerHTML = headShape + eyes + nose + mouth + bot;
+    }
+
     function applyAvatarStyle() {
         const accent = ORB_SKINS[profile.equipped.orb]?.color || '#00f0ff';
         document.documentElement.style.setProperty('--accent', accent);
         const st = FACE_STYLES[profile.avatarStyle % FACE_STYLES.length];
-        el('cycle-avatar-btn').textContent = `Face Style: ${st.name}`;
-        el('av-mouth').setAttribute('d', st.mouth);
-        el('av-brow').setAttribute('d', st.brow);
-        el('av-visor').setAttribute('opacity', st.visor);
-        el('av-cheek-l').setAttribute('opacity', st.cheek);
-        el('av-cheek-r').setAttribute('opacity', st.cheek);
-        el('av-crown').setAttribute('opacity', profile.trophies.boss2 ? '1' : '0');
+        el('cycle-avatar-btn').textContent = `Face: ${st.name}`;
+        const frame = el('avatar-frame');
+        frame.classList.remove('style-visor', 'style-synth', 'style-joy');
+        if (st.cls) frame.classList.add(st.cls);
+
+        const showImg = avatarReady && !profile.useCustomChar;
+        el('avatar-img').classList.toggle('hidden', !showImg);
+        el('avatar-custom-svg').classList.toggle('hidden', showImg);
+        if (!showImg) renderCustomCharSvg();
     }
 
     function syncUI() {
         applyAvatarStyle();
         const displayName = profile.name || 'Player';
-        el('avatar-title').textContent = `${displayName} · ${profile.tag}`;
         const unlocked = Object.values(profile.trophies).filter(Boolean).length;
-        el('avatar-badge').textContent = `Best ${profile.bestScore} PTS · ${unlocked}/6 trophies`;
+        el('avatar-title').textContent = `${displayName} · ${profile.tag}`;
+        el('avatar-badge').textContent = `Best ${profile.bestScore} PTS · ${unlocked}/${TROPHY_DEFS.length} trophies`;
+        el('top-profile-name').textContent = `${displayName} · ${profile.tag}`;
+        el('top-profile-meta').textContent = `Active profile • ${unlocked}/${TROPHY_DEFS.length} trophies`;
 
         el('profile-form').classList.toggle('hidden', !!profile.profileSaved);
-        el('profile-pill').classList.toggle('hidden', !profile.profileSaved);
-        el('profile-pill-text').textContent = `Profile: ${displayName} (${profile.tag})`;
         el('player-name').value = profile.name;
         el('player-tag').value = profile.tag;
 
@@ -443,7 +496,7 @@
         document.querySelectorAll('#diff-row .btn').forEach(b => b.classList.toggle('active', b.dataset.diff === profile.diff));
 
         el('profile-summary').innerHTML = `
-            Equipped: <strong>${ORB_SKINS[profile.equipped.orb].label}</strong> • BG: <strong>${BG_SKINS[profile.equipped.bg].label}</strong> • Tap: <strong>${TAP_ANIMS[profile.equipped.tap].label}</strong><br>
+            Avatar: <strong>${profile.useCustomChar ? 'Custom Lab' : 'ZIXEUS Image'}</strong> • BG: <strong>${BG_SKINS[profile.equipped.bg].label}</strong><br>
             Record: <strong>${profile.bestScore} PTS</strong> (Sector ${profile.bestSector}) • Bosses every 3 sectors
         `;
         syncAudioButtons();
@@ -485,11 +538,11 @@
 
     function spawnBoss() {
         const cfg = BOSS_ROSTER[bossCycle % BOSS_ROSTER.length];
-        const hp = 32 + bossCycle * 16;
+        const hp = 38 + bossCycle * 20;
         boss = {
             name: cfg.name, trophy: cfg.trophy, label: cfg.label, color: cfg.color,
-            x: canvas.width / 2, y: 155, r: 50, vx: (2.2 + Math.min(2.6, bossCycle * 0.45)),
-            hp, maxHp: hp, pulse: Math.max(48, 88 - bossCycle * 9), pulseTimer: 0, flash: 0
+            x: canvas.width / 2, y: 155, r: 48, vx: (2.6 + Math.min(3.0, bossCycle * 0.5)),
+            hp, maxHp: hp, pulse: Math.max(38, 72 - bossCycle * 8), pulseTimer: 0, flash: 0
         };
         bossCycle++;
         targets = [];
@@ -503,19 +556,20 @@
         if (!profile.name) profile.name = (el('player-name').value || 'Player').trim();
         profile.tag = (el('player-tag').value || 'ZIX-01').trim();
         if (!profile.visitedZones.includes(profile.equipped.bg)) profile.visitedZones.push(profile.equipped.bg);
-        if (profile.visitedZones.length >= 3) unlockTrophy('explorer', 'Zone Explorer');
+        if (profile.visitedZones.length >= 3) unlockTrophy('explorer', '1. Light: Explorer');
         saveProfile();
 
         const d = DIFFS[profile.diff];
         playing = true; paused = false;
         score = 0; combo = 0; maxCombo = 0;
-        sector = 1; sectorHits = 0; sectorGoal = 14; bossCycle = 0;
+        sector = 1; sectorHits = 0; sectorGoal = 16; bossCycle = 0;
         lives = d.lives; surge = 0; spawnTimer = 0;
         targets = []; bolts = []; particles = []; rings = []; boss = null;
         heroAnim = { state: 'idle', x: canvas.width / 2, dir: 1, timer: 0, maxTimer: 0, aimX: canvas.width / 2 };
 
         el('hud').classList.remove('hidden'); el('surge-btn').classList.remove('hidden');
         hideOverlays(); updateHUD(); startMusic();
+        notify(`Active profile: ${profile.name || 'Player'} (${profile.tag})`);
     }
 
     function finishRun(won = false) {
@@ -537,6 +591,12 @@
         }, 1250);
     }
 
+    function checkSectorTrophies() {
+        if (sector >= 5) unlockTrophy('sector5', '3. Sector 5 Runner');
+        if (sector >= 10) unlockTrophy('sector10', '5. Sector 10 Veteran');
+        if (sector >= 15) unlockTrophy('sector15', '8. Hardest: Rift God');
+    }
+
     function defeatBoss() {
         const defeated = boss;
         boss = null;
@@ -544,12 +604,9 @@
         unlockTrophy(defeated.trophy, defeated.label);
         heroAnim.state = 'dance';
         heroAnim.timer = 130; heroAnim.maxTimer = 130;
-        sector++; sectorHits = 0; sectorGoal = Math.round(sectorGoal * 1.2);
-        if (sector >= 5) unlockTrophy('sector5', 'Sector 5 Runner');
-        if (sector >= 10) unlockTrophy('sector10', 'Sector 10 Veteran');
-        saveProfile(); syncUI();
-        notify(`SECTOR ${sector}`);
-        updateHUD(); startMusic();
+        sector++; sectorHits = 0; sectorGoal = Math.round(sectorGoal * 1.24);
+        checkSectorTrophies(); saveProfile(); syncUI();
+        notify(`SECTOR ${sector}`); updateHUD(); startMusic();
     }
 
     function damagePlayer(amount) {
@@ -560,10 +617,8 @@
     }
 
     function advanceSector() {
-        sector++; sectorHits = 0; sectorGoal = Math.round(sectorGoal * 1.2);
-        if (sector >= 5) unlockTrophy('sector5', 'Sector 5 Runner');
-        if (sector >= 10) unlockTrophy('sector10', 'Sector 10 Veteran');
-        saveProfile();
+        sector++; sectorHits = 0; sectorGoal = Math.round(sectorGoal * 1.24);
+        checkSectorTrophies(); saveProfile();
         if (sector % 3 === 0) spawnBoss();
         else { notify(`SECTOR ${sector}`); updateHUD(); startMusic(); }
     }
@@ -575,19 +630,57 @@
         profile.tag = (el('player-tag').value || 'ZIX-01').trim();
         profile.profileSaved = true;
         saveProfile(); syncUI();
-        notify('Profile saved');
+        notify(`Profile saved: ${profile.name}`);
     });
-    el('edit-profile-btn').addEventListener('click', () => { profile.profileSaved = false; syncUI(); });
+    el('top-profile-bar').addEventListener('click', () => {
+        const unlocked = Object.values(profile.trophies).filter(Boolean).length;
+        el('profile-detail').innerHTML = `
+            Name: <strong>${profile.name || 'Player'}</strong> (${profile.tag})<br>
+            Best: <strong>${profile.bestScore} PTS</strong> • Sector <strong>${profile.bestSector}</strong><br>
+            Trophies: <strong>${unlocked}/${TROPHY_DEFS.length}</strong> • Avatar: <strong>${profile.useCustomChar ? 'Custom Lab' : 'ZIXEUS Image'}</strong>
+        `;
+        showOverlay('profile-menu');
+    });
+    el('reopen-edit-btn').addEventListener('click', () => { profile.profileSaved = false; syncUI(); showOverlay('start-menu'); });
+
     el('cycle-avatar-btn').addEventListener('click', () => {
+        profile.useCustomChar = false;
         profile.avatarStyle = (profile.avatarStyle + 1) % FACE_STYLES.length;
         saveProfile(); applyAvatarStyle();
     });
+
+    function renderCharLab() {
+        const p = profile.charParts;
+        const mk = (label, slot, opts) => `
+            <div class="inv-section-title">${label}</div>
+            <div class="row">${opts.map(o => `<button class="btn ${p[slot] === o ? 'active' : ''}" data-slot="${slot}" data-val="${o}">${o}</button>`).join('')}</div>
+        `;
+        el('char-controls').innerHTML =
+            `<div class="row"><button class="btn ${profile.useCustomChar ? 'active' : ''}" id="toggle-custom-char">Use Custom Lab: ${profile.useCustomChar ? 'ON' : 'OFF'}</button></div>` +
+            mk('Head', 'head', ['round', 'square']) +
+            mk('Eyes', 'eyes', ['visor', 'classic']) +
+            mk('Nose', 'nose', ['sharp', 'bot']) +
+            mk('Mouth', 'mouth', ['grin', 'smirk']) +
+            mk('Robot Companion', 'bot', ['cube', 'drone']);
+
+        el('toggle-custom-char').addEventListener('click', () => {
+            profile.useCustomChar = !profile.useCustomChar; saveProfile(); syncUI(); renderCharLab();
+        });
+        el('char-controls').querySelectorAll('button[data-slot]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                profile.useCustomChar = true;
+                profile.charParts[btn.dataset.slot] = btn.dataset.val;
+                saveProfile(); syncUI(); renderCharLab();
+            });
+        });
+    }
+    el('open-char-btn').addEventListener('click', () => { renderCharLab(); showOverlay('char-menu'); });
 
     document.querySelectorAll('#zone-row .btn').forEach(b => b.addEventListener('click', () => {
         const z = b.dataset.zone;
         profile.equipped.bg = z;
         if (!profile.visitedZones.includes(z)) profile.visitedZones.push(z);
-        if (profile.visitedZones.length >= 3) unlockTrophy('explorer', 'Zone Explorer');
+        if (profile.visitedZones.length >= 3) unlockTrophy('explorer', '1. Light: Explorer');
         saveProfile(); syncUI();
     }));
     document.querySelectorAll('#diff-row .btn').forEach(b => b.addEventListener('click', () => { profile.diff = b.dataset.diff; saveProfile(); syncUI(); }));
@@ -650,15 +743,14 @@
     });
 
     el('open-trophies-btn').addEventListener('click', () => {
-        const tr = profile.trophies;
-        el('trophies-list').innerHTML = `
-            ${tr.sector5 ? '✓' : '○'} <strong>Sector 5 Runner</strong> — reach Sector 5 (Violet orb)<br>
-            ${tr.sector10 ? '✓' : '○'} <strong>Sector 10 Veteran</strong> — reach Sector 10 (Astral BG)<br>
-            ${tr.boss1 ? '✓' : '○'} <strong>Aegis Breaker</strong> — defeat AEGIS CORE (Nova orb + Star Nova)<br>
-            ${tr.boss2 ? '✓' : '○'} <strong>Vortex Sovereign</strong> — defeat VORTEX RELAY (Aurora orb + crown)<br>
-            ${tr.boss3 ? '✓' : '○'} <strong>Chrono Master</strong> — defeat CHRONO WARDEN<br>
-            ${tr.explorer ? '✓' : '○'} <strong>Zone Explorer</strong> — try all zones (Shockwave tap)
-        `;
+        el('trophy-track').innerHTML = TROPHY_DEFS.map(t => {
+            const done = !!profile.trophies[t.key];
+            return `<div class="trophy-node ${done ? 'done' : ''}">
+                <div style="font-size:0.65rem;color:#94a3b8;">${t.tier}</div>
+                <div style="font-weight:800;font-size:0.75rem;margin:3px 0;">${done ? '✓ ' : '○ '}${t.title}</div>
+                <div style="font-size:0.66rem;color:#cbd5e1;">${t.desc}</div>
+            </div>`;
+        }).join('');
         showOverlay('trophies-menu');
     });
 
@@ -705,6 +797,7 @@
         if (t.type === 'hazard') { spawnTapEffect(t.x, t.y, '#ff3b5c'); return damagePlayer(1); }
 
         combo++; maxCombo = Math.max(maxCombo, combo);
+        if (combo >= 20) unlockTrophy('combo20', '7. Hyper Streak');
         score += Math.round((t.type === 'chain' ? 5 : 1) * Math.max(1, Math.floor(combo / 3) + 1) * DIFFS[profile.diff].mult);
         sectorHits++; surge = Math.min(100, surge + (t.type === 'chain' ? 22 : 11));
         playSfx(340 + combo * 18, 760, 0.11, 'triangle', 0.15);
@@ -723,26 +816,27 @@
         const w = canvas.width, h = canvas.height;
         const bg = profile.equipped.bg;
         const grad = ctx.createLinearGradient(0, 0, 0, h);
-        if (bg === 'nebula') { grad.addColorStop(0, '#050818'); grad.addColorStop(0.55, '#131d42'); grad.addColorStop(1, '#070b1a'); }
-        else if (bg === 'grid') { grad.addColorStop(0, '#040612'); grad.addColorStop(1, '#190a38'); }
+        if (bg === 'zixeus') { grad.addColorStop(0, '#0a0f24'); grad.addColorStop(0.55, '#1d143d'); grad.addColorStop(1, '#081226'); }
+        else if (bg === 'nebula') { grad.addColorStop(0, '#050818'); grad.addColorStop(0.55, '#131d42'); grad.addColorStop(1, '#070b1a'); }
         else if (bg === 'eclipse') { grad.addColorStop(0, '#120714'); grad.addColorStop(1, '#36131d'); }
         else { grad.addColorStop(0, '#041f24'); grad.addColorStop(1, '#211042'); }
         ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
 
-        const neb = ctx.createRadialGradient(w * 0.72, h * 0.25, 10, w * 0.72, h * 0.25, w * 0.55);
-        neb.addColorStop(0, bg === 'eclipse' ? 'rgba(255,140,60,0.22)' : 'rgba(0,240,255,0.16)');
+        const neb = ctx.createRadialGradient(w * 0.72, h * 0.25, 10, w * 0.72, h * 0.25, w * 0.58);
+        neb.addColorStop(0, bg === 'zixeus' ? 'rgba(168,85,247,0.25)' : (bg === 'eclipse' ? 'rgba(255,140,60,0.22)' : 'rgba(0,240,255,0.16)'));
         neb.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = neb; ctx.fillRect(0, 0, w, h);
 
-        if (bg === 'grid') {
+        if (bg === 'zixeus') {
             ctx.strokeStyle = 'rgba(0, 240, 255, 0.14)'; ctx.lineWidth = 1;
-            const off = (performance.now() * 0.045) % 36;
+            const off = (performance.now() * 0.04) % 36;
             for (let gx = 0; gx < w; gx += 36) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
             for (let gy = off; gy < h; gy += 36) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+            ctx.strokeStyle = 'rgba(232, 121, 249, 0.22)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, 110, Math.PI * 0.85, Math.PI * 1.45); ctx.stroke();
         } else if (bg === 'eclipse') {
             ctx.beginPath(); ctx.arc(w * 0.5, h * 0.34, 62, 0, Math.PI * 2);
-            ctx.fillStyle = '#090b12'; ctx.fill();
-            ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255, 190, 92, 0.7)'; ctx.stroke();
+            ctx.fillStyle = '#090b12'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255, 190, 92, 0.7)'; ctx.stroke();
         } else if (bg === 'astral') {
             ctx.strokeStyle = 'rgba(52, 211, 153, 0.22)'; ctx.lineWidth = 1.6;
             const r = 82 + Math.sin(performance.now() * 0.002) * 12;
@@ -759,76 +853,50 @@
 
     function drawHeroAvatar() {
         const w = canvas.width, h = canvas.height;
-        const baseY = h - 38;
-        let bobY = 0, tilt = 0, stepSwing = 0;
+        const baseY = h - 42;
+        let bobY = 0, tilt = 0;
 
         if (heroAnim.state === 'surgeJump') {
             const p = heroAnim.timer / Math.max(1, heroAnim.maxTimer);
-            bobY = -Math.sin(p * Math.PI) * 58;
-            tilt = Math.sin(p * Math.PI * 2) * 0.35;
+            bobY = -Math.sin(p * Math.PI) * 58; tilt = Math.sin(p * Math.PI * 2) * 0.35;
         } else if (heroAnim.state === 'dance') {
-            bobY = -Math.abs(Math.sin(performance.now() * 0.014)) * 14;
-            tilt = Math.sin(performance.now() * 0.014) * 0.25;
-            stepSwing = Math.sin(performance.now() * 0.014) * 8;
+            bobY = -Math.abs(Math.sin(performance.now() * 0.014)) * 14; tilt = Math.sin(performance.now() * 0.014) * 0.25;
         } else if (heroAnim.state === 'sadWalk') {
             heroAnim.x += heroAnim.dir * 1.1;
             if (heroAnim.x < 36 || heroAnim.x > w - 36) heroAnim.dir *= -1;
-            bobY = Math.abs(Math.sin(performance.now() * 0.008)) * 3;
-            tilt = heroAnim.dir * 0.14;
-            stepSwing = Math.sin(performance.now() * 0.008) * 6;
+            bobY = Math.abs(Math.sin(performance.now() * 0.008)) * 3; tilt = heroAnim.dir * 0.14;
         } else {
             const targetX = Math.max(46, Math.min(w - 46, heroAnim.aimX || w / 2));
-            heroAnim.x += (targetX - heroAnim.x) * 0.08;
-            bobY = Math.sin(performance.now() * 0.005) * 2.5;
+            heroAnim.x += (targetX - heroAnim.x) * 0.08; bobY = Math.sin(performance.now() * 0.005) * 2.5;
         }
 
         const accent = ORB_SKINS[profile.equipped.orb]?.color || '#00f0ff';
-        const st = FACE_STYLES[profile.avatarStyle % FACE_STYLES.length];
-
         ctx.save();
-        ctx.translate(heroAnim.x, baseY + bobY);
-        ctx.rotate(tilt);
+        ctx.translate(heroAnim.x, baseY + bobY); ctx.rotate(tilt);
 
-        if (heroAnim.state === 'surgeJump') {
-            ctx.beginPath(); ctx.arc(0, 0, 29, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(255, 215, 0, 0.85)'; ctx.lineWidth = 3; ctx.stroke();
-        }
+        // Hexagon podstavec ako na ZIXEUS obrázku
+        ctx.strokeStyle = 'rgba(0,240,255,0.45)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(0, 24, 28, 7, 0, 0, Math.PI * 2); ctx.stroke();
 
-        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(-7, 12); ctx.lineTo(-9 + stepSwing, 26); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(7, 12); ctx.lineTo(9 - stepSwing, 26); ctx.stroke();
-
-        const g = ctx.createRadialGradient(-6, -12, 3, 0, 0, 24);
-        g.addColorStop(0, '#475569');
-        g.addColorStop(0.7, '#0f172a');
-        g.addColorStop(1, '#020617');
-        ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2);
-        ctx.fillStyle = g; ctx.fill();
-        ctx.lineWidth = 2.5; ctx.strokeStyle = heroAnim.state === 'surgeJump' ? '#ffd700' : accent; ctx.stroke();
-
-        ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.ellipse(-7, -2, 3.6, 4.2, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(7, -2, 3.6, 4.2, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = heroAnim.state === 'sadWalk' ? '#94a3b8' : accent;
-        ctx.beginPath(); ctx.arc(-6.6, -2, 1.8, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(7.4, -2, 1.8, 0, Math.PI * 2); ctx.fill();
-
-        ctx.strokeStyle = heroAnim.state === 'sadWalk' ? '#94a3b8' : '#fef08a';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        if (heroAnim.state === 'sadWalk') {
-            ctx.arc(0, 13, 6, Math.PI * 1.15, Math.PI * 1.85);
-        } else if (heroAnim.state === 'dance' || heroAnim.state === 'surgeJump' || st.name === 'Joy') {
-            ctx.arc(0, 5, 7, 0.15 * Math.PI, 0.85 * Math.PI);
+        if (avatarReady && !profile.useCustomChar) {
+            ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2);
+            ctx.fillStyle = '#0b1224'; ctx.fill();
+            ctx.lineWidth = heroAnim.state === 'surgeJump' ? 3.5 : 2.5;
+            ctx.strokeStyle = heroAnim.state === 'surgeJump' ? '#ffd700' : accent; ctx.stroke();
+            ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.clip();
+            ctx.drawImage(avatarImg, -26, -34, 52, 74); ctx.restore();
         } else {
-            ctx.moveTo(-6, 8); ctx.lineTo(6, 8);
+            ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2);
+            ctx.fillStyle = '#141e33'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = accent; ctx.stroke();
+            ctx.fillStyle = '#00f0ff'; ctx.fillRect(-11, -5, 22, 6);
+            ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (heroAnim.state === 'sadWalk') ctx.arc(0, 13, 6, Math.PI * 1.15, Math.PI * 1.85);
+            else ctx.arc(0, 5, 7, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
         }
-        ctx.stroke();
 
-        if (heroAnim.timer > 0) {
-            heroAnim.timer--;
-            if (heroAnim.timer === 0 && playing) heroAnim.state = 'idle';
-        }
+        if (heroAnim.timer > 0) { heroAnim.timer--; if (heroAnim.timer === 0 && playing) heroAnim.state = 'idle'; }
         ctx.restore();
     }
 
@@ -844,15 +912,15 @@
                 if (boss.flash > 0) boss.flash = Math.max(0, boss.flash - 0.12);
                 if (++boss.pulseTimer >= boss.pulse) {
                     boss.pulseTimer = 0;
-                    targets.push({ x: boss.x, y: boss.y + boss.r, vy: d.speed + 1.1, vx: (Math.random() - 0.5) * 1.4, r: 17, type: 'hazard', color: '#ff3b5c' });
+                    targets.push({ x: boss.x, y: boss.y + boss.r, vy: d.speed + 1.25, vx: (Math.random() - 0.5) * 1.8, r: 17, type: 'hazard', color: '#ff3b5c' });
                 }
-            } else if (++spawnTimer >= Math.max(12, d.spawn - sector * 2.5)) {
+            } else if (++spawnTimer >= Math.max(10, d.spawn - sector * 2.6)) {
                 spawnTimer = 0;
                 const r = Math.random();
-                const type = r < 0.28 ? 'hazard' : (r < 0.48 ? 'chain' : 'core');
+                const type = r < 0.3 ? 'hazard' : (r < 0.5 ? 'chain' : 'core');
                 const color = type === 'hazard' ? '#ff3b5c' : (type === 'chain' ? '#ffd700' : orbColor);
-                const sway = sector >= 2 ? (Math.random() - 0.5) * Math.min(2.6, sector * 0.22) : 0;
-                targets.push({ x: 36 + Math.random() * Math.max(30, canvas.width - 72), y: -20, vy: d.speed + sector * 0.22, vx: sway, r: 19, type, color });
+                const sway = sector >= 2 ? (Math.random() - 0.5) * Math.min(3.1, sector * 0.25) : 0;
+                targets.push({ x: 36 + Math.random() * Math.max(30, canvas.width - 72), y: -20, vy: d.speed + sector * 0.25, vx: sway, r: 18.5, type, color });
             }
             for (let i = targets.length - 1; i >= 0; i--) {
                 const t = targets[i];
@@ -869,15 +937,12 @@
         }
         targets.forEach(t => {
             const g = ctx.createRadialGradient(t.x - t.r * 0.3, t.y - t.r * 0.3, 2, t.x, t.y, t.r);
-            g.addColorStop(0, '#ffffff66');
-            g.addColorStop(0.55, t.color + '55');
-            g.addColorStop(1, t.color + '18');
+            g.addColorStop(0, '#ffffff66'); g.addColorStop(0.55, t.color + '55'); g.addColorStop(1, t.color + '18');
             ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
             ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = t.color; ctx.stroke();
         });
         for (let i = rings.length - 1; i >= 0; i--) {
-            const rg = rings[i];
-            ctx.strokeStyle = rg.color; ctx.globalAlpha = Math.max(0, rg.life); ctx.lineWidth = 2;
+            const rg = rings[i]; ctx.strokeStyle = rg.color; ctx.globalAlpha = Math.max(0, rg.life); ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); ctx.stroke();
             if (!paused) { rg.r += 3.2; rg.life -= 0.06; }
             if (rg.life <= 0 || rg.r >= rg.maxR) rings.splice(i, 1);
