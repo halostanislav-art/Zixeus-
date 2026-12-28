@@ -1,142 +1,125 @@
-// --- CYBERPUNK ADAPTIVE AUDIO ENGINE (Web Audio API) ---
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    let audioCtx = null, masterGain = null, noiseBuffer = null;
-    let musicTimer = null, musicStep = 0;
+const DIRS = ['', 'assets/', 'img/', 'images/'];
 
-    // A minor pentatonic frequencies for musical hit SFX
-    const CYBER_SCALE = [220, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
-    const BASS_SEQ = [55, 55, 55, 65.41, 55, 55, 73.42, 65.41, 55, 55, 55, 82.41, 73.42, 65.41, 49, 55];
+const BOSS_CONFIG = {
+    aegis: {
+        name: 'AEGIS CORE',
+        color: '#38bdf8',
+        theme: 'aegis',
+        trophy: 'b_aegis',
+        quote: '„Nič neprejde cez moju štítovú mriežku.“',
+        headFiles: ['aegis-core.png'],
+        artFiles: ['art-aegis-core.jpg']
+    },
+    vortex: {
+        name: 'VORTEX RELAY',
+        color: '#c084fc',
+        theme: 'vortex',
+        trophy: 'b_vortex',
+        quote: '„Toč sa, kým ti nespadne radar.“',
+        headFiles: ['vortex-relay.png'],
+        artFiles: ['art-vortex-relay.jpg']
+    },
+    chrono: {
+        name: 'CHRONO WARDEN',
+        color: '#2dd4bf',
+        theme: 'chrono',
+        trophy: 'b_chrono',
+        quote: '„Každá sekunda hrá v môj prospech.“',
+        headFiles: ['chrono-warden.png'],
+        artFiles: ['art-chrono-warden.jpg']
+    },
+    omega: {
+        name: 'ZIXEUS SUPERBOSS',
+        color: '#facc15',
+        theme: 'omega',
+        trophy: 'b_omega',
+        quote: '„Pokľakni pred nekonečnou búrkou.“',
+        headFiles: ['chrono-warden.png'],
+        artFiles: ['art-zixeus-superboss.jpg']
+    }
+};
 
-    function initAudio() {
-        if (!AudioCtx) return;
-        if (!audioCtx) {
-            audioCtx = new AudioCtx();
-            masterGain = audioCtx.createGain();
-            masterGain.gain.value = 0.75;
-            masterGain.connect(audioCtx.destination);
+const sprites = {
+    heads: {},
+    headPaths: {},
+    arts: {},
+    artPaths: {}
+};
 
-            // Pre-generate short white noise buffer for hi-hats & impacts
-            const bufLen = audioCtx.sampleRate * 0.25;
-            noiseBuffer = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
-            const data = noiseBuffer.getChannelData(0);
-            for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+function loadFirstAvailable(fileList, onLoaded) {
+    const candidates = [];
+    for (const name of fileList) {
+        for (const dir of DIRS) {
+            candidates.push(dir + name);
         }
-        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     }
 
-    function stopMusic() {
-        if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
-    }
-
-    function playKick(now) {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(140, now);
-        osc.frequency.exponentialRampToValueAtTime(38, now + 0.14);
-        gain.gain.setValueAtTime(0.32, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        osc.connect(gain); gain.connect(masterGain);
-        osc.start(now); osc.stop(now + 0.2);
-    }
-
-    function playHat(now, vol = 0.05) {
-        if (!noiseBuffer) return;
-        const src = audioCtx.createBufferSource();
-        src.buffer = noiseBuffer;
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'highpass'; filter.frequency.value = 7000;
-        const gain = audioCtx.createGain();
-        gain.gain.setValueAtTime(vol, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-        src.connect(filter); filter.connect(gain); gain.connect(masterGain);
-        src.start(now); src.stop(now + 0.05);
-    }
-
-    function playBass(now, freq, intensity = 1) {
-        const osc = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(freq, now);
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(220 + intensity * 280, now);
-        filter.frequency.exponentialRampToValueAtTime(110, now + 0.16);
-        gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        osc.connect(filter); filter.connect(gain); gain.connect(masterGain);
-        osc.start(now); osc.stop(now + 0.19);
-    }
-
-    function startMusic() {
-        stopMusic();
-        if (!profile.music || !audioCtx) return;
-        const stepMs = Math.max(115, 165 - (boss ? 22 : currentSector * 4));
-        musicTimer = setInterval(() => {
-            if (!playing || paused || !profile.music || !audioCtx) return;
-            const now = audioCtx.currentTime;
-            const s = musicStep % 16;
-            const intensity = boss ? 1.6 : (combo >= 6 ? 1.3 : 1.0);
-
-            // 4/4 cyberpunk kick
-            if (s % 4 === 0) playKick(now);
-            // Driving acid bassline
-            playBass(now, BASS_SEQ[s], intensity);
-            // Crisp off-beat hi-hat (faster on high combo or boss)
-            if (s % 2 === 1 || (boss && s % 2 === 0)) playHat(now, boss ? 0.065 : 0.04);
-
-            // Subtle high synth arpeggio when combo >= 4 or during boss
-            if ((combo >= 4 || boss) && s % 2 === 0) {
-                const note = CYBER_SCALE[(musicStep * 3) % CYBER_SCALE.length];
-                const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-                osc.type = 'triangle'; osc.frequency.setValueAtTime(note * 0.5, now);
-                g.gain.setValueAtTime(0.032, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-                osc.connect(g); g.connect(masterGain);
-                osc.start(now); osc.stop(now + 0.15);
-            }
-            musicStep++;
-        }, stepMs);
-    }
-
-    // Musical hit sound aligned to the cyberpunk scale
-    function playMusicalHit(kind = 'core') {
-        if (!profile.sfx || !audioCtx || paused) return;
-        const now = audioCtx.currentTime;
-        const idx = (combo + Math.floor(Math.random() * 2)) % CYBER_SCALE.length;
-        const f = CYBER_SCALE[idx];
-
-        if (kind === 'chain') {
-            // Shimmering cyberpunk chord
-            [f, f * 1.25, f * 1.5].forEach((freq, i) => {
-                const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-                o.type = 'triangle'; o.frequency.setValueAtTime(freq, now + i * 0.025);
-                g.gain.setValueAtTime(0.09, now + i * 0.025);
-                g.gain.exponentialRampToValueAtTime(0.001, now + 0.28 + i * 0.03);
-                o.connect(g); g.connect(masterGain);
-                o.start(now + i * 0.025); o.stop(now + 0.32 + i * 0.03);
-            });
+    let index = 0;
+    const tryNext = () => {
+        if (index >= candidates.length) {
+            onLoaded(null, null);
             return;
         }
+        const path = candidates[index++];
+        const img = new Image();
+        img.onload = () => onLoaded(img, path);
+        img.onerror = tryNext;
+        img.src = path;
+    };
+    tryNext();
+}
 
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = kind === 'boss' ? 'sawtooth' : 'triangle';
-        o.frequency.setValueAtTime(f, now);
-        o.frequency.exponentialRampToValueAtTime(f * (kind === 'boss' ? 0.6 : 1.04), now + 0.11);
-        g.gain.setValueAtTime(kind === 'boss' ? 0.08 : 0.12, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-        o.connect(g); g.connect(masterGain);
-        o.start(now); o.stop(now + 0.15);
-    }
+function preloadBossAssets(onDone) {
+    const keys = Object.keys(BOSS_CONFIG);
+    let remaining = keys.length * 2;
 
-    function playSfx(f1, f2, dur, type = 'triangle', vol = 0.14) {
-        if (!profile.sfx || !audioCtx || paused) return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(f1, now);
-        osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
-        gain.gain.setValueAtTime(vol, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        osc.connect(gain); gain.connect(masterGain || audioCtx.destination);
-        osc.start(now); osc.stop(now + dur);
+    const finishOne = () => {
+        remaining -= 1;
+        if (remaining <= 0 && typeof onDone === 'function') onDone();
+    };
+
+    for (const key of keys) {
+        const cfg = BOSS_CONFIG[key];
+
+        loadFirstAvailable(cfg.headFiles, (img, path) => {
+            if (img) {
+                sprites.heads[key] = img;
+                sprites.headPaths[key] = path;
+            }
+            finishOne();
+        });
+
+        loadFirstAvailable(cfg.artFiles, (img, path) => {
+            if (img) {
+                sprites.arts[key] = img;
+                sprites.artPaths[key] = path;
+            }
+            finishOne();
+        });
     }
+}
+
+// Použitie na presných miestach (bez kríženia):
+function setIntroArt(imgElement, bossKey) {
+    const cfg = BOSS_CONFIG[bossKey];
+    const loadedArt = sprites.arts[bossKey];
+    imgElement.src = loadedArt ? loadedArt.src : (DIRS[0] + cfg.artFiles[0]);
+}
+
+function drawBossHeadInCombat(ctx, boss) {
+    const headImg = sprites.heads[boss.key];
+    if (!headImg) return;
+    ctx.drawImage(headImg, -boss.r - 4, -boss.r - 12, (boss.r + 4) * 2, (boss.r + 12) * 2);
+}
+
+function drawThemedBackgroundArt(ctx, bossKey, w, h, timeSec, hasActiveBoss) {
+    const artImg = sprites.arts[bossKey];
+    if (!artImg) return;
+    ctx.save();
+    ctx.globalAlpha = hasActiveBoss ? 0.14 : 0.22;
+    const scale = 1.04 + Math.sin(timeSec * 0.7) * 0.03;
+    const iw = w * scale;
+    const ih = h * scale;
+    ctx.drawImage(artImg, (w - iw) / 2, (h - ih) / 2 + Math.sin(timeSec * 0.9) * 8, iw, ih);
+    ctx.restore();
+}
