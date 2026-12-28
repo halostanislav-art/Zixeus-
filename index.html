@@ -173,7 +173,7 @@
             <div style="flex:1;">
                 <div id="avatar-title" style="font-weight:900;font-size:1rem;">Player · ZIX-01</div>
                 <div id="avatar-badge" style="font-size:0.75rem;color:#cbd5e1;">Best 0 PTS · 0/10 trophies</div>
-                <div id="avatar-source" style="font-size:0.66rem;color:#38bdf8;margin-top:3px;">Waiting for 14359.png</div>
+                <div id="avatar-source" style="font-size:0.66rem;color:#38bdf8;margin-top:3px;">Waiting for avatar-zixeus.png</div>
             </div>
         </div>
 
@@ -250,26 +250,26 @@
 
 <script>
 (() => {
-    const STORAGE_KEY = 'zixeus_endless_v10';
-    const AVATAR_FILES = ['14359.png', 'avatar-zixeus.png', '14349_2.jpg', '14349.jpg'];
-    const SHIP_FILES = ['14352.png'];
+    const STORAGE_KEY = 'zixeus_endless_v11';
+    const AVATAR_FILES = ['avatar-zixeus.png', '14359.png', '14349_2.jpg', '14349.jpg'];
+    const SHIP_FILES = ['zixeus-ship.png', '14352.png'];
 
     const TROPHY_DEFS = [
-        { key: 'first10',  title: '1. First Spark',      desc: 'Score 10 PTS',           tier: 'Starter' },
-        { key: 'explorer', title: '2. Zone Hopper',      desc: 'Try all zones',          tier: 'Light' },
-        { key: 'combo8',   title: '3. Rhythm 8x',        desc: 'Reach 8x combo',         tier: 'Light' },
-        { key: 'sector3',  title: '4. Sector 3 Scout',   desc: 'Reach Sector 3',         tier: 'Easy-Mid' },
-        { key: 'boss1',    title: '5. Aegis Breaker',    desc: 'Defeat AEGIS CORE',      tier: 'Medium' },
-        { key: 'sector5',  title: '6. Sector 5 Runner',  desc: 'Reach Sector 5',         tier: 'Medium+' },
-        { key: 'boss2',    title: '7. Vortex Sovereign', desc: 'Defeat VORTEX RELAY',    tier: 'Hard' },
-        { key: 'combo15',  title: '8. Surge Master',     desc: 'Reach 15x combo',        tier: 'Hard' },
-        { key: 'sector8',  title: '9. Sector 8 Ace',     desc: 'Reach Sector 8',         tier: 'Very Hard' },
-        { key: 'boss3',    title: '10. Chrono Master',   desc: 'Defeat CHRONO WARDEN',   tier: 'Final' }
+        { key: 'first10',  title: '1. First Spark',      desc: 'Score 10 PTS',         tier: 'Starter' },
+        { key: 'explorer', title: '2. Zone Hopper',      desc: 'Try all zones',        tier: 'Light' },
+        { key: 'combo8',   title: '3. Rhythm 8x',        desc: 'Reach 8x combo',       tier: 'Light' },
+        { key: 'sector3',  title: '4. Sector 3 Scout',   desc: 'Reach Sector 3',       tier: 'Easy-Mid' },
+        { key: 'boss1',    title: '5. Aegis Breaker',    desc: 'Defeat AEGIS CORE',    tier: 'Medium' },
+        { key: 'sector5',  title: '6. Sector 5 Runner',  desc: 'Reach Sector 5',       tier: 'Medium+' },
+        { key: 'boss2',    title: '7. Vortex Sovereign', desc: 'Defeat VORTEX RELAY',  tier: 'Hard' },
+        { key: 'combo15',  title: '8. Surge Master',     desc: 'Reach 15x combo',      tier: 'Hard' },
+        { key: 'sector8',  title: '9. Sector 8 Ace',     desc: 'Reach Sector 8',       tier: 'Very Hard' },
+        { key: 'boss3',    title: '10. Chrono Master',   desc: 'Defeat CHRONO WARDEN', tier: 'Final' }
     ];
     const BOSS_ROSTER = [
-        { name: 'AEGIS CORE',    color: '#38bdf8', trophy: 'boss1', label: 'Aegis Breaker',    sprite: '14358.png' },
-        { name: 'VORTEX RELAY',  color: '#c084fc', trophy: 'boss2', label: 'Vortex Sovereign', sprite: '14355.png' },
-        { name: 'CHRONO WARDEN', color: '#2dd4bf', trophy: 'boss3', label: 'Chrono Master',    sprite: '14353.png' }
+        { name: 'AEGIS CORE',    color: '#38bdf8', trophy: 'boss1', label: 'Aegis Breaker',    sprite: 'aegis-core.png' },
+        { name: 'VORTEX RELAY',  color: '#c084fc', trophy: 'boss2', label: 'Vortex Sovereign', sprite: 'vortex-relay.png' },
+        { name: 'CHRONO WARDEN', color: '#2dd4bf', trophy: 'boss3', label: 'Chrono Master',    sprite: 'chrono-warden.png' }
     ];
     const DIFFS = {
         simple:   { label: 'Chill',  lives: 4,   spawn: 46, speed: 1.55, mult: 1.0 },
@@ -394,7 +394,6 @@
         notify(`Trophy unlocked: ${label}`);
     }
 
-    // Načítanie externých obrázkov (profil, raketa, bossovia)
     const spriteCache = {};
     function loadSprite(name, onReady) {
         if (spriteCache[name]) return spriteCache[name];
@@ -419,7 +418,15 @@
         img.addEventListener('error', () => tryAvatar(idx + 1), { once: true });
     }
     tryAvatar(0);
-    const shipImg = loadSprite(SHIP_FILES[0]);
+
+    let shipImg = loadSprite(SHIP_FILES[0]);
+    function tryShip(idx = 0) {
+        if (idx >= SHIP_FILES.length) return;
+        const f = SHIP_FILES[idx];
+        const img = loadSprite(f, () => { shipImg = img; syncUI(); });
+        img.addEventListener('error', () => tryShip(idx + 1), { once: true });
+    }
+    tryShip(0);
     BOSS_ROSTER.forEach(b => loadSprite(b.sprite));
 
     const canvas = document.getElementById('gameCanvas');
@@ -468,7 +475,7 @@
         el('avatar-placeholder').classList.toggle('hidden', avatarReady);
         el('top-profile-img').classList.toggle('hidden', !avatarReady);
         el('top-profile-emoji').classList.toggle('hidden', avatarReady);
-        el('avatar-source').textContent = avatarReady ? `Loaded: ${avatarFileName}` : 'Upload 14359.png & 14352.png to repo';
+        el('avatar-source').textContent = avatarReady ? `Loaded: ${avatarFileName}` : 'Upload avatar-zixeus.png & zixeus-ship.png';
 
         el('avatar-title').textContent = `${displayName} · ${profile.tag}`;
         el('avatar-badge').textContent = `Best ${profile.bestScore} PTS · ${unlocked}/${TROPHY_DEFS.length} trophies`;
@@ -483,7 +490,7 @@
         document.querySelectorAll('#diff-row .btn').forEach(b => b.classList.toggle('active', b.dataset.diff === profile.diff));
 
         el('profile-summary').innerHTML = `
-            Ship: <strong>${shipImg.ready ? '14352.png' : 'Fallback'}</strong> • BG: <strong>${BG_SKINS[profile.equipped.bg].label}</strong><br>
+            Ship: <strong>${shipImg.ready ? 'zixeus-ship.png' : 'Fallback'}</strong> • BG: <strong>${BG_SKINS[profile.equipped.bg].label}</strong><br>
             Record: <strong>${profile.bestScore} PTS</strong> (Sector ${profile.bestSector}) • Bosses every 3 sectors
         `;
         syncAudioButtons();
