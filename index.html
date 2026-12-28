@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="sk">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ZIXEUS — Bosses, Trophies &amp; Avatar</title>
+    <title>ZIXEUS — Endless Cyberpunk Arcade</title>
     <meta name="theme-color" content="#030407">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -14,7 +14,7 @@
         }
         #game-container {
             position: relative; width: 100%; max-width: 480px; height: 100vh; max-height: 860px;
-            background: #090d16; overflow: hidden; box-shadow: 0 0 50px rgba(0, 240, 255, 0.15);
+            background: #090d16; overflow: hidden; box-shadow: 0 0 50px rgba(0, 240, 255, 0.18);
         }
         canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
         .overlay {
@@ -22,7 +22,7 @@
             display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
             padding: 18px; overflow-y: auto; z-index: 20; text-align: center;
         }
-        h1 { font-size: 2.2rem; letter-spacing: 6px; font-weight: 900; color: #00f0ff; margin-bottom: 4px; }
+        h1 { font-size: 2.2rem; letter-spacing: 6px; font-weight: 900; color: var(--accent, #00f0ff); margin-bottom: 4px; }
         .sub { color: #94a3b8; font-size: 0.76rem; margin-bottom: 12px; letter-spacing: 1px; }
         .avatar-card {
             display: flex; align-items: center; gap: 12px; width: 100%;
@@ -30,26 +30,29 @@
             border-radius: 16px; padding: 10px 12px; margin-bottom: 10px; text-align: left;
         }
         .avatar-frame {
-            width: 60px; height: 60px; border-radius: 18px; padding: 6px; flex-shrink: 0;
-            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.16), rgba(9,13,22,0.95));
+            width: 72px; height: 72px; border-radius: 20px; padding: 6px; flex-shrink: 0;
+            background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.18), rgba(9,13,22,0.96));
             border: 2px solid var(--accent, #00f0ff);
-            box-shadow: 0 0 18px color-mix(in srgb, var(--accent, #00f0ff) 45%, transparent);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
             display: flex; align-items: center; justify-content: center;
         }
         .avatar-frame svg { width: 100%; height: 100%; overflow: visible; }
-        @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        .avatar-ring { transform-origin: 32px 32px; animation: spinSlow 14s linear infinite; }
+        @keyframes eyePulse {
+            0%, 92%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.15); }
+        }
+        .avatar-eyes { transform-origin: 32px 34px; animation: eyePulse 4.5s infinite; }
         .input {
             width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
             background: rgba(255,255,255,0.06); color: #fff; font-size: 0.85rem; margin-bottom: 7px;
         }
         .row { display: flex; gap: 6px; width: 100%; margin-bottom: 9px; flex-wrap: wrap; }
         .btn {
-            flex: 1; min-width: 74px; padding: 9px 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
+            flex: 1; min-width: 72px; padding: 9px 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
             background: rgba(255,255,255,0.05); color: #cbd5e1; font-weight: 700; font-size: 0.74rem; cursor: pointer;
         }
-        .btn.active { border-color: var(--accent, #00f0ff); background: rgba(255,255,255,0.11); color: #fff; }
-        .primary { background: linear-gradient(135deg, #00f0ff, #0066ff); color: #030407; border: none; font-weight: 900; }
+        .btn.active { border-color: var(--accent, #00f0ff); background: rgba(255,255,255,0.12); color: #fff; }
+        .primary { background: linear-gradient(135deg, var(--accent, #00f0ff), #0066ff); color: #030407; border: none; font-weight: 900; }
         .gold { border-color: #ffd700; color: #ffd700; background: rgba(255,215,0,0.08); }
         .panel {
             width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
@@ -63,10 +66,11 @@
         .hud-actions { display: flex; gap: 5px; pointer-events: auto; }
         .icon-btn {
             width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2);
-            background: rgba(15,23,42,0.85); color: #fff; cursor: pointer; font-weight: 800;
+            background: rgba(15,23,42,0.88); color: #fff; cursor: pointer; font-weight: 800; font-size: 0.82rem;
         }
+        .icon-btn.muted { opacity: 0.35; }
         .bar { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
-        .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, #00f0ff, #ffd700); transition: width 0.15s; }
+        .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent, #00f0ff), #ffd700); transition: width 0.15s; }
         #boss-hud {
             position: absolute; top: 62px; left: 16px; right: 16px; z-index: 10; pointer-events: none;
             background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(255, 59, 92, 0.55);
@@ -95,13 +99,16 @@
     <div id="hud" class="hidden">
         <div class="hud-top">
             <div>
-                <strong id="hud-phase" style="font-size:1.05rem;color:#00f0ff;">SEKTOR 1 / 5</strong>
-                <span id="hud-diff" style="font-size:0.75rem;color:#94a3b8;margin-left:6px;">Hard</span>
+                <strong id="hud-score" style="font-size:1.45rem;">0</strong>
+                <span id="hud-sector" style="font-size:0.75rem;color:var(--accent,#00f0ff);margin-left:6px;">SECTOR 1</span>
+                <span id="hud-combo" style="font-size:0.75rem;color:#ffd700;margin-left:6px;"></span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-                <span id="hud-lives" style="font-size:0.9rem;">♥♥♥</span>
+                <span id="hud-lives" style="font-size:0.88rem;">♥♥♥</span>
                 <div class="hud-actions">
-                    <button id="hud-pause" class="icon-btn" title="Pauza (P)">II</button>
+                    <button id="hud-pause" class="icon-btn" title="Pause (P)">II</button>
+                    <button id="hud-music" class="icon-btn" title="Cyberpunk Music">🎵</button>
+                    <button id="hud-sfx" class="icon-btn" title="SFX">🔊</button>
                     <button id="hud-menu" class="icon-btn" title="Menu">⌂</button>
                 </div>
             </div>
@@ -119,28 +126,30 @@
 
     <div id="start-menu" class="overlay">
         <h1>ZIXEUS</h1>
-        <div class="sub">Kampaň • 2 bossovia • Trofeje • Vlastný avatar</div>
+        <div class="sub">Endless Cyberpunk • Score • Bosses • Trophies</div>
 
         <div class="avatar-card">
             <div class="avatar-frame" id="avatar-frame">
                 <svg viewBox="0 0 64 64" aria-hidden="true">
-                    <g class="avatar-ring">
-                        <circle cx="32" cy="32" r="25" fill="none" stroke="var(--accent, #00f0ff)" stroke-width="1.5" stroke-dasharray="7 5" opacity="0.75"/>
+                    <path d="M16 22 Q32 8 48 22 L51 40 Q45 54 32 57 Q19 54 13 40 Z"
+                          fill="#111827" stroke="var(--accent, #00f0ff)" stroke-width="2.2"/>
+                    <path d="M21 23 L32 16 L43 23" fill="none" stroke="#fff" stroke-width="1.6" opacity="0.7"/>
+                    <g class="avatar-eyes">
+                        <rect x="20" y="30" width="9" height="5" rx="2.5" fill="var(--accent, #00f0ff)"/>
+                        <rect x="35" y="30" width="9" height="5" rx="2.5" fill="var(--accent, #00f0ff)"/>
                     </g>
-                    <polygon points="32,12 49,32 32,52 15,32" fill="none" stroke="#fff" stroke-width="2" opacity="0.9"/>
-                    <polygon points="32,19 42,32 32,45 22,32" fill="var(--accent, #00f0ff)" opacity="0.28"/>
-                    <circle cx="32" cy="32" r="6" fill="#fff"/>
-                    <circle id="avatar-crown" cx="32" cy="9" r="3.5" fill="#ffd700" opacity="0"/>
+                    <path d="M25 45 L32 49 L39 45" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+                    <path id="avatar-crown" d="M21 13 L26 6 L32 11 L38 6 L43 13 Z" fill="#ffd700" opacity="0"/>
                 </svg>
             </div>
             <div>
-                <div id="avatar-title" style="font-weight:800;font-size:0.9rem;">Hráč · ZIX-01</div>
-                <div id="avatar-badge" style="font-size:0.72rem;color:#94a3b8;">Initiát · 0/5 trofejí</div>
+                <div id="avatar-title" style="font-weight:800;font-size:0.9rem;">Player · ZIX-01</div>
+                <div id="avatar-badge" style="font-size:0.72rem;color:#94a3b8;">Initiate · Best 0 PTS</div>
             </div>
         </div>
 
-        <input id="player-name" class="input" placeholder="Meno hráča" maxlength="16">
-        <input id="player-tag" class="input" placeholder="Prezývka" maxlength="16">
+        <input id="player-name" class="input" placeholder="Player name" maxlength="16">
+        <input id="player-tag" class="input" placeholder="Callsign" maxlength="16">
 
         <div class="row" id="zone-row">
             <button class="btn active" data-zone="spire">Spire</button>
@@ -163,78 +172,64 @@
         </div>
 
         <div class="row">
-            <button id="start-btn" class="btn primary">ŠTART KAMPANE</button>
+            <button id="start-btn" class="btn primary">LAUNCH ENDLESS</button>
         </div>
         <div class="row">
-            <button id="open-trophies-btn" class="btn gold">Trofeje</button>
+            <button id="open-trophies-btn" class="btn gold">Trophies</button>
         </div>
 
         <div class="panel" id="profile-summary"></div>
     </div>
 
     <div id="pause-menu" class="overlay hidden">
-        <h1 style="font-size:2rem;">PAUZA</h1>
+        <h1 style="font-size:2rem;">PAUSED</h1>
         <div id="pause-info" class="sub"></div>
         <div class="row">
-            <button id="resume-btn" class="btn primary">Pokračovať</button>
-            <button id="restart-pause-btn" class="btn">Reštart</button>
+            <button id="resume-btn" class="btn primary">Resume</button>
+            <button id="restart-pause-btn" class="btn">Restart</button>
             <button id="menu-pause-btn" class="btn">Menu</button>
         </div>
     </div>
 
     <div id="end-menu" class="overlay hidden">
-        <h1 id="end-title">KONIEC</h1>
+        <h1 id="end-title">DEPLETED</h1>
         <div id="end-summary" class="sub"></div>
         <div class="panel" id="end-notes"></div>
         <div class="row">
-            <button id="retry-btn" class="btn primary">Znova</button>
+            <button id="retry-btn" class="btn primary">Reignite</button>
             <button id="menu-end-btn" class="btn">Menu</button>
         </div>
     </div>
 
     <div id="trophies-menu" class="overlay hidden">
-        <h1 style="font-size:1.8rem;">TROFEJE</h1>
-        <div class="sub">Lokálny postup v prehliadači</div>
+        <h1 style="font-size:1.8rem;">TROPHIES</h1>
+        <div class="sub">Saved locally in this browser</div>
         <div class="panel" id="trophies-list"></div>
-        <button class="btn close-overlay" style="width:100%;">Späť</button>
+        <button class="btn close-overlay" style="width:100%;">Back</button>
     </div>
 </div>
 
 <script>
 (() => {
-    const STORAGE_KEY = 'zixeus_campaign_v2';
-    const MAX_SECTOR = 5;
-    const BOSS_CONFIG = {
-        3: { name: 'AEGIS CORE',   hp: 28, speed: 1.5, pulse: 115, color: '#ff3b5c', trophy: 'bossAegis',  label: 'Strážca Aegisu' },
-        5: { name: 'VORTEX RELAY', hp: 42, speed: 2.2, pulse: 85,  color: '#a855f7', trophy: 'bossVortex', label: 'Pán Vortexu' }
-    };
+    const STORAGE_KEY = 'zixeus_endless_v1';
+    const BOSS_ROSTER = [
+        { name: 'AEGIS CORE',    color: '#ff3b5c', trophy: 'boss1', label: 'Aegis Breaker' },
+        { name: 'VORTEX RELAY',  color: '#a855f7', trophy: 'boss2', label: 'Vortex Sovereign' },
+        { name: 'CHRONO WARDEN', color: '#f97316', trophy: 'boss3', label: 'Chrono Master' }
+    ];
     const DIFFS = {
-        simple:   { label: 'Simple',    lives: 4,   spawn: 60, speed: 1.25 },
-        hard:     { label: 'Hard',      lives: 3,   spawn: 48, speed: 1.65 },
-        veryhard: { label: 'Very Hard', lives: 3,   spawn: 38, speed: 2.05 },
-        hardcore: { label: 'Hardcore',  lives: 1.5, spawn: 32, speed: 2.45 }
+        simple:   { label: 'Simple',    lives: 4,   spawn: 56, speed: 1.45, mult: 1.0 },
+        hard:     { label: 'Hard',      lives: 3,   spawn: 42, speed: 1.95, mult: 1.3 },
+        veryhard: { label: 'Very Hard', lives: 3,   spawn: 33, speed: 2.45, mult: 1.6 },
+        hardcore: { label: 'Hardcore',  lives: 1.5, spawn: 26, speed: 2.95, mult: 2.0 }
     };
-    const THEMES = {
-        cyan:    '#00f0ff',
-        gold:    '#ffd700',
-        crimson: '#ff3b5c',
-        aurora:  '#34d399'
-    };
+    const THEMES = { cyan: '#00f0ff', gold: '#ffd700', crimson: '#ff3b5c', aurora: '#34d399' };
 
     const defaultProfile = () => ({
-        name: 'Hráč',
-        tag: 'ZIX-01',
-        zone: 'spire',
-        diff: 'hard',
-        theme: 'cyan',
+        name: 'Player', tag: 'ZIX-01', zone: 'spire', diff: 'hard', theme: 'cyan',
+        music: true, sfx: true, bestScore: 0, bestSector: 1,
         visitedZones: ['spire'],
-        trophies: {
-            firstSector: false,
-            cleanSector: false,
-            bossAegis: false,
-            bossVortex: false,
-            explorer: false
-        }
+        trophies: { sector5: false, sector10: false, boss1: false, boss2: false, boss3: false, explorer: false }
     });
 
     let profile = loadProfile();
@@ -243,82 +238,137 @@
             const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
             const base = defaultProfile();
             return {
-                ...base,
-                ...(raw || {}),
+                ...base, ...(raw || {}),
                 visitedZones: Array.isArray(raw?.visitedZones) ? raw.visitedZones : base.visitedZones,
                 trophies: { ...base.trophies, ...(raw?.trophies || {}) }
             };
         } catch { return defaultProfile(); }
     }
-    function saveProfile() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch {}
+    function saveProfile() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch {} }
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null, musicTimer = null, step = 0;
+    function initAudio() {
+        if (!AudioCtx) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+    function stopMusic() { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } }
+    function startMusic() {
+        stopMusic();
+        if (!profile.music || !audioCtx) return;
+        const bassByZone = {
+            spire: [55, 55, 65.41, 73.42, 55, 55, 82.41, 73.42],
+            grid:  [49, 49, 58.27, 65.41, 49, 49, 73.42, 65.41],
+            core:  [43.65, 43.65, 55, 65.41, 43.65, 43.65, 73.42, 65.41]
+        };
+        const arpNotes = [220, 261.63, 329.63, 392, 440, 392, 329.63, 293.66];
+        musicTimer = setInterval(() => {
+            if (!playing || paused || !profile.music || !audioCtx) return;
+            const now = audioCtx.currentTime;
+            const idx = step % 8;
+            const bass = audioCtx.createOscillator();
+            const bGain = audioCtx.createGain();
+            bass.type = 'sawtooth';
+            bass.frequency.setValueAtTime(bassByZone[profile.zone][idx], now);
+            bGain.gain.setValueAtTime(0.032, now);
+            bGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+            bass.connect(bGain); bGain.connect(audioCtx.destination);
+            bass.start(now); bass.stop(now + 0.24);
+
+            if (step % 2 === 0) {
+                const arp = audioCtx.createOscillator();
+                const aGain = audioCtx.createGain();
+                arp.type = 'triangle';
+                arp.frequency.setValueAtTime(arpNotes[(step / 2) % arpNotes.length] * (1 + Math.min(0.25, sector * 0.02)), now);
+                aGain.gain.setValueAtTime(0.02, now);
+                aGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+                arp.connect(aGain); aGain.connect(audioCtx.destination);
+                arp.start(now); arp.stop(now + 0.38);
+            }
+            step++;
+        }, Math.max(150, 240 - Math.min(75, sector * 4)));
+    }
+    function playSfx(f1, f2, dur, type = 'triangle', vol = 0.15) {
+        if (!profile.sfx || !audioCtx || paused) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + dur);
     }
 
     const el = id => document.getElementById(id);
     let toastTimer = null;
     function notify(msg) {
         const t = el('toast');
-        t.textContent = msg;
-        t.classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
+        t.textContent = msg; t.classList.remove('hidden');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
     }
     function unlockTrophy(key, label) {
         if (profile.trophies[key]) return;
-        profile.trophies[key] = true;
-        saveProfile();
-        notify(`Trofej odomknutá: ${label}`);
+        profile.trophies[key] = true; saveProfile();
+        playSfx(520, 920, 0.25, 'triangle', 0.18);
+        notify(`Trophy unlocked: ${label}`);
     }
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const resize = () => {
         const box = document.getElementById('game-container');
-        canvas.width = box.clientWidth || 480;
-        canvas.height = box.clientHeight || 800;
+        canvas.width = box.clientWidth || 480; canvas.height = box.clientHeight || 800;
     };
-    window.addEventListener('resize', resize);
-    resize();
+    window.addEventListener('resize', resize); resize();
 
     const showOverlay = id => ['start-menu','pause-menu','end-menu','trophies-menu'].forEach(o => el(o).classList.toggle('hidden', o !== id));
     const hideOverlays = () => ['start-menu','pause-menu','end-menu','trophies-menu'].forEach(o => el(o).classList.add('hidden'));
 
     let playing = false, paused = false;
-    let sector = 1, sectorHits = 0, sectorGoal = 10, sectorTookDamage = false;
-    let lives = 3, surge = 0, spawnTimer = 0;
-    let targets = [], bolts = [], boss = null;
+    let score = 0, combo = 0, maxCombo = 0;
+    let sector = 1, sectorHits = 0, sectorGoal = 12;
+    let lives = 3, surge = 0, spawnTimer = 0, bossCycle = 0;
+    let targets = [], bolts = [], particles = [], boss = null;
+
+    function syncAudioButtons() {
+        el('hud-music').classList.toggle('muted', !profile.music);
+        el('hud-sfx').classList.toggle('muted', !profile.sfx);
+    }
 
     function syncUI() {
         const accent = THEMES[profile.theme] || '#00f0ff';
         document.documentElement.style.setProperty('--accent', accent);
-        el('player-name').value = profile.name;
-        el('player-tag').value = profile.tag;
+        el('player-name').value = profile.name; el('player-tag').value = profile.tag;
         el('avatar-title').textContent = `${profile.name} · ${profile.tag}`;
 
         const tr = profile.trophies;
-        const count = Object.values(tr).filter(Boolean).length;
-        const title = tr.bossVortex ? 'Architekt Vortexu' : tr.bossAegis ? 'Vojvodca Aegisu' : count >= 2 ? 'Prieskumník' : 'Initiát';
-        el('avatar-badge').textContent = `${title} · ${count}/5 trofejí`;
-        el('avatar-crown').setAttribute('opacity', tr.bossVortex ? '1' : '0');
+        const unlocked = Object.values(tr).filter(Boolean).length;
+        el('avatar-badge').textContent = `Best ${profile.bestScore} PTS · ${unlocked}/6 trophies`;
+        el('avatar-crown').setAttribute('opacity', tr.boss2 ? '1' : '0');
 
         document.querySelectorAll('#zone-row .btn').forEach(b => b.classList.toggle('active', b.dataset.zone === profile.zone));
         document.querySelectorAll('#diff-row .btn').forEach(b => b.classList.toggle('active', b.dataset.diff === profile.diff));
         document.querySelectorAll('#theme-row .btn').forEach(b => b.classList.toggle('active', b.dataset.theme === profile.theme));
 
-        el('theme-gold').textContent = tr.bossAegis ? 'Gold ✓' : 'Gold (Aegis)';
-        el('theme-crimson').textContent = (profile.diff === 'hard' || profile.diff === 'veryhard' || profile.diff === 'hardcore') && tr.bossAegis ? 'Crimson ✓' : 'Crimson (Hard+)';
-        el('theme-aurora').textContent = tr.bossVortex ? 'Aurora ✓' : 'Aurora (Vortex)';
+        el('theme-gold').textContent = tr.boss1 ? 'Gold ✓' : 'Gold (Boss 1)';
+        el('theme-crimson').textContent = (profile.diff !== 'simple' && tr.boss1) ? 'Crimson ✓' : 'Crimson (Hard+)';
+        el('theme-aurora').textContent = tr.boss2 ? 'Aurora ✓' : 'Aurora (Boss 2)';
 
         el('profile-summary').innerHTML = `
-            Avatar: <strong>${title}</strong> • Zóna: <strong>${profile.zone.toUpperCase()}</strong><br>
-            Bossovia: <strong>Sektor 3 (AEGIS CORE)</strong> &amp; <strong>Sektor 5 (VORTEX RELAY)</strong>
+            Record: <strong>${profile.bestScore} PTS</strong> (Sector ${profile.bestSector}) • Zone: <strong>${profile.zone.toUpperCase()}</strong><br>
+            Mode: <strong>Endless</strong> • Bosses every 3 sectors (3, 6, 9, …)
         `;
+        syncAudioButtons();
     }
 
     function updateHUD() {
-        const d = DIFFS[profile.diff];
-        el('hud-phase').textContent = boss ? `BOSS: ${boss.name}` : `SEKTOR ${sector} / ${MAX_SECTOR}`;
-        el('hud-diff').textContent = d.label;
+        el('hud-score').textContent = score;
+        el('hud-sector').textContent = boss ? `BOSS ${boss.name}` : `SECTOR ${sector}`;
+        el('hud-combo').textContent = combo >= 2 ? `${combo}x` : '';
         const full = Math.floor(lives), half = (lives % 1) >= 0.5 ? 1 : 0;
         el('hud-lives').textContent = '♥'.repeat(full) + (half ? '◧' : '') || '0';
         el('hud-progress').style.width = boss ? '100%' : `${Math.min(100, (sectorHits / sectorGoal) * 100)}%`;
@@ -336,202 +386,193 @@
         }
     }
 
-    function spawnBoss(cfg) {
+    function spawnParticles(x, y, color, count = 10) {
+        for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2, s = 1.5 + Math.random() * 4;
+            particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color });
+        }
+    }
+
+    function spawnBoss() {
+        const cfg = BOSS_ROSTER[bossCycle % BOSS_ROSTER.length];
+        const hp = 26 + bossCycle * 14;
         boss = {
-            name: cfg.name,
-            trophy: cfg.trophy,
-            label: cfg.label,
-            x: canvas.width / 2,
-            y: 155,
-            r: 52,
-            vx: cfg.speed,
-            hp: cfg.hp,
-            maxHp: cfg.hp,
-            pulse: cfg.pulse,
-            color: cfg.color,
-            pulseTimer: 0,
-            flash: 0
+            name: cfg.name, trophy: cfg.trophy, label: cfg.label, color: cfg.color,
+            x: canvas.width / 2, y: 155, r: 52, vx: (1.6 + Math.min(2.2, bossCycle * 0.35)),
+            hp, maxHp: hp, pulse: Math.max(62, 112 - bossCycle * 10), pulseTimer: 0, flash: 0
         };
+        bossCycle++;
         targets = [];
-        notify(`BOSS: ${cfg.name}`);
+        playSfx(180, 65, 0.45, 'sawtooth', 0.22);
+        notify(`BOSS INCOMING: ${cfg.name}`);
         updateHUD();
     }
 
-    function startCampaign() {
-        profile.name = (el('player-name').value || 'Hráč').trim();
+    function startEndless() {
+        initAudio();
+        profile.name = (el('player-name').value || 'Player').trim();
         profile.tag = (el('player-tag').value || 'ZIX-01').trim();
         if (!profile.visitedZones.includes(profile.zone)) profile.visitedZones.push(profile.zone);
-        if (profile.visitedZones.length >= 3) unlockTrophy('explorer', 'Prieskumník zón');
+        if (profile.visitedZones.length >= 3) unlockTrophy('explorer', 'Zone Explorer');
         saveProfile();
 
         const d = DIFFS[profile.diff];
         playing = true; paused = false;
-        sector = 1; sectorHits = 0; sectorGoal = 10; sectorTookDamage = false;
+        score = 0; combo = 0; maxCombo = 0;
+        sector = 1; sectorHits = 0; sectorGoal = 12; bossCycle = 0;
         lives = d.lives; surge = 0; spawnTimer = 0;
-        targets = []; bolts = []; boss = null;
+        targets = []; bolts = []; particles = []; boss = null;
 
-        el('hud').classList.remove('hidden');
-        el('surge-btn').classList.remove('hidden');
-        hideOverlays();
-        updateHUD();
+        el('hud').classList.remove('hidden'); el('surge-btn').classList.remove('hidden');
+        hideOverlays(); updateHUD(); startMusic();
     }
 
-    function finishCampaign(won) {
-        playing = false; paused = false;
-        el('hud').classList.add('hidden');
-        el('boss-hud').classList.add('hidden');
-        el('surge-btn').classList.add('hidden');
-        syncUI();
+    function finishRun() {
+        playing = false; paused = false; stopMusic();
+        if (score > profile.bestScore) profile.bestScore = score;
+        if (sector > profile.bestSector) profile.bestSector = sector;
+        saveProfile(); syncUI();
 
-        el('end-title').textContent = won ? 'KAMPAŇ POKORENÁ' : 'VYRADENÝ';
-        el('end-summary').textContent = `${profile.name} (${profile.tag}) • ${DIFFS[profile.diff].label}`;
-        el('end-notes').innerHTML = won
-            ? 'Porazil si oboch bossov. V menu máš odomknuté nové témy a korunku na avatare.'
-            : `Zastavil si v ${boss ? boss.name : `sektore ${sector}`}. Vyskúšaj inú zónu alebo šetri Surge na bossa.`;
+        el('hud').classList.add('hidden'); el('boss-hud').classList.add('hidden'); el('surge-btn').classList.add('hidden');
+        el('end-title').textContent = 'DEPLETED';
+        el('end-summary').textContent = `${profile.name} (${profile.tag}) • Sector ${sector} • ${score} PTS`;
+        el('end-notes').innerHTML = `Max streak: <strong>${maxCombo}x</strong> • Best record: <strong>${profile.bestScore} PTS</strong> (Sector ${profile.bestSector}).`;
         showOverlay('end-menu');
     }
 
     function defeatBoss() {
         const defeated = boss;
         boss = null;
+        score += Math.round(50 * DIFFS[profile.diff].mult);
         unlockTrophy(defeated.trophy, defeated.label);
-        syncUI();
-        if (sector >= MAX_SECTOR) {
-            finishCampaign(true);
-        } else {
-            sector++;
-            sectorHits = 0;
-            sectorGoal = Math.round(sectorGoal * 1.2);
-            sectorTookDamage = false;
-            notify(`SEKTOR ${sector}`);
-            updateHUD();
-        }
+        sector++; sectorHits = 0; sectorGoal = Math.round(sectorGoal * 1.18);
+        if (sector >= 5) unlockTrophy('sector5', 'Sector 5 Runner');
+        if (sector >= 10) unlockTrophy('sector10', 'Sector 10 Veteran');
+        saveProfile(); syncUI();
+        notify(`SECTOR ${sector}`);
+        updateHUD(); startMusic();
     }
 
     function damagePlayer(amount) {
-        lives -= amount;
-        sectorTookDamage = true;
+        lives -= amount; combo = 0;
+        playSfx(140, 45, 0.25, 'sawtooth', 0.22);
         updateHUD();
-        if (lives <= 0) finishCampaign(false);
+        if (lives <= 0) finishRun();
     }
 
     function advanceSector() {
-        if (!sectorTookDamage) unlockTrophy('cleanSector', 'Čistý štít');
-        unlockTrophy('firstSector', 'Prvý štart');
-        if (BOSS_CONFIG[sector]) {
-            spawnBoss(BOSS_CONFIG[sector]);
-        } else if (sector >= MAX_SECTOR) {
-            finishCampaign(true);
-        } else {
-            sector++;
-            sectorHits = 0;
-            sectorGoal = Math.round(sectorGoal * 1.2);
-            sectorTookDamage = false;
-            notify(`SEKTOR ${sector}`);
-            updateHUD();
-        }
+        sector++; sectorHits = 0; sectorGoal = Math.round(sectorGoal * 1.18);
+        if (sector >= 5) unlockTrophy('sector5', 'Sector 5 Runner');
+        if (sector >= 10) unlockTrophy('sector10', 'Sector 10 Veteran');
+        saveProfile();
+        if (sector % 3 === 0) spawnBoss();
+        else { notify(`SECTOR ${sector}`); updateHUD(); startMusic(); }
     }
 
     document.querySelectorAll('#zone-row .btn').forEach(b => b.addEventListener('click', () => { profile.zone = b.dataset.zone; saveProfile(); syncUI(); }));
     document.querySelectorAll('#diff-row .btn').forEach(b => b.addEventListener('click', () => { profile.diff = b.dataset.diff; saveProfile(); syncUI(); }));
     document.querySelectorAll('#theme-row .btn').forEach(b => b.addEventListener('click', () => {
         const t = b.dataset.theme;
-        const hardPlus = profile.diff === 'hard' || profile.diff === 'veryhard' || profile.diff === 'hardcore';
-        if (t === 'gold' && !profile.trophies.bossAegis) return notify('Odomkneš po porazení AEGIS CORE.');
-        if (t === 'crimson' && !(hardPlus && profile.trophies.bossAegis)) return notify('Potrebuješ AEGIS CORE na Hard+.');
-        if (t === 'aurora' && !profile.trophies.bossVortex) return notify('Odomkneš po porazení VORTEX RELAY.');
+        if (t === 'gold' && !profile.trophies.boss1) return notify('Defeat first boss to unlock Gold.');
+        if (t === 'crimson' && !(profile.diff !== 'simple' && profile.trophies.boss1)) return notify('Requires Boss 1 on Hard+.');
+        if (t === 'aurora' && !profile.trophies.boss2) return notify('Defeat second boss to unlock Aurora.');
         profile.theme = t; saveProfile(); syncUI();
     }));
 
-    el('start-btn').addEventListener('click', startCampaign);
-    el('retry-btn').addEventListener('click', startCampaign);
-    el('resume-btn').addEventListener('click', () => { paused = false; el('pause-menu').classList.add('hidden'); });
-    el('restart-pause-btn').addEventListener('click', startCampaign);
+    el('start-btn').addEventListener('click', startEndless);
+    el('retry-btn').addEventListener('click', startEndless);
+    el('resume-btn').addEventListener('click', () => { paused = false; el('pause-menu').classList.add('hidden'); startMusic(); });
+    el('restart-pause-btn').addEventListener('click', startEndless);
 
     const toMenu = () => {
-        playing = false; paused = false;
+        playing = false; paused = false; stopMusic();
         el('hud').classList.add('hidden'); el('boss-hud').classList.add('hidden'); el('surge-btn').classList.add('hidden');
         syncUI(); showOverlay('start-menu');
     };
-    el('hud-menu').addEventListener('click', toMenu);
-    el('menu-pause-btn').addEventListener('click', toMenu);
-    el('menu-end-btn').addEventListener('click', toMenu);
+    el('hud-menu').addEventListener('click', toMenu); el('menu-pause-btn').addEventListener('click', toMenu); el('menu-end-btn').addEventListener('click', toMenu);
     document.querySelectorAll('.close-overlay').forEach(b => b.addEventListener('click', toMenu));
 
+    el('hud-music').addEventListener('click', e => {
+        e.stopPropagation(); profile.music = !profile.music; saveProfile(); syncAudioButtons();
+        if (profile.music && playing && !paused) { initAudio(); startMusic(); } else stopMusic();
+    });
+    el('hud-sfx').addEventListener('click', e => { e.stopPropagation(); profile.sfx = !profile.sfx; saveProfile(); syncAudioButtons(); });
+
     const togglePause = () => {
-        if (!playing) return;
-        paused = !paused;
-        el('pause-info').textContent = boss ? `${boss.name}: ${Math.max(0, boss.hp)}/${boss.maxHp}` : `Sektor ${sector} • Životy: ${lives}`;
+        if (!playing) return; paused = !paused;
+        el('pause-info').textContent = `Score: ${score} • Sector ${sector}`;
         el('pause-menu').classList.toggle('hidden', !paused);
+        if (paused) stopMusic(); else startMusic();
     };
     el('hud-pause').addEventListener('click', togglePause);
-    window.addEventListener('keydown', e => { if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') togglePause(); });
+    window.addEventListener('keydown', e => {
+        if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') togglePause();
+        if (e.key === ' ' && playing && !paused && surge >= 100) { e.preventDefault(); el('surge-btn').click(); }
+    });
 
     el('open-trophies-btn').addEventListener('click', () => {
         const tr = profile.trophies;
         el('trophies-list').innerHTML = `
-            ${tr.firstSector ? '✓' : '○'} <strong>Prvý štart</strong> — dokonči sektor<br>
-            ${tr.cleanSector ? '✓' : '○'} <strong>Čistý štít</strong> — sektor bez straty života<br>
-            ${tr.bossAegis ? '✓' : '○'} <strong>Strážca Aegisu</strong> — poraz AEGIS CORE (Gold téma)<br>
-            ${tr.bossVortex ? '✓' : '○'} <strong>Pán Vortexu</strong> — poraz VORTEX RELAY (Aurora téma + korunka)<br>
-            ${tr.explorer ? '✓' : '○'} <strong>Prieskumník zón</strong> — navštív Spire, Grid aj Core
+            ${tr.sector5 ? '✓' : '○'} <strong>Sector 5 Runner</strong> — reach Sector 5<br>
+            ${tr.sector10 ? '✓' : '○'} <strong>Sector 10 Veteran</strong> — reach Sector 10<br>
+            ${tr.boss1 ? '✓' : '○'} <strong>Aegis Breaker</strong> — defeat AEGIS CORE (Gold)<br>
+            ${tr.boss2 ? '✓' : '○'} <strong>Vortex Sovereign</strong> — defeat VORTEX RELAY (Aurora + crown)<br>
+            ${tr.boss3 ? '✓' : '○'} <strong>Chrono Master</strong> — defeat CHRONO WARDEN<br>
+            ${tr.explorer ? '✓' : '○'} <strong>Zone Explorer</strong> — visit Spire, Grid &amp; Core
         `;
         showOverlay('trophies-menu');
     });
 
     el('surge-btn').addEventListener('click', () => {
         if (!playing || paused || surge < 100) return;
-        surge = 0;
+        surge = 0; playSfx(240, 60, 0.5, 'sawtooth', 0.24);
         if (boss) {
-            boss.hp = Math.max(0, boss.hp - 9);
-            boss.flash = 1;
-            updateHUD();
-            if (boss.hp <= 0) defeatBoss();
-            return;
+            boss.hp = Math.max(0, boss.hp - 10); boss.flash = 1; score += 15;
+            updateHUD(); if (boss.hp <= 0) defeatBoss(); return;
         }
         targets = targets.filter(t => {
-            if (t.type !== 'hazard') { sectorHits++; return false; }
+            if (t.type !== 'hazard') { score += 3; sectorHits++; spawnParticles(t.x, t.y, '#ffd700', 10); return false; }
             return true;
         });
-        updateHUD();
-        if (sectorHits >= sectorGoal) advanceSector();
+        updateHUD(); if (sectorHits >= sectorGoal) advanceSector();
     });
 
     canvas.addEventListener('pointerdown', e => {
-        if (!playing || paused) return;
+        if (!playing || paused) return; initAudio();
         const rect = canvas.getBoundingClientRect();
         const x = e.clientX - rect.left, y = e.clientY - rect.top;
-        const originX = canvas.width / 2, originY = canvas.height - 32;
+        const ox = canvas.width / 2, oy = canvas.height - 32;
 
         if (boss && Math.hypot(boss.x - x, boss.y - y) <= boss.r + 14) {
-            boss.hp -= 1;
-            boss.flash = 1;
+            boss.hp -= 1; boss.flash = 1; score += Math.round(4 * DIFFS[profile.diff].mult);
             surge = Math.min(100, surge + 6);
-            bolts.push({ x1: originX, y1: originY, x2: boss.x, y2: boss.y, color: boss.color, life: 1 });
-            updateHUD();
-            if (boss.hp <= 0) defeatBoss();
-            return;
+            playSfx(420, 780, 0.1, 'triangle', 0.14);
+            bolts.push({ x1: ox, y1: oy, x2: boss.x, y2: boss.y, color: boss.color, life: 1 });
+            spawnParticles(x, y, boss.color, 6);
+            updateHUD(); if (boss.hp <= 0) defeatBoss(); return;
         }
 
         const idx = targets.findIndex(t => Math.hypot(t.x - x, t.y - y) <= t.r + 14);
-        if (idx === -1) return;
+        if (idx === -1) { combo = 0; playSfx(300, 120, 0.08, 'sawtooth', 0.06); updateHUD(); return; }
 
         const t = targets.splice(idx, 1)[0];
-        bolts.push({ x1: originX, y1: originY, x2: t.x, y2: t.y, color: t.color, life: 1 });
+        bolts.push({ x1: ox, y1: oy, x2: t.x, y2: t.y, color: t.color, life: 1 });
+        if (t.type === 'hazard') { spawnParticles(t.x, t.y, '#ff3b5c', 14); return damagePlayer(1); }
 
-        if (t.type === 'hazard') return damagePlayer(1);
+        combo++; maxCombo = Math.max(maxCombo, combo);
+        const basePts = t.type === 'chain' ? 5 : 1;
+        score += Math.round(basePts * Math.max(1, Math.floor(combo / 3) + 1) * DIFFS[profile.diff].mult);
+        sectorHits++; surge = Math.min(100, surge + (t.type === 'chain' ? 24 : 12));
+        playSfx(340 + combo * 18, 760, 0.11, 'triangle', 0.15);
+        spawnParticles(t.x, t.y, t.color, 10);
 
-        sectorHits++;
-        surge = Math.min(100, surge + (t.type === 'chain' ? 22 : 12));
         if (t.type === 'chain') {
-            const extras = targets.splice(0, 2);
-            extras.forEach(ex => {
+            targets.splice(0, 2).forEach(ex => {
                 bolts.push({ x1: t.x, y1: t.y, x2: ex.x, y2: ex.y, color: '#ffd700', life: 0.85 });
-                sectorHits++;
+                score += 2; sectorHits++;
             });
         }
-        updateHUD();
-        if (sectorHits >= sectorGoal) advanceSector();
+        updateHUD(); if (sectorHits >= sectorGoal) advanceSector();
     });
 
     function drawBg() {
@@ -539,8 +580,7 @@
         if (profile.zone === 'spire') { grad.addColorStop(0, '#090d16'); grad.addColorStop(1, '#1e293b'); }
         else if (profile.zone === 'grid') { grad.addColorStop(0, '#03030a'); grad.addColorStop(1, '#0f0722'); }
         else { grad.addColorStop(0, '#140404'); grad.addColorStop(1, '#2b0d0d'); }
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
     function loop() {
@@ -553,68 +593,49 @@
                 boss.x += boss.vx;
                 if (boss.x < boss.r + 20 || boss.x > canvas.width - boss.r - 20) boss.vx *= -1;
                 if (boss.flash > 0) boss.flash = Math.max(0, boss.flash - 0.12);
-
                 if (++boss.pulseTimer >= boss.pulse) {
                     boss.pulseTimer = 0;
-                    targets.push({ x: boss.x, y: boss.y + boss.r, vy: d.speed + 0.75, r: 18, type: 'hazard', color: '#ff3b5c' });
+                    targets.push({ x: boss.x, y: boss.y + boss.r, vy: d.speed + 0.85, r: 18, type: 'hazard', color: '#ff3b5c' });
                 }
-            } else if (++spawnTimer >= Math.max(20, d.spawn - sector * 4)) {
+            } else if (++spawnTimer >= Math.max(15, d.spawn - sector * 2.2)) {
                 spawnTimer = 0;
                 const r = Math.random();
-                const type = r < 0.22 ? 'hazard' : (r < 0.45 ? 'chain' : 'core');
+                const type = r < 0.24 ? 'hazard' : (r < 0.46 ? 'chain' : 'core');
                 const color = type === 'hazard' ? '#ff3b5c' : (type === 'chain' ? '#ffd700' : themeColor);
-                targets.push({ x: 36 + Math.random() * Math.max(30, canvas.width - 72), y: -20, vy: d.speed + sector * 0.2, r: 22, type, color });
+                targets.push({ x: 36 + Math.random() * Math.max(30, canvas.width - 72), y: -20, vy: d.speed + sector * 0.16, r: 21, type, color });
             }
-
             for (let i = targets.length - 1; i >= 0; i--) {
-                const t = targets[i];
-                t.y += t.vy;
-                if (t.y > canvas.height + 25) {
-                    targets.splice(i, 1);
-                    if (t.type !== 'hazard') damagePlayer(0.5);
-                }
+                const t = targets[i]; t.y += t.vy;
+                if (t.y > canvas.height + 25) { targets.splice(i, 1); if (t.type !== 'hazard') damagePlayer(0.5); }
             }
         }
 
         if (boss) {
-            ctx.beginPath();
-            ctx.arc(boss.x, boss.y, boss.r, 0, Math.PI * 2);
+            ctx.beginPath(); ctx.arc(boss.x, boss.y, boss.r, 0, Math.PI * 2);
             ctx.fillStyle = boss.flash > 0 ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.08)';
-            ctx.fill();
-            ctx.lineWidth = 4;
-            ctx.strokeStyle = boss.color;
-            ctx.stroke();
+            ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = boss.color; ctx.stroke();
         }
-
         targets.forEach(t => {
-            ctx.beginPath();
-            ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
-            ctx.fillStyle = t.color + '33';
-            ctx.fill();
-            ctx.lineWidth = 2.5;
-            ctx.strokeStyle = t.color;
-            ctx.stroke();
+            ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+            ctx.fillStyle = t.color + '33'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = t.color; ctx.stroke();
         });
-
         for (let i = bolts.length - 1; i >= 0; i--) {
-            const b = bolts[i];
-            ctx.strokeStyle = b.color;
-            ctx.globalAlpha = Math.max(0, b.life);
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(b.x1, b.y1);
-            ctx.lineTo(b.x2, b.y2);
-            ctx.stroke();
-            if (!paused) b.life -= 0.14;
-            if (b.life <= 0) bolts.splice(i, 1);
+            const b = bolts[i]; ctx.strokeStyle = b.color; ctx.globalAlpha = Math.max(0, b.life); ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+            if (!paused) b.life -= 0.14; if (b.life <= 0) bolts.splice(i, 1);
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            if (!paused) { p.x += p.vx; p.y += p.vy; p.life -= 0.04; }
+            ctx.fillStyle = p.color; ctx.globalAlpha = Math.max(0, p.life);
+            ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+            if (p.life <= 0) particles.splice(i, 1);
         }
         ctx.globalAlpha = 1;
         requestAnimationFrame(loop);
     }
 
-    syncUI();
-    showOverlay('start-menu');
-    loop();
+    syncUI(); showOverlay('start-menu'); loop();
 })();
 </script>
 </body>
