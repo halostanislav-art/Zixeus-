@@ -254,16 +254,16 @@
 
 <script>
 (() => {
-    const STORAGE_KEY = 'zixeus_chronicles_v20';
+    const STORAGE_KEY = 'zixeus_chronicles_v21';
     const DIRS = ['', 'assets/', 'img/', 'images/'];
     const AVATAR_NAMES = ['avatar-zixeus.png', '14359.png'];
     const SHIP_NAMES = ['zixeus-ship.png', '14352.png'];
 
     const BOSS_CONFIG = {
-        aegis:  { name: 'AEGIS CORE',       color: '#38bdf8', theme: 'aegis',  trophy: 'b_aegis',  quote: '„Nič neprejde cez moju štítovú mriežku.“', headFiles: ['aegis-core.png'],  artFiles: ['art-aegis-core.jpg'] },
-        vortex: { name: 'VORTEX RELAY',     color: '#c084fc', theme: 'vortex', trophy: 'b_vortex', quote: '„Toč sa, kým ti nespadne radar.“',       headFiles: ['vortex-relay.png'], artFiles: ['art-vortex-relay.jpg'] },
-        chrono: { name: 'CHRONO WARDEN',    color: '#2dd4bf', theme: 'chrono', trophy: 'b_chrono', quote: '„Každá sekunda hrá v môj prospech.“',     headFiles: ['chrono-warden.png'], artFiles: ['art-chrono-warden.jpg'] },
-        omega:  { name: 'ZIXEUS SUPERBOSS', color: '#facc15', theme: 'omega',  trophy: 'b_omega',  quote: '„Pokľakni pred nekonečnou búrkou.“',     headFiles: ['chrono-warden.png'], artFiles: ['art-zixeus-superboss.jpg'] }
+        aegis:  { name: 'AEGIS CORE',       color: '#38bdf8', theme: 'aegis',  trophy: 'b_aegis',  quote: '„Nič neprejde cez moju štítovú mriežku.“', headFiles: ['aegis-core.png'],                   artFiles: ['art-aegis-core.png'] },
+        vortex: { name: 'VORTEX RELAY',     color: '#c084fc', theme: 'vortex', trophy: 'b_vortex', quote: '„Toč sa, kým ti nespadne radar.“',       headFiles: ['vortex-relay.png'],                 artFiles: ['art-vortex-relay.png'] },
+        chrono: { name: 'CHRONO WARDEN',    color: '#2dd4bf', theme: 'chrono', trophy: 'b_chrono', quote: '„Každá sekunda hrá v môj prospech.“',     headFiles: ['chrono-warden.png'],                artFiles: ['art-chrono-warden.png'] },
+        omega:  { name: 'ZIXEUS SUPERBOSS', color: '#facc15', theme: 'omega',  trophy: 'b_omega',  quote: '„Pokľakni pred nekonečnou búrkou.“',     headFiles: ['zixeus-omega.png', 'chrono-warden.png'], artFiles: ['art-zixeus-superboss.png'] }
     };
 
     const SECTORS = [
