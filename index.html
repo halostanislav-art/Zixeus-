@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ZIXEUS — Energy Arc &amp; Reflex Arcade Game</title>
+    <meta name="theme-color" content="#030407">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300f0ff'/%3E%3Cstop offset='100%25' stop-color='%23ffd700'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23090d16'/%3E%3Cpolygon points='35,12 18,34 31,34 27,52 46,28 33,28' fill='url(%23g)'/%3E%3C/svg%3E">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body {
+            background-color: #030407; color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex; align-items: center; justify-content: center; height: 100vh; overflow: hidden;
+        }
+        #game-container {
+            position: relative; width: 100%; max-width: 480px; height: 100%; max-height: 860px;
+            box-shadow: 0 0 50px rgba(0, 240, 255, 0.15); overflow: hidden; background: #090d16;
+        }
+        canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+        #bot-trap { position: absolute; left: -9999px; opacity: 0; }
+        .overlay {
+            position: absolute; inset: 0;
+            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.88), rgba(3, 4, 7, 0.96));
+            backdrop-filter: blur(12px); display: flex; flex-direction: column;
+            align-items: center; justify-content: center; padding: 24px; text-align: center; z-index: 10;
+        }
+        h1 {
+            font-size: 3.2rem; letter-spacing: 8px; font-weight: 900; margin-bottom: 4px;
+            background: linear-gradient(180deg, #fff 0%, #00f0ff 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .subtitle { color: #94a3b8; font-size: 0.78rem; margin-bottom: 20px; letter-spacing: 2px; text-transform: uppercase; }
+        .selector-group { width: 100%; margin-bottom: 14px; }
+        .selector-label { font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; display: block; font-weight: 700; }
+        .options { display: flex; gap: 8px; }
+        .opt-btn {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #94a3b8; padding: 10px 6px; border-radius: 14px; font-size: 0.78rem; font-weight: 700; cursor: pointer; flex: 1;
+        }
+        .opt-btn.active { border-color: #00f0ff; background: rgba(0, 240, 255, 0.14); color: #fff; }
+        .legend-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%;
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 10px; border-radius: 14px; margin: 8px 0 18px; font-size: 0.72rem; color: #cbd5e1;
+        }
+        .play-btn {
+            background: linear-gradient(135deg, #00f0ff 0%, #0066ff 100%); border: none; color: #030407;
+            padding: 15px 44px; font-size: 1.05rem; font-weight: 900; border-radius: 30px; cursor: pointer; letter-spacing: 2px;
+        }
+        .share-btn {
+            background: rgba(255, 215, 0, 0.08); border: 1px solid #ffd700; color: #ffd700;
+            padding: 11px 24px; font-size: 0.82rem; font-weight: 800; border-radius: 30px; cursor: pointer; margin-top: 12px;
+        }
+        .best-text { margin-top: 14px; font-size: 0.78rem; color: #94a3b8; letter-spacing: 1px; }
+        #hud { position: absolute; top: 14px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 5; }
+        .hud-top { display: flex; justify-content: space-between; align-items: center; }
+        .hud-left { display: flex; align-items: baseline; gap: 10px; }
+        #score-display { font-size: 2rem; font-weight: 900; line-height: 1; }
+        #level-badge { background: rgba(0, 240, 255, 0.15); border: 1px solid rgba(0, 240, 255, 0.5); color: #00f0ff; padding: 3px 8px; border-radius: 8px; font-size: 0.72rem; font-weight: 800; }
+        #combo-display { font-size: 0.8rem; font-weight: 800; color: #ffd700; opacity: 0; transition: opacity 0.2s; }
+        .hud-right { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+        #lives-display { font-size: 1rem; margin-right: 4px; }
+        .icon-btn { background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255, 255, 255, 0.15); color: #fff; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; }
+        .icon-btn.muted { opacity: 0.35; }
+        #progress-container { width: 100%; height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 4px; overflow: hidden; }
+        #progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #00f0ff, #ffd700); transition: width 0.2s; }
+        #surge-btn {
+            position: absolute; bottom: 18px; right: 18px; width: 68px; height: 68px; border-radius: 50%;
+            background: rgba(15, 23, 42, 0.85); border: 2px solid #334155; color: #64748b;
+            font-weight: 900; font-size: 0.7rem; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 6; cursor: pointer;
+        }
+        #surge-btn.ready { border-color: #ffd700; color: #ffd700; box-shadow: 0 0 25px rgba(255, 215, 0, 0.7); }
+        #level-banner { position: absolute; top: 38%; width: 100%; text-align: center; pointer-events: none; z-index: 6; opacity: 0; transition: opacity 0.3s; }
+        #level-banner.show { opacity: 1; }
+        #banner-title { font-size: 2.2rem; font-weight: 900; color: #ffd700; letter-spacing: 3px; }
+        #banner-sub { font-size: 0.85rem; color: #fff; text-transform: uppercase; margin-top: 4px; font-weight: 700; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+<button id="bot-trap" tabindex="-1" aria-hidden="true">Claim Reward</button>
+<div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="hud" class="hidden">
+        <div class="hud-top">
+            <div class="hud-left">
+                <div id="score-display">0</div>
+                <div id="level-badge">SECTOR 1</div>
+                <div id="combo-display">2x ⚡</div>
+            </div>
+            <div class="hud-right">
+                <div id="lives-display">⚡⚡⚡</div>
+                <button id="music-toggle" class="icon-btn" title="Music">🎵</button>
+                <button id="sfx-toggle" class="icon-btn" title="SFX">🔊</button>
+            </div>
+        </div>
+        <div id="progress-container"><div id="progress-bar"></div></div>
+    </div>
+
+    <div id="level-banner">
+        <div id="banner-title">SECTOR 1</div>
+        <div id="banner-sub">IGNITION</div>
+    </div>
+
+    <button id="surge-btn" class="hidden">⚡<span id="surge-pct">0%</span></button>
+
+    <div id="start-menu" class="overlay">
+        <h1>ZIXEUS</h1>
+        <div class="subtitle">Original Energy Arc Arcade</div>
+
+        <div class="selector-group">
+            <span class="selector-label">1. Select Conduit</span>
+            <div id="char-options" class="options">
+                <button class="opt-btn active" data-char="aetheron">✦ AETHERON</button>
+                <button class="opt-btn" data-char="voltix">◈ VOLTIX</button>
+                <button class="opt-btn" data-char="pyra">❖ PYRA</button>
+            </div>
+        </div>
+
+        <div class="selector-group">
+            <span class="selector-label">2. Select Zone</span>
+            <div id="env-options" class="options">
+                <button class="opt-btn active" data-env="spire">☀️ SPIRE</button>
+                <button class="opt-btn" data-env="grid">💠 GRID</button>
+                <button class="opt-btn" data-env="core">🔥 CORE</button>
+            </div>
+        </div>
+
+        <div class="legend-grid">
+            <div>+1 pt Core</div>
+            <div>+5 pts Chain</div>
+            <div>Hazard!</div>
+        </div>
+
+        <button id="start-btn" class="play-btn">LAUNCH</button>
+        <div id="menu-best" class="best-text">RECORD: SECTOR 1 • 0 PTS</div>
+    </div>
+
+    <div id="gameover-menu" class="overlay hidden">
+        <h1>DEPLETED</h1>
+        <div id="final-stats" class="subtitle">Sector 1 • Max Streak: 0x</div>
+        <div id="final-score" style="font-size:2.8rem;font-weight:900;margin-bottom:8px;">0</div>
+        <div id="gameover-best" class="best-text">BEST: SECTOR 1 • 0 PTS</div>
+        <button id="restart-btn" class="play-btn" style="margin-top:18px;">REIGNITE</button>
+        <button id="share-btn" class="share-btn">SHARE SCORE ⚡</button>
+    </div>
+</div>
+
+<script>
+    let isBotFlagged = false;
+    document.getElementById('bot-trap').addEventListener('click', () => { isBotFlagged = true; });
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const startMenu = document.getElementById('start-menu');
+    const gameoverMenu = document.getElementById('gameover-menu');
+    const hud = document.getElementById('hud');
+    const scoreDisplay = document.getElementById('score-display');
+    const levelBadge = document.getElementById('level-badge');
+    const progressBar = document.getElementById('progress-bar');
+    const comboDisplay = document.getElementById('combo-display');
+    const livesDisplay = document.getElementById('lives-display');
+    const musicToggle = document.getElementById('music-toggle');
+    const sfxToggle = document.getElementById('sfx-toggle');
+    const levelBanner = document.getElementById('level-banner');
+    const bannerTitle = document.getElementById('banner-title');
+    const bannerSub = document.getElementById('banner-sub');
+    const surgeBtn = document.getElementById('surge-btn');
+    const surgePct = document.getElementById('surge-pct');
+
+    let selectedChar = 'aetheron', selectedEnv = 'spire';
+    let sfxEnabled = true, musicEnabled = true, isPlaying = false;
+    let score = 0, level = 1, levelProgress = 0, levelGoal = 12;
+    let combo = 0, maxCombo = 0, lives = 3, surgeCharge = 0;
+
+    let bestScore = parseInt(localStorage.getItem('zixeus_orig_score')) || 0;
+    let bestLevel = parseInt(localStorage.getItem('zixeus_orig_level')) || 1;
+    const menuBest = document.getElementById('menu-best');
+    const gameoverBest = document.getElementById('gameover-best');
+    const updateBestLabels = () => {
+        const text = `RECORD: SECTOR ${bestLevel} • ${bestScore} PTS`; menuBest.textContent = text; gameoverBest.textContent = `BEST: SECTOR ${bestLevel} • ${bestScore} PTS`; }; updateBestLabels();  let targets = [], bolts = [], particles = [], bgElements = [], spawnTimer = 0, screenShake = 0;  function initBgElements() { bgElements = Array.from({ length: 25 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, size: 1 + Math.random() * 2.5, speed: 0.2 + Math.random() * 0.6, alpha: 0.1 + Math.random() * 0.4 })); } function resizeCanvas() { const c = document.getElementById('game-container'); canvas.width = c.clientWidth; canvas.height = c.clientHeight; initBgElements(); } window.addEventListener('resize', resizeCanvas); resizeCanvas();  const AudioCtx = window.AudioContext \vert{}\vert{} window.webkitAudioContext; let audioCtx, musicInterval, noteStep = 0; function initAudio() { if (!audioCtx) audioCtx = new AudioCtx(); if (audioCtx.state === 'suspended') audioCtx.resume(); } function stopAmbientMusic() { if (musicInterval) clearInterval(musicInterval); } function startAmbientMusic() { stopAmbientMusic(); if (!musicEnabled) return; const scales = { spire: [261.63, 293.66, 329.63, 392, 440], grid: [220, 261.63, 293.66, 329.63, 392], core: [146.83, 174.61, 196, 220, 261.63] }; const pattern = [0, 2, 4, 2, 1, 3, 4, 2]; musicInterval = setInterval(() => { if (!isPlaying \vert{}\vert{} !musicEnabled \vert{}\vert{} !audioCtx) return; const now = audioCtx.currentTime; const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(scales[selectedEnv][pattern[noteStep++ \% pattern.length]], now); gain.gain.setValueAtTime(0.03, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.65); }, Math.max(320, 560 - level * 20)); } function playSound(freqStart, freqEnd, dur, type = 'triangle', vol = 0.16) { if (!sfxEnabled \vert{}\vert{} !audioCtx) return; const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freqStart, now); osc.frequency.exponentialRampToValueAtTime(freqEnd, now + dur); gain.gain.setValueAtTime(vol, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + dur); }  document.querySelectorAll('#char-options .opt-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#char-options .opt-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); selectedChar = btn.dataset.char; })); document.querySelectorAll('#env-options .opt-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#env-options .opt-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); selectedEnv = btn.dataset.env; initBgElements(); })); musicToggle.addEventListener('click', e => { e.stopPropagation(); musicEnabled = !musicEnabled; musicToggle.classList.toggle('muted', !musicEnabled); musicEnabled && isPlaying ? startAmbientMusic() : stopAmbientMusic(); }); sfxToggle.addEventListener('click', e => { e.stopPropagation(); sfxEnabled = !sfxEnabled; sfxToggle.classList.toggle('muted', !sfxEnabled); });  function showBanner(title, sub) { bannerTitle.textContent = title; bannerSub.textContent = sub; levelBanner.classList.add('show'); setTimeout(() => levelBanner.classList.remove('show'), 1200); }  function updateHud() { scoreDisplay.textContent = score; levelBadge.textContent = `SECTOR ${level}`;
+        livesDisplay.textContent = '⚡'.repeat(Math.max(0, lives));
+        comboDisplay.textContent = `${combo}x ⚡`; comboDisplay.style.opacity = combo >= 2 ? '1' : '0'; progressBar.style.width = `${Math.min(100, (levelProgress / levelGoal) * 100)}%`;
+        surgePct.textContent = `${Math.min(100, surgeCharge)}\%`; surgeBtn.classList.toggle('ready', surgeCharge >= 100); }  function spawnParticles(x, y, color, count = 10) { for (let i = 0; i < count; i++) { const a = Math.random() * Math.PI * 2, s = 1.5 + Math.random() * 4; particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color }); } }  function startGame() { if (isBotFlagged) return; initAudio(); score = 0; level = 1; levelProgress = 0; levelGoal = 12; combo = 0; maxCombo = 0; lives = 3; surgeCharge = 0; targets = []; bolts = []; particles = []; spawnTimer = 0; isPlaying = true; startMenu.classList.add('hidden'); gameoverMenu.classList.add('hidden'); hud.classList.remove('hidden'); surgeBtn.classList.remove('hidden'); updateHud(); showBanner('SECTOR 1', 'IGNITION'); startAmbientMusic(); }  function endGame() { isPlaying = false; stopAmbientMusic(); if (score > bestScore \vert{}\vert{} (score === bestScore && level > bestLevel)) { bestScore = score; bestLevel = level; localStorage.setItem('zixeus_orig_score', bestScore); localStorage.setItem('zixeus_orig_level', bestLevel); } updateBestLabels(); document.getElementById('final-score').textContent = score; document.getElementById('final-stats').textContent = `Sector ${level} • Max Streak: ${maxCombo}x`; hud.classList.add('hidden'); surgeBtn.classList.add('hidden'); gameoverMenu.classList.remove('hidden'); }  document.getElementById('start-btn').addEventListener('click', startGame); document.getElementById('restart-btn').addEventListener('click', startGame); document.getElementById('share-btn').addEventListener('click', async () => { const msg = `ZIXEUS: ${score} PTS (Sector ${level}, Max Streak${maxCombo}x)`;
+        try { await navigator.clipboard.writeText(msg); alert('Skóre skopírované!'); } catch { alert(msg); }
+    });
+
+    surgeBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        if (surgeCharge < 100 || !isPlaying) return;
+        surgeCharge = 0; screenShake = 14; playSound(240, 60, 0.5, 'sawtooth', 0.25);
+        targets.filter(t => t.type !== 'hazard').forEach(t => { score += 2; spawnParticles(t.x, t.y, '#ffd700', 12); });
+        targets = targets.filter(t => t.type === 'hazard');
+        updateHud();
+    });
+
+    canvas.addEventListener('pointerdown', e => {
+        if (!isPlaying) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const originX = canvas.width / 2, originY = canvas.height - 40;
+        let hitIndex = -1;
+        for (let i = targets.length - 1; i >= 0; i--) {
+            if (Math.hypot(targets[i].x - x, targets[i].y - y) <= targets[i].r + 12) { hitIndex = i; break; }
+        }
+        if (hitIndex === -1) { combo = 0; playSound(300, 120, 0.08, 'sawtooth', 0.06); updateHud(); return; }
+
+        const t = targets.splice(hitIndex, 1)[0];
+        bolts.push({ x1: originX, y1: originY, x2: t.x, y2: t.y, color: t.color, life: 1 });
+
+        if (t.type === 'hazard') {
+            lives--; combo = 0; screenShake = 12; playSound(140, 45, 0.3, 'sawtooth', 0.25);
+            spawnParticles(t.x, t.y, '#ff3b5c', 16);
+            if (lives <= 0) return endGame();
+        } else {
+            combo++; maxCombo = Math.max(maxCombo, combo);
+            const pts = (t.type === 'chain' ? 5 : 1) * Math.max(1, Math.floor(combo / 3) + 1);
+            score += pts; levelProgress++; surgeCharge = Math.min(100, surgeCharge + (t.type === 'chain' ? 25 : 10));
+            playSound(340 + combo * 20, 760, 0.12, 'triangle', 0.16);
+            spawnParticles(t.x, t.y, t.color, 12);
+            if (t.type === 'chain') {
+                targets.slice(0, 2).forEach(extra => {
+                    bolts.push({ x1: t.x, y1: t.y, x2: extra.x, y2: extra.y, color: '#ffd700', life: 0.8 });
+                    spawnParticles(extra.x, extra.y, '#ffd700', 8);
+                    score += 2;
+                });
+                targets = targets.slice(2);
+            }
+            if (levelProgress >= levelGoal) {
+                level++; levelProgress = 0; levelGoal = Math.round(levelGoal * 1.25);
+                playSound(440, 880, 0.35, 'triangle', 0.2); showBanner(`SECTOR ${level}`, 'OVERDRIVE'); startAmbientMusic(); } } updateHud(); });  function drawEnvironment() { const w = canvas.width, h = canvas.height, grad = ctx.createLinearGradient(0, 0, 0, h); if (selectedEnv === 'spire') { grad.addColorStop(0, '#090d16'); grad.addColorStop(1, '#1e293b'); } else if (selectedEnv === 'grid') { grad.addColorStop(0, '#03030a'); grad.addColorStop(1, '#0f0722'); } else { grad.addColorStop(0, '#140404'); grad.addColorStop(1, '#2b0d0d'); } ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h); bgElements.forEach(el => { el.y += el.speed; if (el.y > h) { el.y = 0; el.x = Math.random() * w; } ctx.fillStyle = `rgba(255,255,255,${el.alpha})`; ctx.beginPath(); ctx.arc(el.x, el.y, el.size, 0, Math.PI * 2); ctx.fill();
+        });
+    }
+
+    function loop() {
+        ctx.save();
+        if (screenShake > 0) { ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake); screenShake *= 0.85; }
+        drawEnvironment();
+
+        if (isPlaying) {
+            spawnTimer++;
+            if (spawnTimer >= Math.max(24, 58 - level * 3)) {
+                spawnTimer = 0;
+                const r = Math.random();
+                const type = r < 0.2 ? 'hazard' : (r < 0.42 ? 'chain' : 'core');
+                const color = type === 'hazard' ? '#ff3b5c' : (type === 'chain' ? '#ffd700' : (selectedChar === 'pyra' ? '#ff7b00' : '#00f0ff'));
+                targets.push({ x: 40 + Math.random() * (canvas.width - 80), y: -20, vy: 1.4 + level * 0.22 + Math.random(), r: 22, type, color });
+            }
+            for (let i = targets.length - 1; i >= 0; i--) {
+                const t = targets[i]; t.y += t.vy;
+                ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+                ctx.fillStyle = t.color + '33'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = t.color; ctx.stroke();
+                if (t.y > canvas.height + 30) targets.splice(i, 1);
+            }
+        }
+
+        bolts.forEach((b, i) => {
+            ctx.strokeStyle = b.color; ctx.globalAlpha = b.life; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+            b.life -= 0.12; if (b.life <= 0) bolts.splice(i, 1);
+        });
+        ctx.globalAlpha = 1;
+
+        particles.forEach((p, i) => {
+            p.x += p.vx; p.y += p.vy; p.life -= 0.04;
+            ctx.fillStyle = p.color; ctx.globalAlpha = Math.max(0, p.life);
+            ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+            if (p.life <= 0) particles.splice(i, 1);
+        });
+        ctx.globalAlpha = 1;
+        ctx.restore();
+        requestAnimationFrame(loop);
+    }
+    loop();
+</script>
+</body>
+</html>
