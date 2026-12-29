@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>ZIXEUS — Void Protocol (v35)</title>
+    <title>ZIXEUS</title>
     <meta name="theme-color" content="#030407">
     <style>
         :root {
@@ -15,181 +15,144 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
         body {
-            background: #030407; color: #fff;
+            background: #030407; color: #f8fafc;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             display: flex; align-items: center; justify-content: center;
-            min-height: 100vh; min-height: 100dvh; overflow: hidden;
-            font-variant-numeric: tabular-nums;
+            min-height: 100dvh; overflow: hidden; font-variant-numeric: tabular-nums;
         }
         #game-container {
-            position: relative; width: 100%; max-width: 480px;
-            height: 100vh; height: 100dvh; max-height: 920px;
-            background: #050814; overflow: hidden;
-            box-shadow: 0 0 60px rgba(0, 240, 255, 0.24);
+            position: relative; width: 100%; max-width: 480px; height: 100dvh; max-height: 920px;
+            background: #050814; overflow: hidden; box-shadow: 0 0 60px rgba(0, 240, 255, 0.2);
             padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
         }
         canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
 
         .overlay {
             position: absolute; inset: 0;
-            background: linear-gradient(180deg, rgba(5, 9, 22, 0.80), rgba(4, 7, 17, 0.94));
-            backdrop-filter: blur(6px);
+            background: linear-gradient(180deg, rgba(4, 8, 19, 0.78), rgba(3, 6, 15, 0.95));
+            backdrop-filter: blur(8px);
             display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-            padding: calc(12px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+            padding: calc(14px + var(--safe-top)) 14px calc(16px + var(--safe-bottom));
             overflow-y: auto; z-index: 20; text-align: center;
         }
         .overlay.center { justify-content: center; }
-        .overlay.no-bg-art .menu-bg-art { display: none; }
-        .overlay.sharp-art { background: #030407; backdrop-filter: none; justify-content: space-between; }
+        .overlay.no-bg .bg-art { display: none; }
+        .overlay.pause-view { background: #030407; backdrop-filter: none; justify-content: space-between; }
 
-        .menu-bg-art {
-            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%;
-            opacity: 0.28; pointer-events: none; z-index: 0;
-        }
-        .pause-bg-art {
+        .bg-art {
             position: absolute; inset: 0; width: 100%; height: 100%;
-            object-fit: cover; object-position: 50% 18%; pointer-events: none;
-            z-index: 0; opacity: 1;
+            object-fit: cover; object-position: 50% 18%; pointer-events: none; z-index: 0;
         }
+        .overlay.menu-view .bg-art { opacity: 0.28; }
         .pause-scrim {
-            position: absolute; inset: 0; pointer-events: none; z-index: 1;
-            background: linear-gradient(180deg, rgba(3,4,7,0.42) 0%, rgba(5,8,20,0.12) 45%, rgba(3,4,7,0.92) 100%);
-        }
-        .pause-banner {
-            position: relative; z-index: 2; width: 100%;
-            background: rgba(8, 13, 28, 0.86); backdrop-filter: blur(10px);
-            border: 1px solid rgba(250,204,21,0.82); border-radius: 14px;
-            padding: 8px 12px; font-size: 0.72rem; font-weight: 900; letter-spacing: 2px; color: #fef08a;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+            position: absolute; inset: 0; z-index: 1; pointer-events: none;
+            background: linear-gradient(180deg, rgba(3,4,7,0.35) 0%, rgba(3,4,7,0.12) 45%, rgba(3,4,7,0.92) 100%);
         }
         .pause-card {
             position: relative; z-index: 2; width: 100%;
-            background: rgba(7, 12, 28, 0.88); backdrop-filter: blur(12px);
-            border: 1px solid rgba(250, 204, 21, 0.68);
-            border-radius: 20px; padding: 15px 14px; box-shadow: 0 14px 44px rgba(0,0,0,0.78);
+            background: rgba(6, 11, 26, 0.88); backdrop-filter: blur(12px);
+            border: 1px solid rgba(250,204,21,0.65); border-radius: 20px; padding: 16px 14px;
         }
 
-        h1 { font-size: 1.82rem; letter-spacing: 5px; font-weight: 900; color: var(--accent); margin-bottom: 2px; text-shadow: 0 2px 18px rgba(0,240,255,0.45); }
-        .sub { color: #e2e8f0; font-size: 0.71rem; margin-bottom: 7px; text-shadow: 0 1px 8px rgba(0,0,0,0.85); }
-        .row { display: flex; gap: 6px; width: 100%; margin-bottom: 6px; flex-wrap: wrap; }
+        h1 { font-size: 1.9rem; letter-spacing: 6px; font-weight: 900; color: var(--accent); margin-bottom: 4px; }
+        .sub { color: #cbd5e1; font-size: 0.74rem; margin-bottom: 10px; }
+        .row { display: flex; gap: 6px; width: 100%; margin-bottom: 8px; flex-wrap: wrap; }
 
-        /* Modern high-contrast glass buttons over artwork */
         .btn {
-            flex: 1; min-width: 58px; padding: 9px 8px; border-radius: 12px;
-            border: 1px solid rgba(255,255,255,0.28);
-            background: linear-gradient(180deg, rgba(16, 25, 48, 0.90), rgba(7, 12, 24, 0.94));
-            backdrop-filter: blur(10px);
-            color: #f8fafc; font-weight: 800; font-size: 0.71rem; cursor: pointer;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 6px 18px rgba(0,0,0,0.45);
-            transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+            flex: 1; min-width: 60px; padding: 10px 8px; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.24);
+            background: linear-gradient(180deg, rgba(16, 25, 48, 0.92), rgba(7, 12, 24, 0.96));
+            color: #f8fafc; font-weight: 800; font-size: 0.72rem; cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 6px 16px rgba(0,0,0,0.4);
         }
-        .btn:hover { border-color: rgba(0,240,255,0.65); }
-        .btn:active { transform: scale(0.97); }
-        .btn:disabled { opacity: 0.42; cursor: not-allowed; }
-        .btn.active { border-color: var(--accent); background: linear-gradient(180deg, rgba(0,240,255,0.34), rgba(8,36,56,0.92)); color: #fff; }
-        .primary {
-            background: linear-gradient(135deg, #00f0ff, #a855f7);
-            color: #030407; border: 1px solid rgba(255,255,255,0.45);
-            font-weight: 900; font-size: 0.8rem; padding: 10px;
-            box-shadow: 0 6px 24px rgba(0,240,255,0.32);
-        }
-        .gold {
-            border-color: rgba(250,204,21,0.78); color: #fef08a;
-            background: linear-gradient(180deg, rgba(58, 43, 8, 0.88), rgba(20, 16, 6, 0.94));
-        }
-        .mint {
-            border-color: rgba(52,211,153,0.78); color: #a7f3d0;
-            background: linear-gradient(180deg, rgba(8, 52, 39, 0.88), rgba(5, 21, 17, 0.94));
-        }
+        .btn.active { border-color: var(--accent); background: rgba(0, 240, 255, 0.24); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .primary { background: linear-gradient(135deg, #00f0ff, #a855f7); color: #030407; border: none; font-weight: 900; font-size: 0.82rem; }
+        .gold { border-color: rgba(250,204,21,0.75); color: #fef08a; background: rgba(54, 40, 8, 0.88); }
 
         .panel {
-            width: 100%; background: rgba(8, 13, 28, 0.90); backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 14px; padding: 10px 11px; margin: 5px 0; text-align: left; font-size: 0.72rem; line-height: 1.45;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+            width: 100%; background: rgba(8, 13, 28, 0.9); border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; text-align: left; font-size: 0.73rem;
         }
-        .chapter-list { display: flex; flex-direction: column; gap: 5px; width: 100%; margin: 4px 0 6px; max-height: 195px; overflow-y: auto; }
-        .act-header {
-            display: flex; justify-content: space-between; font-size: 0.63rem; font-weight: 900; color: #fef08a;
-            padding: 3px 8px; border-left: 2px solid var(--gold); background: rgba(9, 14, 30, 0.88);
+        .sector-list { display: flex; flex-direction: column; gap: 5px; width: 100%; max-height: 220px; overflow-y: auto; margin-bottom: 8px; }
+        .act-title { font-size: 0.64rem; font-weight: 900; color: #fef08a; text-align: left; padding: 2px 6px; border-left: 2px solid var(--gold); }
+        .sec-btn {
+            display: flex; justify-content: space-between; align-items: center; width: 100%;
+            padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.18);
+            background: rgba(11, 18, 36, 0.92); color: #f1f5f9; font-size: 0.72rem; font-weight: 800; cursor: pointer; text-align: left;
         }
-        .chap-btn {
-            display: flex; justify-content: space-between; align-items: center; gap: 8px;
-            padding: 7px 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.22);
-            background: rgba(11, 18, 36, 0.90); backdrop-filter: blur(8px);
-            color: #f1f5f9; font-size: 0.7rem; font-weight: 800; cursor: pointer; text-align: left;
-        }
-        .chap-btn.selected { border-color: var(--accent); box-shadow: 0 0 14px rgba(0,240,255,0.32); }
-        .chap-btn.locked { opacity: 0.46; }
+        .sec-btn.selected { border-color: var(--accent); box-shadow: 0 0 14px rgba(0,240,255,0.28); }
+        .sec-btn.locked { opacity: 0.45; }
 
         .shop-item {
             display: flex; justify-content: space-between; align-items: center; gap: 8px;
-            padding: 8px 10px; border-radius: 12px; background: rgba(13, 21, 42, 0.94);
-            border: 1px solid rgba(250,204,21,0.28); margin-bottom: 6px; text-align: left;
+            padding: 8px 10px; border-radius: 12px; background: rgba(13, 21, 42, 0.95);
+            border: 1px solid rgba(250,204,21,0.24); margin-bottom: 6px; text-align: left;
         }
-        .swatch-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
-        .swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); cursor: pointer; }
-        .swatch.active { border-color: #fff; box-shadow: 0 0 10px #fff; transform: scale(1.1); }
+        .swatches { display: flex; gap: 6px; margin-top: 6px; }
+        .swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); cursor: pointer; }
+        .swatch.active { border-color: #fff; box-shadow: 0 0 10px #fff; }
 
         .hull-orbs { display: inline-flex; align-items: center; gap: 4px; }
         .hull-orb {
-            width: 13px; height: 13px; border-radius: 50%;
-            border: 1.5px solid #facc15; background: radial-gradient(circle at 32% 30%, #0b1020, #04060b);
-            overflow: hidden; position: relative; box-shadow: 0 0 8px rgba(250,204,21,0.4);
+            width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--gold);
+            background: #04060b; overflow: hidden; position: relative;
         }
-        .hull-orb > span {
-            position: absolute; inset: 0; border-radius: 50%;
-            background: radial-gradient(circle at 30% 28%, #fef9c3, #facc15 58%, #ca8a04 100%);
-            transform-origin: bottom center;
-        }
-        .hull-orb.low { border-color: var(--danger); box-shadow: 0 0 8px rgba(255,59,92,0.55); }
+        .hull-orb > span { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fef9c3, #facc15 65%, #ca8a04); transform-origin: bottom; }
+        .hull-orb.low { border-color: var(--danger); }
 
         #hud {
             position: absolute; top: calc(8px + var(--safe-top)); left: 10px; right: 10px; z-index: 10;
-            pointer-events: none; display: flex; flex-direction: column; gap: 4px;
-            background: rgba(5, 9, 20, 0.72); backdrop-filter: blur(8px);
-            border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 6px 8px;
+            pointer-events: none; display: flex; flex-direction: column; gap: 5px;
+            background: rgba(5, 9, 20, 0.78); backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 7px 9px;
         }
         .hud-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-        .hud-stats { display: flex; align-items: center; gap: 7px; font-size: 0.7rem; }
-        .hud-actions { display: flex; gap: 4px; pointer-events: auto; }
-        .icon-btn {
-            width: 30px; height: 30px; border-radius: 50%;
-            border: 1px solid rgba(255,255,255,0.30);
-            background: rgba(12, 19, 38, 0.92); color: #fff; cursor: pointer; font-weight: 800; font-size: 0.74rem;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+        .hud-actions { display: flex; gap: 5px; pointer-events: auto; }
+        .svg-btn {
+            width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.26);
+            background: rgba(12, 19, 38, 0.94); color: #f8fafc; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
         }
-        .icon-btn.muted { opacity: 0.4; }
-        .pill-btn {
-            pointer-events: auto; padding: 3px 8px; border-radius: 999px; font-size: 0.6rem; font-weight: 900;
-            border: 1px solid rgba(255,59,92,0.85); background: rgba(45, 10, 20, 0.92); color: #fecdd3; cursor: pointer;
-        }
+        .svg-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+        .svg-btn.off { opacity: 0.4; border-color: rgba(255,59,92,0.7); color: #fda4af; }
         .bar { width: 100%; height: 5px; background: rgba(255,255,255,0.14); border-radius: 4px; overflow: hidden; }
-        .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #34d399, var(--gold)); }
+        .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #a855f7, var(--gold)); }
 
         #boss-hud {
-            position: absolute; top: calc(84px + var(--safe-top)); left: 12px; right: 12px; z-index: 10;
-            background: rgba(9, 14, 30, 0.92); backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 59, 92, 0.72); border-radius: 10px; padding: 6px 10px;
+            position: absolute; top: calc(86px + var(--safe-top)); left: 12px; right: 12px; z-index: 10;
+            background: rgba(9, 14, 30, 0.92); border: 1px solid rgba(255,59,92,0.72); border-radius: 12px; padding: 6px 10px;
         }
-        #boss-hud .label { display: flex; justify-content: space-between; align-items: center; font-size: 0.68rem; font-weight: 800; color: #ff7b93; margin-bottom: 3px; }
-        .boss-meter { height: 6px; background: rgba(255,255,255,0.12); border-radius: 4px; overflow: hidden; margin-bottom: 3px; }
-        .boss-meter.shield > div { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); }
-        .boss-meter.hp > div { height: 100%; background: linear-gradient(90deg, #ff3b5c, #facc15); }
+        .boss-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.68rem; font-weight: 800; color: #fda4af; margin-bottom: 4px; }
+        .boss-bar { height: 6px; background: rgba(255,255,255,0.12); border-radius: 4px; overflow: hidden; margin-bottom: 3px; }
+        .boss-bar.shd > div { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); }
+        .boss-bar.hp > div { height: 100%; background: linear-gradient(90deg, #ff3b5c, #facc15); }
+        .pill-btn {
+            pointer-events: auto; padding: 3px 8px; border-radius: 999px; font-size: 0.6rem; font-weight: 900;
+            border: 1px solid rgba(255,59,92,0.85); background: rgba(50,10,22,0.94); color: #fecdd3; cursor: pointer;
+        }
 
-        .action-fab {
+        .fab {
             position: absolute; bottom: calc(16px + var(--safe-bottom)); width: 62px; height: 62px; border-radius: 50%;
-            border: 2px solid rgba(255,255,255,0.35); background: rgba(9, 15, 32, 0.92); backdrop-filter: blur(8px);
-            color: #e2e8f0; font-weight: 900; font-size: 0.68rem; z-index: 10; cursor: pointer;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+            border: 2px solid rgba(255,255,255,0.35); background: rgba(9,15,32,0.94); color: #e2e8f0;
+            font-weight: 900; font-size: 0.68rem; z-index: 10; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
         }
+        .fab svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.2; }
         #rocket-btn { left: 14px; border-color: #38bdf8; color: #7dd3fc; }
         #surge-btn { right: 14px; }
         #surge-btn.ready { border-color: var(--gold); color: #fef08a; box-shadow: 0 0 22px rgba(250,204,21,0.7); }
 
+        .vol-row { display: flex; gap: 6px; margin: 8px 0; }
+        .vol-chip {
+            flex: 1; padding: 7px 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(12,19,38,0.9); color: #cbd5e1; font-size: 0.68rem; font-weight: 800; cursor: pointer;
+        }
+        .vol-chip.active { border-color: var(--accent); color: #fff; background: rgba(0,240,255,0.24); }
+
         #toast {
-            position: absolute; left: 50%; bottom: calc(94px + var(--safe-bottom)); transform: translateX(-50%); z-index: 25;
-            background: rgba(9, 15, 32, 0.96); border: 1px solid var(--gold); color: #fef08a;
+            position: absolute; left: 50%; bottom: calc(96px + var(--safe-bottom)); transform: translateX(-50%); z-index: 25;
+            background: rgba(9,15,32,0.96); border: 1px solid var(--gold); color: #fef08a;
             padding: 7px 14px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; pointer-events: none; max-width: 92%; white-space: nowrap;
         }
         .hidden { display: none !important; }
@@ -201,220 +164,230 @@
 
     <div id="hud" class="hidden">
         <div class="hud-row">
-            <div style="display:flex;align-items:baseline;gap:6px;min-width:0;">
-                <strong id="hud-score" style="font-size:1.2rem;">0</strong>
+            <div style="display:flex;align-items:baseline;gap:6px;">
+                <strong id="hud-score" style="font-size:1.18rem;">0</strong>
                 <span id="hud-chapter" style="font-size:0.68rem;color:var(--accent);font-weight:800;">OUTER DRIFT</span>
                 <span id="hud-combo" style="font-size:0.7rem;color:#fef08a;font-weight:900;"></span>
             </div>
             <div class="hud-actions">
-                <button id="hud-pause" class="icon-btn" title="Pause">II</button>
-                <button id="hud-music" class="icon-btn" title="Music">🎵</button>
-                <button id="hud-sfx" class="icon-btn" title="SFX">🔊</button>
-                <button id="hud-menu" class="icon-btn" title="Menu">⌂</button>
+                <button id="hud-pause" class="svg-btn" title="Pause" aria-label="Pause">
+                    <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                </button>
+                <button id="hud-audio" class="svg-btn" title="Mute / Unmute" aria-label="Audio">
+                    <svg id="audio-icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+                </button>
+                <button id="hud-menu" class="svg-btn" title="Menu" aria-label="Menu">
+                    <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                </button>
             </div>
         </div>
-        <div class="hud-row">
-            <div class="hud-stats">
+        <div class="hud-row" style="font-size:0.7rem;">
+            <div style="display:flex;align-items:center;gap:8px;">
                 <span id="hud-coins" style="color:#fef08a;font-weight:900;">0 ZXS</span>
-                <span id="hud-shield" style="color:#38bdf8;font-weight:800;">🛡 100%</span>
-                <span id="hud-rockets" style="color:#7dd3fc;font-weight:900;">🚀 x0</span>
+                <span id="hud-shield" style="color:#38bdf8;font-weight:800;">100%</span>
+                <span id="hud-rockets" style="color:#7dd3fc;font-weight:900;">RKT 0</span>
                 <span id="hud-hull" class="hull-orbs"></span>
             </div>
-            <span id="hud-weapon" style="font-size:0.6rem;color:#fef08a;font-weight:900;">PULSE • LV1</span>
+            <span id="hud-weapon" style="color:#fef08a;font-weight:900;font-size:0.62rem;">PULSE LV1</span>
         </div>
         <div class="bar"><div id="hud-progress"></div></div>
     </div>
 
     <div id="boss-hud" class="hidden">
-        <div class="label">
+        <div class="boss-label">
             <span id="boss-name">AEGIS CORE</span>
             <div style="display:flex;align-items:center;gap:6px;">
-                <span id="boss-state" style="color:#fef08a;">SHIELDED</span>
-                <button id="breach-boss-btn" class="pill-btn" type="button">BREACH (-50% SHD / 60 ZXS)</button>
+                <span id="boss-state" style="color:#fef08a;">SHIELD</span>
+                <button id="breach-btn" class="pill-btn" type="button">BREACH -50% SHD</button>
             </div>
         </div>
-        <div class="boss-meter shield"><div id="boss-shield-bar" style="width:100%;"></div></div>
-        <div class="boss-meter hp"><div id="boss-hp-bar" style="width:100%;"></div></div>
+        <div class="boss-bar shd"><div id="boss-shd-bar" style="width:100%;"></div></div>
+        <div class="boss-bar hp"><div id="boss-hp-bar" style="width:100%;"></div></div>
     </div>
 
-    <button id="rocket-btn" class="action-fab hidden">🚀<br><span id="rocket-cnt">0</span></button>
-    <button id="surge-btn" class="action-fab hidden">⚡<br><span id="surge-pct">0%</span></button>
+    <button id="rocket-btn" class="fab hidden" type="button">
+        <svg viewBox="0 0 24 24"><path d="M5 19l4-1 9-9a4 4 0 0 0-5-5L4 13l-1 6z"/><path d="M14 5l5 5"/></svg>
+        <span id="rocket-cnt">0</span>
+    </button>
+    <button id="surge-btn" class="fab hidden" type="button">
+        <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span id="surge-pct">0%</span>
+    </button>
     <div id="toast" class="hidden"></div>
 
-    <!-- MAIN MENU -->
-    <div id="start-menu" class="overlay">
-        <img id="menu-top-art" class="menu-bg-art" alt="ZIXEUS">
+    <!-- MENU -->
+    <div id="start-menu" class="overlay menu-view">
+        <img id="menu-bg" class="bg-art" alt="">
         <h1>ZIXEUS</h1>
-        <div class="sub">v35 • Repo Assets Wired • Synth Music • High-Contrast Controls</div>
-        <div class="panel" id="pilot-summary"></div>
-        <div class="chapter-list" id="chapter-list"></div>
+        <div class="sub">Cyberpunk synth combat • Earned upgrades • Shield-breaking rockets</div>
+        <div class="panel" id="pilot-info"></div>
+        <div class="sector-list" id="sector-list"></div>
+        <div class="vol-row" id="menu-vol-row"></div>
         <div class="row">
-            <button id="start-btn" class="btn primary" style="flex:1.4;">ENTER SECTOR</button>
-            <button id="shop-btn" class="btn gold">HANGAR</button>
-            <button id="unlock-all-btn" class="btn mint">FULL ACCESS</button>
+            <button id="start-btn" class="btn primary" style="flex:1.4;">PLAY</button>
+            <button id="hangar-btn" class="btn gold">HANGAR</button>
+            <button id="unlock-btn" class="btn">ALL ACTS</button>
         </div>
     </div>
 
     <!-- HANGAR -->
-    <div id="shop-menu" class="overlay center no-bg-art hidden">
+    <div id="hangar-menu" class="overlay center no-bg hidden">
         <h1>HANGAR</h1>
-        <div id="shop-coins" class="sub" style="color:#fef08a;font-weight:900;">0 ZXS</div>
-        <div class="panel" id="shop-list" style="max-height:66vh;overflow-y:auto;"></div>
-        <button class="btn primary close-overlay" style="width:100%;">Back to Menu</button>
+        <div id="hangar-coins" class="sub" style="color:#fef08a;font-weight:900;">0 ZXS</div>
+        <div class="panel" id="hangar-list" style="max-height:66vh;overflow-y:auto;"></div>
+        <button class="btn primary close-btn" style="width:100%;">Back</button>
     </div>
 
     <!-- PAUSE -->
-    <div id="pause-menu" class="overlay sharp-art hidden">
-        <img id="pause-top-art" class="pause-bg-art" alt="ZIXEUS Pause">
+    <div id="pause-menu" class="overlay pause-view hidden">
+        <img id="pause-bg" class="bg-art" alt="">
         <div class="pause-scrim"></div>
-        <div class="pause-banner">★ VOID PROTOCOL // PAUSED (v35) ★</div>
+        <div></div>
         <div class="pause-card">
-            <h1 style="font-size:1.9rem;color:#fef08a;">PAUSED</h1>
-            <div id="pause-info" class="sub"></div>
+            <h1 style="font-size:1.75rem;color:#fef08a;">PAUSED</h1>
+            <div id="pause-stats" class="sub"></div>
+            <div class="vol-row" id="pause-vol-row"></div>
             <div class="row" style="margin-bottom:0;">
-                <button id="resume-btn" class="btn primary">▶ Resume</button>
-                <button id="restart-pause-btn" class="btn">↻ Restart</button>
-                <button id="menu-pause-btn" class="btn">⌂ Menu</button>
+                <button id="resume-btn" class="btn primary">Resume</button>
+                <button id="restart-btn" class="btn">Restart</button>
+                <button id="menu-btn" class="btn">Menu</button>
             </div>
         </div>
     </div>
 
     <!-- END -->
-    <div id="end-menu" class="overlay center no-bg-art hidden">
-        <h1 id="end-title">SECTOR CLEARED</h1>
+    <div id="end-menu" class="overlay center no-bg hidden">
+        <h1 id="end-title">CLEARED</h1>
         <div id="end-summary" class="sub"></div>
-        <div class="panel" id="end-notes" style="text-align:center;"></div>
+        <div class="panel" id="end-note" style="text-align:center;"></div>
         <div class="row">
-            <button id="next-chap-btn" class="btn primary hidden">NEXT SECTOR →</button>
-            <button id="retry-btn" class="btn gold">Restart</button>
-            <button id="menu-end-btn" class="btn">Menu</button>
+            <button id="next-btn" class="btn primary hidden">Next</button>
+            <button id="retry-btn" class="btn gold">Retry</button>
+            <button id="end-menu-btn" class="btn">Menu</button>
         </div>
     </div>
 </div>
 
 <script>
 (() => {
-    const STORAGE_KEY = 'zixeus_protocol_v35';
-    const ASSET_VER = 'v35';
+    const KEY = 'zixeus_protocol_v36';
     const DIRS = ['', 'assets/', 'img/', 'images/'];
-
-    // Exact filenames from GitHub root
-    const TOP_ART_NAMES = ['top-zixeus.png', 'avatar-zixeus.png'];
-    const BOT_NAMES = ['rescue-bot.png'];
-    const SHIP_FILES = {
-        falcon:   ['zixeus-ship.png'],
-        aegis_w:  ['ship-viper.png', 'zixeus-ship.png'],
-        solstice: ['ship-nova.png', 'zixeus-ship.png']
-    };
-    const BOSS_FILES = {
-        aegis:  ['aegis-core.png', 'art-aegis-core.png'],
-        vortex: ['vortex-relay.png', 'art-vortex-relay.png'],
-        chrono: ['chrono-warden.png', 'art-chrono-warden.png'],
-        omega:  ['zixeus-omega.png', 'art-zixeus-superboss.png']
-    };
-    const WALL_FILES = {
-        aegis:  ['wall-aegis.png'],
-        vortex: ['wall-vortex.png'],
-        chrono: ['wall-chrono.png'],
-        omega:  ['wall-omega.png']
-    };
-
-    const FALLBACK_TOP_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="820" viewBox="0 0 480 820">
-            <defs><radialGradient id="g" cx="50%" cy="28%" r="65%"><stop offset="0%" stop-color="#00f0ff" stop-opacity="0.35"/><stop offset="55%" stop-color="#1e1b4b" stop-opacity="0.85"/><stop offset="100%" stop-color="#030407"/></radialGradient></defs>
-            <rect width="480" height="820" fill="#04060b"/><rect width="480" height="820" fill="url(#g)"/>
-        </svg>`
-    );
-
+    const VOL_STEPS = [0, 0.35, 0.7, 1];
     const BEAM_COLORS = ['#00f0ff', '#34d399', '#fde047', '#ff3b5c', '#c084fc'];
     const SHIP_COLORS = ['#38bdf8', '#facc15', '#34d399', '#fb7185', '#a855f7'];
 
     const SHIPS = [
-        { id: 'falcon',   name: 'ZX-01 Falcon',    price: 0,   shieldMul: 1.0,  regenRate: 5.0,  bossDmg: 1.05, splash: 0,   weapon: 'Pulse Beam' },
-        { id: 'aegis_w',  name: 'Aegis Wing',      price: 220, shieldMul: 1.3,  regenRate: 8.0,  bossDmg: 1.35, splash: 115, weapon: 'Twin Arc' },
-        { id: 'solstice', name: 'Solstice Lancer', price: 420, shieldMul: 1.55, regenRate: 10.5, bossDmg: 1.65, splash: 150, weapon: 'Solar Lance' }
+        { id: 'falcon',   name: 'ZX-01 Falcon',    price: 0,   shieldMul: 1.0,  regen: 4.0,  dmg: 1.0,  splash: 0,   weapon: 'PULSE' },
+        { id: 'aegis_w',  name: 'Aegis Wing',      price: 260, shieldMul: 1.25, regen: 6.5,  dmg: 1.28, splash: 105, weapon: 'TWIN ARC' },
+        { id: 'solstice', name: 'Solstice Lancer', price: 520, shieldMul: 1.45, regen: 8.5,  dmg: 1.55, splash: 140, weapon: 'SOLAR' }
     ];
 
     const SECTORS = [
-        { act: 'Act I',   title: 'Outer Drift',       goal: 26, speed: 2.05, key: 'aegis',  boss: 'AEGIS CORE',       shield: 90,  hp: 120, zxs: 26, fullOnly: false },
-        { act: 'Act I',   title: 'Ion Corridor',      goal: 32, speed: 2.28, key: 'aegis',  boss: 'AEGIS CORE',       shield: 120, hp: 155, zxs: 32, fullOnly: true },
-        { act: 'Act I',   title: 'Aegis Breach',      goal: 38, speed: 2.52, key: 'aegis',  boss: 'AEGIS CORE',       shield: 155, hp: 195, zxs: 38, fullOnly: true },
-        { act: 'Act II',  title: 'Orbit Sanctum',     goal: 42, speed: 2.72, key: 'vortex', boss: 'VORTEX RELAY',     shield: 185, hp: 230, zxs: 44, fullOnly: true },
-        { act: 'Act II',  title: 'Vortex Spires',     goal: 46, speed: 2.95, key: 'vortex', boss: 'VORTEX RELAY',     shield: 220, hp: 275, zxs: 50, fullOnly: true },
-        { act: 'Act II',  title: 'Relay Citadel',     goal: 52, speed: 3.18, key: 'vortex', boss: 'VORTEX RELAY',     shield: 260, hp: 330, zxs: 58, fullOnly: true },
-        { act: 'Act III', title: 'Temporal Fracture', goal: 58, speed: 3.40, key: 'chrono', boss: 'CHRONO WARDEN',    shield: 300, hp: 390, zxs: 66, fullOnly: true },
-        { act: 'Act III', title: 'Eclipse Vault',     goal: 64, speed: 3.65, key: 'chrono', boss: 'CHRONO WARDEN',    shield: 345, hp: 460, zxs: 75, fullOnly: true },
-        { act: 'Act III', title: 'Omega Throne',      goal: 72, speed: 3.92, key: 'omega',  boss: 'ZIXEUS SUPERBOSS', shield: 410, hp: 580, zxs: 95, fullOnly: true }
+        { act: 'Act I',   title: 'Outer Drift',       goal: 34, speed: 2.55, key: 'aegis',  boss: 'AEGIS CORE',       shield: 130, hp: 165, zxs: 28, free: true },
+        { act: 'Act I',   title: 'Ion Corridor',      goal: 40, speed: 2.82, key: 'aegis',  boss: 'AEGIS CORE',       shield: 165, hp: 205, zxs: 34, free: false },
+        { act: 'Act I',   title: 'Aegis Breach',      goal: 46, speed: 3.08, key: 'aegis',  boss: 'AEGIS CORE',       shield: 205, hp: 250, zxs: 42, free: false },
+        { act: 'Act II',  title: 'Orbit Sanctum',     goal: 50, speed: 3.30, key: 'vortex', boss: 'VORTEX RELAY',     shield: 245, hp: 295, zxs: 48, free: false },
+        { act: 'Act II',  title: 'Vortex Spires',     goal: 56, speed: 3.55, key: 'vortex', boss: 'VORTEX RELAY',     shield: 290, hp: 345, zxs: 56, free: false },
+        { act: 'Act II',  title: 'Relay Citadel',     goal: 62, speed: 3.80, key: 'vortex', boss: 'VORTEX RELAY',     shield: 340, hp: 410, zxs: 66, free: false },
+        { act: 'Act III', title: 'Temporal Fracture', goal: 68, speed: 4.05, key: 'chrono', boss: 'CHRONO WARDEN',    shield: 395, hp: 480, zxs: 76, free: false },
+        { act: 'Act III', title: 'Eclipse Vault',     goal: 74, speed: 4.30, key: 'chrono', boss: 'CHRONO WARDEN',    shield: 455, hp: 560, zxs: 88, free: false },
+        { act: 'Act III', title: 'Omega Throne',      goal: 82, speed: 4.58, key: 'omega',  boss: 'ZIXEUS SUPERBOSS', shield: 530, hp: 690, zxs: 115, free: false }
     ];
 
-    const pad = (arr, n, fill) => { const a = Array.isArray(arr) ? arr.slice(0, n) : []; while (a.length < n) a.push(fill); return a; };
-    const defaultProfile = () => ({
-        fullAccess: false, coins: 90, selectedSector: 0, maxUnlocked: 0,
-        stars: Array(SECTORS.length).fill(0), ownedShips: ['falcon'], equippedShip: 'falcon',
-        reserveSwapArmed: false, rockets: 2,
-        shipColor: '#38bdf8', beamColor: '#00f0ff', beamLevel: 1, music: true, sfx: true, bestScore: 0
+    const defaultState = () => ({
+        full: false, coins: 0, rockets: 0, reserveSwap: false,
+        selected: 0, unlocked: 0, stars: Array(SECTORS.length).fill(0),
+        owned: ['falcon'], ship: 'falcon', shipColor: '#38bdf8', beamColor: '#00f0ff', beamLv: 1,
+        volume: 0.7, muted: false, best: 0
     });
 
-    let profile = loadProfile();
-    function loadProfile() {
+    let state = loadState();
+    function loadState() {
         try {
-            const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('zixeus_protocol_v34') || '{}');
-            const b = defaultProfile();
-            return { ...b, ...raw, stars: pad(raw.stars, SECTORS.length, 0), ownedShips: raw.ownedShips?.length ? raw.ownedShips : ['falcon'] };
-        } catch { return defaultProfile(); }
+            const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
+            const d = defaultState();
+            return { ...d, ...raw, stars: Array.isArray(raw.stars) ? raw.stars.slice(0, SECTORS.length).concat(Array(Math.max(0, SECTORS.length - raw.stars.length)).fill(0)) : d.stars, owned: raw.owned?.length ? raw.owned : ['falcon'] };
+        } catch { return defaultState(); }
     }
-    const saveProfile = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch {} };
-    const getShip = () => SHIPS.find(s => s.id === profile.equippedShip) || SHIPS[0];
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+    const shipSpec = () => SHIPS.find(s => s.id === state.ship) || SHIPS[0];
 
     const el = id => document.getElementById(id);
-    let toastTimer = null;
-    const notify = msg => { const t = el('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2600); };
+    let toastT = null;
+    const toast = msg => { const t = el('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 2200); };
 
-    // Audio + synth music loop
+    // Cyberpunk synth engine + volume steps
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    let audioCtx = null, musicTimer = null, musicStep = 0, lastDmgMs = 0;
+    let actx = null, master = null, seqTimer = null, step = 0, lastHitMs = 0;
+    const BASS = [55, 55, 65.41, 55, 73.42, 73.42, 82.41, 73.42];
+    const ARP  = [220, 261.63, 329.63, 440, 293.66, 349.23, 440, 523.25];
+
     function initAudio() {
         if (!AudioCtx) return;
-        if (!audioCtx) audioCtx = new AudioCtx();
-        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        if (!actx) {
+            actx = new AudioCtx();
+            master = actx.createGain();
+            master.connect(actx.destination);
+        }
+        if (actx.state === 'suspended') actx.resume().catch(() => {});
+        applyVolume();
     }
-    function stopMusic() { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } }
-    function startMusic() {
-        stopMusic();
-        if (!profile.music || !audioCtx) return;
-        const notes = [110, 130.81, 146.83, 164.81, 196, 164.81];
-        musicTimer = setInterval(() => {
-            if (!playing || paused || !profile.music || !audioCtx) return;
-            const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
-            o.type = musicStep % 3 === 0 ? 'triangle' : 'sine';
-            o.frequency.setValueAtTime(notes[musicStep % notes.length] * (boss ? 1.25 : 1), now);
-            g.gain.setValueAtTime(0.055, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-            o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.17);
-            musicStep++;
-        }, 185);
+    function applyVolume() {
+        if (!master || !actx) return;
+        master.gain.setTargetAtTime(state.muted ? 0 : state.volume, actx.currentTime, 0.03);
     }
-    function playHeavyDamage(hull = false) {
-        if (!profile.sfx || !audioCtx) return;
-        const nowMs = performance.now(); if (nowMs - lastDmgMs < 85) return; lastDmgMs = nowMs;
-        const now = audioCtx.currentTime;
-        const sub = audioCtx.createOscillator(), sg = audioCtx.createGain();
-        sub.type = 'sine'; sub.frequency.setValueAtTime(hull ? 135 : 170, now); sub.frequency.exponentialRampToValueAtTime(hull ? 34 : 52, now + 0.24);
-        sg.gain.setValueAtTime(hull ? 0.28 : 0.17, now); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        sub.connect(sg); sg.connect(audioCtx.destination); sub.start(now); sub.stop(now + 0.26);
+    function stopSynth() { if (seqTimer) { clearInterval(seqTimer); seqTimer = null; } }
+    function startSynth() {
+        stopSynth();
+        if (!actx || state.muted || state.volume <= 0) return;
+        seqTimer = setInterval(() => {
+            if (!playing || paused || state.muted || state.volume <= 0) return;
+            const t = actx.currentTime;
+            // Sub bass
+            const bo = actx.createOscillator(), bf = actx.createBiquadFilter(), bg = actx.createGain();
+            bo.type = 'sawtooth'; bo.frequency.setValueAtTime(BASS[step % BASS.length], t);
+            bf.type = 'lowpass'; bf.frequency.setValueAtTime(boss ? 420 : 280, t);
+            bg.gain.setValueAtTime(0.14, t); bg.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+            bo.connect(bf); bf.connect(bg); bg.connect(master); bo.start(t); bo.stop(t + 0.17);
+            // Cyberpunk arp
+            if (step % 2 === 0) {
+                const ao = actx.createOscillator(), ag = actx.createGain();
+                ao.type = 'square'; ao.frequency.setValueAtTime(ARP[(step / 2) % ARP.length] * (boss ? 1.25 : 1), t);
+                ag.gain.setValueAtTime(0.035, t); ag.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+                ao.connect(ag); ag.connect(master); ao.start(t); ao.stop(t + 0.1);
+            }
+            step++;
+        }, 145);
     }
-    function playRocketSfx() {
-        if (!profile.sfx || !audioCtx) return;
-        const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(240, now); o.frequency.exponentialRampToValueAtTime(920, now + 0.18);
-        g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-        o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.21);
+    function sfxLaser(crit = false) {
+        if (!actx || state.muted) return;
+        const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(crit ? 1120 : 760, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.09);
+        g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.1);
+    }
+    function sfxImpact(hull = false) {
+        if (!actx || state.muted) return;
+        const now = performance.now(); if (now - lastHitMs < 80) return; lastHitMs = now;
+        const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+        o.type = hull ? 'sawtooth' : 'triangle';
+        o.frequency.setValueAtTime(hull ? 130 : 210, t); o.frequency.exponentialRampToValueAtTime(34, t + 0.22);
+        g.gain.setValueAtTime(hull ? 0.24 : 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.23);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.24);
+    }
+    function sfxRocket() {
+        if (!actx || state.muted) return;
+        const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(980, t + 0.22);
+        g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.25);
     }
 
-    // Sprites wired to exact repo filenames
-    const sprites = { topUrl: FALLBACK_TOP_SVG, bot: null, ships: {}, bosses: {}, walls: {} };
-    function loadAsset(names, cb) {
+    // Crisp asset loading from repo root
+    const art = { bg: '', bot: null, ships: {}, bosses: {}, walls: {} };
+    function loadImg(names, cb) {
         const urls = [];
-        for (const n of names) for (const d of DIRS) urls.push(`${d}${n}?v=${ASSET_VER}`);
+        for (const n of names) for (const d of DIRS) urls.push(`${d}${n}`);
         let i = 0;
         const next = () => {
             if (i >= urls.length) return cb(null, '');
@@ -424,197 +397,214 @@
         };
         next();
     }
-    function ensurePauseArtwork() { const p = el('pause-top-art'); p.classList.remove('hidden'); p.src = sprites.topUrl || FALLBACK_TOP_SVG; }
-    function preloadAssets() {
-        el('menu-top-art').src = FALLBACK_TOP_SVG; ensurePauseArtwork();
-        loadAsset(TOP_ART_NAMES, (img, u) => { if (img && u) { sprites.topUrl = u; el('menu-top-art').src = u; el('pause-top-art').src = u; } });
-        loadAsset(BOT_NAMES, img => { if (img) sprites.bot = img; });
-        Object.entries(SHIP_FILES).forEach(([k, files]) => loadAsset(files, img => { if (img) sprites.ships[k] = img; }));
-        Object.entries(BOSS_FILES).forEach(([k, files]) => loadAsset(files, img => { if (img) sprites.bosses[k] = img; }));
-        Object.entries(WALL_FILES).forEach(([k, files]) => loadAsset(files, img => { if (img) sprites.walls[k] = img; }));
+    function preload() {
+        loadImg(['top-zixeus.png', 'avatar-zixeus.png'], (img, u) => {
+            if (u) { art.bg = u; el('menu-bg').src = u; el('pause-bg').src = u; }
+        });
+        loadImg(['rescue-bot.png'], img => { if (img) art.bot = img; });
+        loadImg(['zixeus-ship.png'], img => { if (img) art.ships.falcon = img; });
+        loadImg(['ship-viper.png', 'zixeus-ship.png'], img => { if (img) art.ships.aegis_w = img; });
+        loadImg(['ship-nova.png', 'zixeus-ship.png'], img => { if (img) art.ships.solstice = img; });
+        loadImg(['aegis-core.png', 'art-aegis-core.png'], img => { if (img) art.bosses.aegis = img; });
+        loadImg(['vortex-relay.png', 'art-vortex-relay.png'], img => { if (img) art.bosses.vortex = img; });
+        loadImg(['chrono-warden.png', 'art-chrono-warden.png'], img => { if (img) art.bosses.chrono = img; });
+        loadImg(['zixeus-omega.png', 'art-zixeus-superboss.png'], img => { if (img) art.bosses.omega = img; });
+        ['aegis', 'vortex', 'chrono', 'omega'].forEach(k => loadImg([`wall-${k}.png`], img => { if (img) art.walls[k] = img; }));
     }
 
     const canvas = el('gameCanvas'), ctx = canvas.getContext('2d');
-    const resize = () => { const box = el('game-container'); canvas.width = Math.max(320, box.clientWidth); canvas.height = Math.max(480, box.clientHeight); };
+    let viewW = 480, viewH = 820;
+    function resize() {
+        const box = el('game-container');
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        viewW = Math.max(320, box.clientWidth);
+        viewH = Math.max(480, box.clientHeight);
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
     window.addEventListener('resize', resize); resize();
 
-    let playing = false, paused = false, currentSector = 0, score = 0, combo = 0, hits = 0, swapUsedThisRun = false;
-    let lives = 3.5, shield = 100, shieldDelay = 0, invuln = 0, surge = 0, spawnTimer = 0, shake = 0;
+    let playing = false, paused = false, sectorIdx = 0, score = 0, combo = 0, hits = 0, swapUsed = false;
+    let lives = 3, shield = 100, shdDelay = 0, invuln = 0, surge = 0, spawnT = 0, shake = 0;
     let boss = null, targets = [], bolts = [], rocketsFx = [], shipX = 240;
 
-    function renderHullOrbs() {
-        const val = Math.max(0, Math.min(4, lives));
+    function renderVolumeControls() {
+        const html = VOL_STEPS.map(v => {
+            const active = !state.muted && Math.abs(state.volume - v) < 0.05;
+            return `<button class="vol-chip ${active ? 'active' : ''}" data-vol="${v}">${v === 0 ? 'OFF' : `${Math.round(v * 100)}%`}</button>`;
+        }).join('');
+        ['menu-vol-row', 'pause-vol-row'].forEach(id => {
+            const box = el(id);
+            box.innerHTML = html;
+            box.querySelectorAll('.vol-chip').forEach(b => b.addEventListener('click', () => {
+                initAudio();
+                const v = Number(b.dataset.vol);
+                state.volume = v; state.muted = v === 0;
+                save(); applyVolume(); renderVolumeControls(); syncAudioIcon();
+                if (playing && !paused && !state.muted) startSynth(); else stopSynth();
+            }));
+        });
+    }
+    function syncAudioIcon() {
+        el('hud-audio').classList.toggle('off', state.muted || state.volume === 0);
+    }
+
+    function renderHull() {
+        const v = Math.max(0, Math.min(4, lives));
         el('hud-hull').innerHTML = Array.from({ length: 4 }, (_, i) => {
-            const f = Math.max(0, Math.min(1, val - i));
-            return `<span class="hull-orb ${val <= 1.2 ? 'low' : ''}"><span style="transform:scaleY(${f})"></span></span>`;
+            const f = Math.max(0, Math.min(1, v - i));
+            return `<span class="hull-orb ${v <= 1.1 ? 'low' : ''}"><span style="transform:scaleY(${f})"></span></span>`;
         }).join('');
     }
 
     function syncMenu() {
-        const s = getShip();
-        el('pilot-summary').innerHTML = `<strong>${s.name}</strong> • ${s.weapon} <b>LV${profile.beamLevel}</b> • 🚀 <b>${profile.rockets}</b> • Swap: <b>${profile.reserveSwapArmed ? 'ARMED (1x)' : 'OFF'}</b> • <b>${profile.coins} ZXS</b>`;
-        el('unlock-all-btn').textContent = profile.fullAccess ? 'FULL ✓' : 'FULL ACCESS';
-        el('hud-music').classList.toggle('muted', !profile.music);
-        el('hud-sfx').classList.toggle('muted', !profile.sfx);
-        let lastAct = '', html = [];
+        const s = shipSpec();
+        el('pilot-info').innerHTML = `<strong>${s.name}</strong> • ${s.weapon} LV${state.beamLv} • RKT ${state.rockets} • ${state.coins} ZXS • Best ${state.best}`;
+        el('unlock-btn').textContent = state.full ? 'ALL ✓' : 'ALL ACTS';
+        syncAudioIcon(); renderVolumeControls();
+        let lastAct = '', out = [];
         SECTORS.forEach((sec, i) => {
-            if (sec.act !== lastAct) { lastAct = sec.act; html.push(`<div class="act-header"><span>${sec.act.toUpperCase()}</span><span>${sec.boss}</span></div>`); }
-            const ok = (profile.fullAccess || !sec.fullOnly) && i <= profile.maxUnlocked;
-            html.push(`<button class="chap-btn ${ok ? '' : 'locked'} ${i === profile.selectedSector ? 'selected' : ''}" data-i="${i}"><span>${ok ? '' : '🔒 '}${sec.title}</span><span>${'★'.repeat(profile.stars[i] || 0)}</span></button>`);
+            if (sec.act !== lastAct) { lastAct = sec.act; out.push(`<div class="act-title">${sec.act.toUpperCase()}</div>`); }
+            const ok = (state.full || sec.free) && i <= state.unlocked;
+            out.push(`<button class="sec-btn ${ok ? '' : 'locked'} ${i === state.selected ? 'selected' : ''}" data-i="${i}"><span>${ok ? '' : '🔒 '}${sec.title}</span><span>${'★'.repeat(state.stars[i] || 0)}</span></button>`);
         });
-        el('chapter-list').innerHTML = html.join('');
-        el('chapter-list').querySelectorAll('.chap-btn').forEach(b => b.addEventListener('click', () => {
+        el('sector-list').innerHTML = out.join('');
+        el('sector-list').querySelectorAll('.sec-btn').forEach(b => b.addEventListener('click', () => {
             const i = Number(b.dataset.i);
-            if (!profile.fullAccess && SECTORS[i].fullOnly) return notify('Tap FULL ACCESS for Acts II–III.');
-            if (i > profile.maxUnlocked) return notify('Clear previous sector first.');
-            profile.selectedSector = i; saveProfile(); syncMenu();
+            if (!state.full && !SECTORS[i].free) return toast('Unlock All Acts or clear Act I.');
+            if (i > state.unlocked) return toast('Clear previous sector first.');
+            state.selected = i; save(); syncMenu();
         }));
     }
 
-    function renderShop() {
-        const beamPrice = 110 * profile.beamLevel, rocketPrice = 55, swapPrice = 190;
-        el('shop-coins').textContent = `${profile.coins} ZXS`;
+    function renderHangar() {
+        const beamCost = 140 * state.beamLv, rktCost = 75, swapCost = 240;
+        el('hangar-coins').textContent = `${state.coins} ZXS`;
         let html = `
-            <div class="shop-item"><div><strong>Armor-Piercing Rocket (+1)</strong><div style="font-size:0.64rem;color:#94a3b8;">Breaks boss shields &amp; opens Overload window</div></div><button class="btn gold" id="buy-rocket" ${profile.coins < rocketPrice ? 'disabled' : ''}>${rocketPrice} ZXS</button></div>
-            <div class="shop-item"><div><strong>Reserve Wingman Swap (1x/run)</strong><div style="font-size:0.64rem;color:#94a3b8;">Single paid rescue if hull fails (no +35% clean bonus)</div></div><button class="btn gold" id="buy-swap" ${profile.reserveSwapArmed || profile.coins < swapPrice ? 'disabled' : ''}>${profile.reserveSwapArmed ? 'ARMED' : `${swapPrice} ZXS`}</button></div>
-            <div class="shop-item"><div><strong>Beam Power LV${profile.beamLevel} → LV${profile.beamLevel + 1}</strong><div style="font-size:0.64rem;color:#94a3b8;">+28% beam &amp; splash damage</div></div><button class="btn gold" id="buy-beam" ${profile.coins < beamPrice ? 'disabled' : ''}>${beamPrice} ZXS</button></div>
+            <div class="shop-item"><div><strong>Rocket (+1)</strong><div style="font-size:0.64rem;color:#94a3b8;">Breaks boss shield &amp; clears red barrage</div></div><button class="btn gold" id="buy-rkt" ${state.coins < rktCost ? 'disabled' : ''}>${rktCost}</button></div>
+            <div class="shop-item"><div><strong>Reserve Swap (1x/run)</strong><div style="font-size:0.64rem;color:#94a3b8;">Single paid rescue if hull fails</div></div><button class="btn gold" id="buy-swap" ${state.reserveSwap || state.coins < swapCost ? 'disabled' : ''}>${state.reserveSwap ? 'ARMED' : swapCost}</button></div>
+            <div class="shop-item"><div><strong>Beam LV${state.beamLv} → ${state.beamLv + 1}</strong><div style="font-size:0.64rem;color:#94a3b8;">+25% damage</div></div><button class="btn gold" id="buy-beam" ${state.coins < beamCost ? 'disabled' : ''}>${beamCost}</button></div>
             <div class="shop-item" style="flex-direction:column;align-items:flex-start;">
-                <strong>Ship Hull Color</strong>
-                <div class="swatch-row">${SHIP_COLORS.map(c => `<button class="swatch ${profile.shipColor === c ? 'active' : ''}" style="background:${c}" data-sc="${c}"></button>`).join('')}</div>
-                <strong style="margin-top:8px;">Beam Color</strong>
-                <div class="swatch-row">${BEAM_COLORS.map(c => `<button class="swatch ${profile.beamColor === c ? 'active' : ''}" style="background:${c}" data-bc="${c}"></button>`).join('')}</div>
+                <strong>Hull Trim</strong><div class="swatches">${SHIP_COLORS.map(c => `<button class="swatch ${state.shipColor === c ? 'active' : ''}" style="background:${c}" data-sc="${c}"></button>`).join('')}</div>
+                <strong style="margin-top:6px;">Beam Color</strong><div class="swatches">${BEAM_COLORS.map(c => `<button class="swatch ${state.beamColor === c ? 'active' : ''}" style="background:${c}" data-bc="${c}"></button>`).join('')}</div>
             </div>
         `;
         html += SHIPS.map(s => {
-            const owned = profile.ownedShips.includes(s.id), eq = profile.equippedShip === s.id;
-            return `<div class="shop-item"><div><strong>${s.name}</strong><div style="font-size:0.64rem;color:#94a3b8;">Shield ${Math.round(s.shieldMul*100)}% • Regen ${s.regenRate}/s • ${s.weapon}</div></div><button class="btn ${eq ? 'active' : 'gold'}" data-ship="${s.id}">${eq ? 'EQUIPPED' : (owned ? 'EQUIP' : `${s.price} ZXS`)}</button></div>`;
+            const own = state.owned.includes(s.id), eq = state.ship === s.id;
+            return `<div class="shop-item"><div><strong>${s.name}</strong><div style="font-size:0.64rem;color:#94a3b8;">SHD ${Math.round(s.shieldMul*100)}% • ${s.weapon}</div></div><button class="btn ${eq ? 'active' : 'gold'}" data-ship="${s.id}">${eq ? 'EQUIPPED' : (own ? 'EQUIP' : s.price)}</button></div>`;
         }).join('');
-        el('shop-list').innerHTML = html;
-        el('buy-rocket')?.addEventListener('click', () => { profile.coins -= rocketPrice; profile.rockets++; saveProfile(); syncMenu(); renderShop(); notify('🚀 Rocket loaded!'); });
-        el('buy-swap')?.addEventListener('click', () => { profile.coins -= swapPrice; profile.reserveSwapArmed = true; saveProfile(); syncMenu(); renderShop(); notify('Reserve Swap armed for 1 run.'); });
-        el('buy-beam')?.addEventListener('click', () => { profile.coins -= beamPrice; profile.beamLevel++; saveProfile(); syncMenu(); renderShop(); notify(`Beam LV${profile.beamLevel}!`); });
-        el('shop-list').querySelectorAll('[data-sc]').forEach(b => b.addEventListener('click', () => { profile.shipColor = b.dataset.sc; saveProfile(); syncMenu(); renderShop(); }));
-        el('shop-list').querySelectorAll('[data-bc]').forEach(b => b.addEventListener('click', () => { profile.beamColor = b.dataset.bc; saveProfile(); syncMenu(); renderShop(); }));
-        el('shop-list').querySelectorAll('[data-ship]').forEach(b => b.addEventListener('click', () => {
+        el('hangar-list').innerHTML = html;
+        el('buy-rkt')?.addEventListener('click', () => { state.coins -= rktCost; state.rockets++; save(); syncMenu(); renderHangar(); });
+        el('buy-swap')?.addEventListener('click', () => { state.coins -= swapCost; state.reserveSwap = true; save(); syncMenu(); renderHangar(); });
+        el('buy-beam')?.addEventListener('click', () => { state.coins -= beamCost; state.beamLv++; save(); syncMenu(); renderHangar(); });
+        el('hangar-list').querySelectorAll('[data-sc]').forEach(b => b.addEventListener('click', () => { state.shipColor = b.dataset.sc; save(); renderHangar(); }));
+        el('hangar-list').querySelectorAll('[data-bc]').forEach(b => b.addEventListener('click', () => { state.beamColor = b.dataset.bc; save(); renderHangar(); }));
+        el('hangar-list').querySelectorAll('[data-ship]').forEach(b => b.addEventListener('click', () => {
             const s = SHIPS.find(x => x.id === b.dataset.ship);
-            if (!profile.ownedShips.includes(s.id)) { if (profile.coins < s.price) return notify('Not enough ZXS.'); profile.coins -= s.price; profile.ownedShips.push(s.id); }
-            profile.equippedShip = s.id; saveProfile(); syncMenu(); renderShop();
+            if (!state.owned.includes(s.id)) { if (state.coins < s.price) return toast('Not enough ZXS.'); state.coins -= s.price; state.owned.push(s.id); }
+            state.ship = s.id; save(); syncMenu(); renderHangar();
         }));
     }
 
-    function startSector(idx) {
+    function startRun(idx) {
         initAudio();
         const sec = SECTORS[idx];
-        if (!profile.fullAccess && sec.fullOnly) return notify('Unlock Full Access for Acts II–III.');
-        currentSector = idx; playing = true; paused = false; swapUsedThisRun = false;
-        score = 0; combo = 0; hits = 0; lives = 3.5; shield = 100; invuln = 1.0; surge = 0;
-        boss = null; targets = []; bolts = []; rocketsFx = []; shipX = canvas.width / 2;
+        if (!state.full && !sec.free) return toast('Unlock All Acts or clear Act I.');
+        sectorIdx = idx; playing = true; paused = false; swapUsed = false;
+        score = 0; combo = 0; hits = 0; lives = 3; shield = 100; shdDelay = 0; invuln = 0.8; surge = 0;
+        boss = null; targets = []; bolts = []; rocketsFx = []; shipX = viewW / 2;
         el('start-menu').classList.add('hidden'); el('end-menu').classList.add('hidden');
-        el('hud').classList.remove('hidden'); el('surge-btn').classList.remove('hidden'); el('rocket-btn').classList.remove('hidden');
-        updateHUD(); startMusic();
+        el('hud').classList.remove('hidden'); el('rocket-btn').classList.remove('hidden'); el('surge-btn').classList.remove('hidden');
+        updateHUD(); startSynth();
     }
 
     function updateHUD() {
-        const sec = SECTORS[currentSector], ship = getShip();
+        const sec = SECTORS[sectorIdx], s = shipSpec();
         el('hud-score').textContent = score;
-        el('hud-coins').textContent = `${profile.coins} ZXS`;
+        el('hud-coins').textContent = `${state.coins} ZXS`;
         el('hud-chapter').textContent = boss ? boss.name : sec.title.toUpperCase();
         el('hud-combo').textContent = combo >= 2 ? `${combo}x` : '';
-        el('hud-shield').textContent = `🛡 ${Math.max(0, Math.round(shield))}%`;
-        el('hud-rockets').textContent = `🚀 x${profile.rockets}`;
-        el('rocket-cnt').textContent = profile.rockets;
-        el('hud-weapon').textContent = `${ship.weapon.toUpperCase()} • LV${profile.beamLevel}`;
+        el('hud-shield').textContent = `${Math.max(0, Math.round(shield))}%`;
+        el('hud-rockets').textContent = `RKT ${state.rockets}`;
+        el('rocket-cnt').textContent = state.rockets;
+        el('hud-weapon').textContent = `${s.weapon} LV${state.beamLv}`;
         el('hud-progress').style.width = `${boss ? 100 : Math.min(100, (hits / sec.goal) * 100)}%`;
         el('surge-pct').textContent = `${Math.min(100, Math.round(surge))}%`;
         el('surge-btn').classList.toggle('ready', surge >= 100);
-        renderHullOrbs();
+        renderHull();
         if (boss) {
             el('boss-hud').classList.remove('hidden');
             el('boss-name').textContent = boss.name;
-            const sPct = Math.max(0, (boss.shield / boss.maxShield) * 100);
-            const hPct = Math.max(0, (boss.hp / boss.maxHp) * 100);
-            el('boss-shield-bar').style.width = `${sPct}%`;
-            el('boss-hp-bar').style.width = `${hPct}%`;
-            el('boss-state').textContent = boss.shield > 0 ? `SHIELD ${Math.ceil(sPct)}%` : (boss.overload > 0 ? 'OVERLOAD 1.5x!' : 'HULL EXPOSED');
+            el('boss-shd-bar').style.width = `${Math.max(0, (boss.shield / boss.maxShield) * 100)}%`;
+            el('boss-hp-bar').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+            el('boss-state').textContent = boss.shield > 0 ? 'SHIELD' : (boss.overload > 0 ? 'OVERLOAD' : 'HULL');
         } else el('boss-hud').classList.add('hidden');
     }
 
-    function finishSector(breached = false) {
-        playing = false; boss = null; stopMusic();
-        const sec = SECTORS[currentSector];
-        const cleanBonus = (!breached && !swapUsedThisRun) ? 1.35 : 1.0;
-        const gain = breached ? Math.round(sec.zxs * 0.35) : Math.round(sec.zxs * cleanBonus);
-        profile.coins += gain;
-        profile.bestScore = Math.max(profile.bestScore, score);
-        profile.stars[currentSector] = Math.max(profile.stars[currentSector] || 0, breached ? 1 : (swapUsedThisRun ? 2 : 3));
-        if (currentSector < SECTORS.length - 1) profile.maxUnlocked = Math.max(profile.maxUnlocked, currentSector + 1);
-        saveProfile(); syncMenu();
-        el('hud').classList.add('hidden'); el('boss-hud').classList.add('hidden'); el('surge-btn').classList.add('hidden'); el('rocket-btn').classList.add('hidden');
-        el('end-title').textContent = breached ? 'EMERGENCY BREACH' : 'SECTOR CLEARED!';
+    function finishRun(breached = false) {
+        playing = false; boss = null; stopSynth();
+        const sec = SECTORS[sectorIdx];
+        const mult = (!breached && !swapUsed) ? 1.35 : 1.0;
+        const gain = breached ? Math.round(sec.zxs * 0.3) : Math.round(sec.zxs * mult);
+        state.coins += gain; state.best = Math.max(state.best, score);
+        state.stars[sectorIdx] = Math.max(state.stars[sectorIdx] || 0, breached ? 1 : (swapUsed ? 2 : 3));
+        if (sectorIdx < SECTORS.length - 1) state.unlocked = Math.max(state.unlocked, sectorIdx + 1);
+        save(); syncMenu();
+        el('hud').classList.add('hidden'); el('boss-hud').classList.add('hidden'); el('rocket-btn').classList.add('hidden'); el('surge-btn').classList.add('hidden');
+        el('end-title').textContent = breached ? 'BREACHED' : 'CLEARED';
         el('end-summary').textContent = `${score} PTS • +${gain} ZXS`;
-        el('end-notes').textContent = breached ? 'Boss bypassed at high cost — no sovereign trophy awarded.' : (swapUsedThisRun ? 'Cleared via Reserve Swap (standard reward).' : 'Clean run bonus (+35% ZXS) earned!');
-        el('next-chap-btn').classList.toggle('hidden', currentSector >= SECTORS.length - 1);
+        el('end-note').textContent = breached ? 'Emergency breach — reduced reward.' : (swapUsed ? 'Cleared with reserve swap.' : 'Clean run bonus applied.');
+        el('next-btn').classList.toggle('hidden', sectorIdx >= SECTORS.length - 1);
         el('end-menu').classList.remove('hidden');
     }
 
-    function tryReserveSwap() {
-        if (swapUsedThisRun || !profile.reserveSwapArmed) return false;
-        const next = SHIPS.find(s => s.id !== profile.equippedShip && profile.ownedShips.includes(s.id));
-        if (!next) return false;
-        profile.reserveSwapArmed = false; swapUsedThisRun = true;
-        profile.equippedShip = next.id;
-        lives = 3.0; shield = 100; invuln = 2.0; shake = 11; combo = 0;
-        saveProfile(); notify(`⚠ Reserve Swap used (1x): ${next.name} deployed!`);
-        return true;
-    }
-
-    function applyDamage(hullDmg, shieldDrain) {
+    function damage(hullDmg, shdDrain) {
         if (invuln > 0) return;
-        combo = 0; shieldDelay = 2.8; shake = 10;
-        const drain = shieldDrain / getShip().shieldMul;
-        if (shield > 0) { shield = Math.max(0, shield - drain); playHeavyDamage(false); }
-        else { lives -= hullDmg; playHeavyDamage(true); }
+        combo = 0; shdDelay = 3.0; shake = 11;
+        const drain = shdDrain / shipSpec().shieldMul;
+        if (shield > 0) { shield = Math.max(0, shield - drain); sfxImpact(false); }
+        else { lives -= hullDmg; sfxImpact(true); }
         updateHUD();
         if (lives <= 0) {
-            if (tryReserveSwap()) { updateHUD(); return; }
-            playing = false; stopMusic();
-            profile.bestScore = Math.max(profile.bestScore, score); saveProfile(); syncMenu();
-            el('hud').classList.add('hidden'); el('boss-hud').classList.add('hidden'); el('surge-btn').classList.add('hidden'); el('rocket-btn').classList.add('hidden');
-            el('end-title').textContent = 'SHIP DESTROYED'; el('end-summary').textContent = `${score} PTS`;
-            el('end-notes').textContent = 'Arm a Reserve Wingman Swap in Hangar or bring Rockets for boss shields.';
-            el('next-chap-btn').classList.add('hidden'); el('end-menu').classList.remove('hidden');
+            if (state.reserveSwap && !swapUsed) {
+                state.reserveSwap = false; swapUsed = true; lives = 2.5; shield = 100; invuln = 2.0; save();
+                toast('Reserve swap triggered (1x)'); updateHUD(); return;
+            }
+            playing = false; stopSynth(); state.best = Math.max(state.best, score); save(); syncMenu();
+            el('hud').classList.add('hidden'); el('boss-hud').classList.add('hidden'); el('rocket-btn').classList.add('hidden'); el('surge-btn').classList.add('hidden');
+            el('end-title').textContent = 'DOWN'; el('end-summary').textContent = `${score} PTS`;
+            el('end-note').textContent = 'Upgrade beam, rockets or reserve swap in Hangar.';
+            el('next-btn').classList.add('hidden'); el('end-menu').classList.remove('hidden');
         }
     }
 
     el('rocket-btn').addEventListener('click', () => {
-        if (!playing || paused || !boss) return notify('Rockets lock onto Boss Shields!');
-        if (profile.rockets <= 0) return notify('No rockets left — buy in Hangar.');
-        profile.rockets--; saveProfile(); playRocketSfx();
-        rocketsFx.push({ x: shipX, y: canvas.height - 64, tx: boss.x, ty: boss.y, life: 1 });
+        if (!playing || paused || !boss) return toast('Rockets target boss shields.');
+        if (state.rockets <= 0) return toast('No rockets in Hangar.');
+        state.rockets--; save(); sfxRocket();
+        rocketsFx.push({ x: shipX, y: viewH - 64, tx: boss.x, ty: boss.y, life: 1 });
         targets = targets.filter(t => t.type === 'bot');
-        if (boss.shield > 0) {
-            boss.shield = Math.max(0, boss.shield - 130); boss.overload = 2.6;
-            notify(boss.shield === 0 ? '💥 SHIELD SHATTERED! Overload 1.5x!' : '🚀 Shield pierced!');
-        } else { boss.hp -= 65; boss.overload = 2.0; notify('🚀 Armor-piercing hull hit!'); }
-        updateHUD(); if (boss.hp <= 0) finishSector(false);
+        if (boss.shield > 0) { boss.shield = Math.max(0, boss.shield - 135); boss.overload = 2.4; }
+        else { boss.hp -= 70; boss.overload = 1.8; }
+        updateHUD(); if (boss.hp <= 0) finishRun(false);
     });
 
-    el('breach-boss-btn').addEventListener('click', () => {
+    el('breach-btn').addEventListener('click', () => {
         if (!boss) return;
-        const cost = 60;
         if (shield >= 50) shield -= 50;
-        else if (profile.coins >= cost) profile.coins -= cost;
-        else return notify('Need 50% Shield or 60 ZXS for Emergency Breach.');
-        combo = 0; targets = []; finishSector(true);
+        else if (state.coins >= 60) state.coins -= 60;
+        else return toast('Need 50% shield or 60 ZXS.');
+        combo = 0; targets = []; finishRun(true);
     });
 
     el('surge-btn').addEventListener('click', () => {
         if (!playing || paused || surge < 100) return;
-        surge = 0; shield = Math.min(100, shield + 25); targets = targets.filter(t => t.type === 'bot');
+        surge = 0; shield = Math.min(100, shield + 20); targets = targets.filter(t => t.type === 'bot');
         if (boss) {
-            if (boss.shield > 0) boss.shield = Math.max(0, boss.shield - 65);
-            else boss.hp -= 45 * (1 + (profile.beamLevel - 1) * 0.28);
-            if (boss.hp <= 0) finishSector(false);
+            if (boss.shield > 0) boss.shield = Math.max(0, boss.shield - 70);
+            else boss.hp -= 50 * (1 + (state.beamLv - 1) * 0.25);
+            if (boss.hp <= 0) finishRun(false);
         }
         updateHUD();
     });
@@ -622,149 +612,146 @@
     canvas.addEventListener('pointerdown', e => {
         if (!playing || paused) return; initAudio();
         const r = canvas.getBoundingClientRect();
-        const x = (e.clientX - r.left) * (canvas.width / r.width), y = (e.clientY - r.top) * (canvas.height / r.height);
+        const x = (e.clientX - r.left) * (viewW / r.width), y = (e.clientY - r.top) * (viewH / r.height);
         shipX = x;
-        const power = (1 + (profile.beamLevel - 1) * 0.28) * getShip().bossDmg;
-        if (boss && Math.hypot(boss.x - x, boss.y - y) <= boss.r + 20) {
-            const mult = boss.overload > 0 ? 1.5 : 1.0;
+        const pwr = (1 + (state.beamLv - 1) * 0.25) * shipSpec().dmg;
+        if (boss && Math.hypot(boss.x - x, boss.y - y) <= boss.r + 16) {
+            const crit = Math.random() < 0.14;
+            sfxLaser(crit);
             if (boss.shield > 0) {
-                boss.shield = Math.max(0, boss.shield - 11 * power); score += 2;
-                bolts.push({ x1: shipX, y1: canvas.height - 64, x2: x, y2: y, color: '#38bdf8', life: 1 });
+                boss.shield = Math.max(0, boss.shield - 10 * pwr); score += 2;
+                bolts.push({ x1: shipX, y1: viewH - 64, x2: x, y2: y, color: '#38bdf8', life: 1 });
             } else {
-                boss.hp -= 12 * power * mult; score += Math.round(5 * mult); surge = Math.min(100, surge + 9);
-                bolts.push({ x1: shipX, y1: canvas.height - 64, x2: x, y2: y, color: profile.beamColor, life: 1 });
+                const m = boss.overload > 0 ? 1.5 : 1.0;
+                boss.hp -= 12 * pwr * m * (crit ? 1.4 : 1); score += Math.round(5 * m); surge = Math.min(100, surge + 8);
+                bolts.push({ x1: shipX, y1: viewH - 64, x2: x, y2: y, color: state.beamColor, life: 1 });
             }
-            updateHUD(); if (boss.hp <= 0) finishSector(false); return;
+            updateHUD(); if (boss.hp <= 0) finishRun(false); return;
         }
-        const idx = targets.findIndex(t => Math.hypot(t.x - x, t.y - y) <= t.r + 20);
-        if (idx === -1) { combo = 0; updateHUD(); return; }
+        const idx = targets.findIndex(t => Math.hypot(t.x - x, t.y - y) <= t.r + 16);
+        if (idx === -1) { combo = 0; damage(0.15, 10); return; }
         const t = targets.splice(idx, 1)[0];
-        bolts.push({ x1: shipX, y1: canvas.height - 64, x2: t.x, y2: t.y, color: profile.beamColor, life: 1 });
+        sfxLaser(false);
+        bolts.push({ x1: shipX, y1: viewH - 64, x2: t.x, y2: t.y, color: state.beamColor, life: 1 });
         if (t.type === 'bot') {
-            for (let k = -1; k <= 1; k++) targets.push({ x: t.x + k * 14, y: t.y + 8, vx: k * 95, vy: 215, r: 12, type: 'hazard' });
-            combo = 0; notify('Bubble popped! Dodge red shards!'); return;
+            for (let k = -1; k <= 1; k++) targets.push({ x: t.x + k * 14, y: t.y + 8, vx: k * 125, vy: 255, r: 12, type: 'hazard' });
+            combo = 0; toast('Bot popped — dodge shards'); return;
         }
-        if (t.type === 'hazard') return applyDamage(0.45, 34);
-        combo++; hits++; score += 3 + Math.floor(combo / 5); surge = Math.min(100, surge + 11);
-        const splash = getShip().splash;
-        if (splash) targets = targets.filter(o => o.type === 'bot' || Math.hypot(o.x - t.x, o.y - t.y) > splash);
+        if (t.type === 'hazard') return damage(0.5, 38);
+        combo++; hits++; score += 3 + Math.floor(combo / 5); surge = Math.min(100, surge + 10);
+        const sp = shipSpec().splash;
+        if (sp) targets = targets.filter(o => o.type === 'bot' || Math.hypot(o.x - t.x, o.y - t.y) > sp);
         updateHUD();
-        if (!boss && hits >= SECTORS[currentSector].goal) {
-            const sec = SECTORS[currentSector];
-            boss = { key: sec.key, name: sec.boss, x: canvas.width / 2, y: 180, vx: 120, r: 62, shield: sec.shield, maxShield: sec.shield, hp: sec.hp, maxHp: sec.hp, overload: 0, cd: 0 };
-            targets = []; notify(`⚠ ${boss.name} — shoot with 🚀 Rocket to break shield!`);
+        if (!boss && hits >= SECTORS[sectorIdx].goal) {
+            const sec = SECTORS[sectorIdx];
+            boss = { key: sec.key, name: sec.boss, x: viewW / 2, y: 175, vx: 155, r: 62, shield: sec.shield, maxShield: sec.shield, hp: sec.hp, maxHp: sec.hp, overload: 0, cd: 0 };
+            targets = [];
         }
     });
 
-    function drawGoldenBubble(cx, cy, r, img, rimColor, timeSec, isBot) {
+    function drawBubble(cx, cy, r, img, rim, tSec, isBot) {
         ctx.save(); ctx.translate(cx, cy);
         ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
         ctx.fillStyle = '#04060b'; ctx.fillRect(-r - 4, -r - 4, (r + 4) * 2, (r + 4) * 2);
         if (img) {
             const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
-            const scale = Math.max((r * 2.15) / iw, (r * 2.15) / ih);
-            ctx.drawImage(img, -(iw * scale) / 2, -(ih * scale) / 2, iw * scale, ih * scale);
-        } else if (isBot) {
-            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.arc(0, 0, r * 0.48, 0, Math.PI * 2); ctx.stroke();
+            const sc = Math.max((r * 2.15) / iw, (r * 2.15) / ih);
+            ctx.drawImage(img, -(iw * sc) / 2, -(ih * sc) / 2, iw * sc, ih * sc);
         }
         ctx.restore();
-        ctx.lineWidth = 2.8; ctx.strokeStyle = isBot ? '#facc15' : rimColor;
+        ctx.lineWidth = 2.8; ctx.strokeStyle = isBot ? '#facc15' : rim;
         ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
-        if (isBot) { ctx.save(); ctx.rotate(timeSec * 1.4); ctx.setLineDash([5, 6]); ctx.strokeStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, 0, r + 5, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+        if (isBot) { ctx.save(); ctx.rotate(tSec * 1.6); ctx.setLineDash([5, 6]); ctx.strokeStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, 0, r + 5, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
         ctx.restore();
     }
 
     let last = performance.now();
     function loop(now) {
         const dt = Math.min(0.05, (now - last) / 1000), tSec = now / 1000; last = now;
-        const sec = SECTORS[currentSector];
+        const sec = SECTORS[sectorIdx];
         ctx.save();
         if (shake > 0.2) { ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake); shake *= 0.86; }
-        ctx.fillStyle = '#060c1f'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        const wall = sprites.walls[sec.key];
-        if (wall) { ctx.save(); ctx.globalAlpha = 0.26; ctx.drawImage(wall, 0, 0, canvas.width, canvas.height); ctx.restore(); }
+        ctx.fillStyle = '#060c1f'; ctx.fillRect(0, 0, viewW, viewH);
+        const wall = art.walls[sec.key];
+        if (wall) { ctx.save(); ctx.globalAlpha = 0.26; ctx.drawImage(wall, 0, 0, viewW, viewH); ctx.restore(); }
 
         if (playing && !paused) {
             if (invuln > 0) invuln = Math.max(0, invuln - dt);
-            if (shieldDelay > 0) shieldDelay = Math.max(0, shieldDelay - dt);
-            else if (shield < 100) { shield = Math.min(100, shield + dt * getShip().regenRate); updateHUD(); }
-            spawnTimer += dt;
+            if (shdDelay > 0) shdDelay = Math.max(0, shdDelay - dt);
+            else if (shield < 100) { shield = Math.min(100, shield + dt * shipSpec().regen); updateHUD(); }
+            spawnT += dt;
             if (boss) {
                 if (boss.overload > 0) { boss.overload = Math.max(0, boss.overload - dt); updateHUD(); }
-                const speedMul = boss.overload > 0 ? 0.55 : 1.0;
-                boss.x += boss.vx * speedMul * dt;
-                if (boss.x < boss.r + 16 || boss.x > canvas.width - boss.r - 16) boss.vx *= -1;
+                boss.x += boss.vx * (boss.overload > 0 ? 0.6 : 1.0) * dt;
+                if (boss.x < boss.r + 16 || boss.x > viewW - boss.r - 16) boss.vx *= -1;
                 boss.cd += dt;
-                if (boss.cd >= (boss.overload > 0 ? 2.1 : 1.35)) {
+                if (boss.cd >= (boss.overload > 0 ? 1.8 : 1.05)) {
                     boss.cd = 0;
-                    targets.push({ x: boss.x, y: boss.y + 45, vx: (shipX - boss.x) * 0.6, vy: 205, r: 16, type: 'hazard' });
+                    for (const k of [-0.35, 0, 0.35]) {
+                        targets.push({ x: boss.x, y: boss.y + 42, vx: (shipX - boss.x) * 0.55 + k * 140, vy: 235, r: 15, type: 'hazard' });
+                    }
                 }
-            } else if (spawnTimer >= 0.6) {
-                spawnTimer = 0;
+            } else if (spawnT >= Math.max(0.32, 0.64 / (sec.speed / 2.55))) {
+                spawnT = 0;
                 const roll = Math.random();
-                const type = roll < 0.16 ? 'bot' : (roll < 0.44 ? 'hazard' : 'core');
-                targets.push({ x: 36 + Math.random() * (canvas.width - 72), y: -22, vx: (Math.random() - 0.5) * 46, vy: sec.speed * 60, r: type === 'bot' ? 24 : 20, type });
+                const type = roll < 0.14 ? 'bot' : (roll < 0.56 ? 'hazard' : 'core');
+                targets.push({ x: 34 + Math.random() * (viewW - 68), y: -22, vx: (Math.random() - 0.5) * 95, vy: sec.speed * 68, r: type === 'bot' ? 23 : 19, type });
             }
             for (let i = targets.length - 1; i >= 0; i--) {
                 const t = targets[i]; t.x += t.vx * dt; t.y += t.vy * dt;
-                if (Math.hypot(t.x - shipX, t.y - (canvas.height - 64)) < t.r + 34) {
+                if (t.x < 22 || t.x > viewW - 22) t.vx *= -1;
+                if (Math.hypot(t.x - shipX, t.y - (viewH - 64)) < t.r + 32) {
                     targets.splice(i, 1);
-                    if (t.type === 'bot') { lives = Math.min(4, lives + 1); profile.coins += 12; saveProfile(); notify('🤖 Bot rescued! +1 Gold Orb'); updateHUD(); }
-                    else if (t.type === 'hazard') applyDamage(0.45, 34);
-                } else if (t.y > canvas.height + 24) { targets.splice(i, 1); if (t.type === 'core') applyDamage(0.25, 16); }
+                    if (t.type === 'bot') { lives = Math.min(4, lives + 1); state.coins += 14; save(); toast('+1 Hull orb & 14 ZXS'); updateHUD(); }
+                    else if (t.type === 'hazard') damage(0.5, 38);
+                } else if (t.y > viewH + 24) { targets.splice(i, 1); if (t.type === 'core') damage(0.3, 20); }
             }
         }
 
         if (boss) {
-            drawGoldenBubble(boss.x, boss.y, boss.r, sprites.bosses[boss.key] || null, boss.overload > 0 ? '#facc15' : '#ff3b5c', tSec, false);
+            drawBubble(boss.x, boss.y, boss.r, art.bosses[boss.key] || null, boss.overload > 0 ? '#facc15' : '#ff3b5c', tSec, false);
             if (boss.shield > 0) {
-                ctx.save(); ctx.strokeStyle = 'rgba(56,189,248,0.88)'; ctx.lineWidth = 4; ctx.setLineDash([12, 6]);
-                ctx.beginPath(); ctx.arc(boss.x, boss.y, boss.r + 11, tSec * 0.8, tSec * 0.8 + Math.PI * 2); ctx.stroke(); ctx.restore();
+                ctx.save(); ctx.strokeStyle = 'rgba(56,189,248,0.9)'; ctx.lineWidth = 4; ctx.setLineDash([12, 6]);
+                ctx.beginPath(); ctx.arc(boss.x, boss.y, boss.r + 11, tSec * 1.1, tSec * 1.1 + Math.PI * 2); ctx.stroke(); ctx.restore();
             }
         }
         targets.forEach(t => {
-            if (t.type === 'bot') return drawGoldenBubble(t.x, t.y, t.r, sprites.bot, '#facc15', tSec, true);
+            if (t.type === 'bot') return drawBubble(t.x, t.y, t.r, art.bot, '#facc15', tSec, true);
             ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
-            ctx.fillStyle = t.type === 'hazard' ? 'rgba(255,59,92,0.35)' : 'rgba(0,240,255,0.32)'; ctx.fill();
+            ctx.fillStyle = t.type === 'hazard' ? 'rgba(255,59,92,0.34)' : 'rgba(0,240,255,0.3)'; ctx.fill();
             ctx.lineWidth = 2.5; ctx.strokeStyle = t.type === 'hazard' ? '#ff3b5c' : '#00f0ff'; ctx.stroke();
         });
-        for (let i = bolts.length - 1; i >= 0; i--) { const b = bolts[i]; ctx.strokeStyle = b.color || profile.beamColor; ctx.globalAlpha = b.life; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke(); b.life -= 7 * dt; if (b.life <= 0) bolts.splice(i, 1); }
-        for (let i = rocketsFx.length - 1; i >= 0; i--) { const r = rocketsFx[i]; ctx.strokeStyle = '#7dd3fc'; ctx.globalAlpha = r.life; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.tx, r.ty); ctx.stroke(); r.life -= 4.5 * dt; if (r.life <= 0) rocketsFx.splice(i, 1); }
+        for (let i = bolts.length - 1; i >= 0; i--) { const b = bolts[i]; ctx.strokeStyle = b.color; ctx.globalAlpha = b.life; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke(); b.life -= 8 * dt; if (b.life <= 0) bolts.splice(i, 1); }
+        for (let i = rocketsFx.length - 1; i >= 0; i--) { const r = rocketsFx[i]; ctx.strokeStyle = '#7dd3fc'; ctx.globalAlpha = r.life; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.tx, r.ty); ctx.stroke(); r.life -= 5 * dt; if (r.life <= 0) rocketsFx.splice(i, 1); }
         ctx.globalAlpha = 1;
 
-        ctx.save(); ctx.translate(shipX, canvas.height - 64);
-        if (invuln > 0) ctx.globalAlpha = 0.55 + 0.45 * Math.sin(tSec * 20);
-        const shipImg = sprites.ships[profile.equippedShip] || sprites.ships.falcon || null;
-        drawGoldenBubble(0, 0, 30 + (shield / 100) * 12, shipImg, profile.shipColor, tSec, false);
-        ctx.restore();
-        ctx.restore();
+        ctx.save(); ctx.translate(shipX, viewH - 64);
+        if (invuln > 0) ctx.globalAlpha = 0.5 + 0.5 * Math.sin(tSec * 22);
+        drawBubble(0, 0, 29 + (shield / 100) * 11, art.ships[state.ship] || art.ships.falcon || null, state.shipColor, tSec, false);
+        ctx.restore(); ctx.restore();
         requestAnimationFrame(loop);
     }
 
-    el('start-btn').addEventListener('click', () => startSector(profile.selectedSector));
-    el('shop-btn').addEventListener('click', () => { renderShop(); el('shop-menu').classList.remove('hidden'); });
-    el('unlock-all-btn').addEventListener('click', () => { profile.fullAccess = !profile.fullAccess; saveProfile(); syncMenu(); notify(profile.fullAccess ? 'Full Access unlocked!' : 'Teaser mode.'); });
-    document.querySelectorAll('.close-overlay').forEach(b => b.addEventListener('click', () => { b.closest('.overlay').classList.add('hidden'); syncMenu(); }));
+    el('start-btn').addEventListener('click', () => startRun(state.selected));
+    el('hangar-btn').addEventListener('click', () => { renderHangar(); el('hangar-menu').classList.remove('hidden'); });
+    el('unlock-btn').addEventListener('click', () => { state.full = !state.full; save(); syncMenu(); });
+    document.querySelectorAll('.close-btn').forEach(b => b.addEventListener('click', () => { b.closest('.overlay').classList.add('hidden'); syncMenu(); }));
     const togglePause = () => {
-        if (!playing) return; paused = !paused; ensurePauseArtwork();
-        el('pause-info').textContent = `Score: ${score} • ${profile.coins} ZXS`;
+        if (!playing) return; paused = !paused;
+        el('pause-stats').textContent = `${score} PTS • ${state.coins} ZXS`;
         el('pause-menu').classList.toggle('hidden', !paused);
-        if (paused) stopMusic(); else startMusic();
+        renderVolumeControls();
+        if (paused) stopSynth(); else startSynth();
     };
     el('hud-pause').addEventListener('click', togglePause); el('resume-btn').addEventListener('click', togglePause);
-    el('restart-pause-btn').addEventListener('click', () => { el('pause-menu').classList.add('hidden'); startSector(currentSector); });
-    const toMenu = () => { playing = false; paused = false; stopMusic(); el('hud').classList.add('hidden'); el('boss-hud').classList.add('hidden'); el('surge-btn').classList.add('hidden'); el('rocket-btn').classList.add('hidden'); el('pause-menu').classList.add('hidden'); el('end-menu').classList.add('hidden'); el('start-menu').classList.remove('hidden'); syncMenu(); };
-    el('hud-menu').addEventListener('click', toMenu); el('menu-pause-btn').addEventListener('click', toMenu); el('menu-end-btn').addEventListener('click', toMenu);
-    el('retry-btn').addEventListener('click', () => startSector(currentSector));
-    el('next-chap-btn').addEventListener('click', () => startSector(Math.min(SECTORS.length - 1, currentSector + 1)));
-    el('hud-music').addEventListener('click', () => { profile.music = !profile.music; saveProfile(); syncMenu(); if (profile.music && playing && !paused) startMusic(); else stopMusic(); });
-    el('hud-sfx').addEventListener('click', () => { profile.sfx = !profile.sfx; saveProfile(); syncMenu(); });
+    el('restart-btn').addEventListener('click', () => { el('pause-menu').classList.add('hidden'); startRun(sectorIdx); });
+    const toMenu = () => { playing = false; paused = false; stopSynth(); ['hud','boss-hud','rocket-btn','surge-btn','pause-menu','end-menu'].forEach(id => el(id).classList.add('hidden')); el('start-menu').classList.remove('hidden'); syncMenu(); };
+    el('hud-menu').addEventListener('click', toMenu); el('menu-btn').addEventListener('click', toMenu); el('end-menu-btn').addEventListener('click', toMenu);
+    el('retry-btn').addEventListener('click', () => startRun(sectorIdx));
+    el('next-btn').addEventListener('click', () => startRun(Math.min(SECTORS.length - 1, sectorIdx + 1)));
+    el('hud-audio').addEventListener('click', () => { initAudio(); state.muted = !state.muted; save(); applyVolume(); syncAudioIcon(); renderVolumeControls(); if (playing && !paused && !state.muted) startSynth(); else stopSynth(); });
 
-    syncMenu();
-    preloadAssets();
-    requestAnimationFrame(loop);
+    syncMenu(); preload(); requestAnimationFrame(loop);
 })();
 </script>
 </body>
