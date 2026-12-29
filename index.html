@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="sk">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ZIXEUS — Rift Chronicles</title>
+    <title>ZIXEUS — Void Protocol</title>
     <meta name="theme-color" content="#030407">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -18,7 +18,6 @@
         }
         canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
 
-        /* Splash / teaser pri spustení (nie v pauze) */
         #splash-screen {
             position: absolute; inset: 0; z-index: 40;
             background: #030407;
@@ -55,7 +54,7 @@
 
         .overlay {
             position: absolute; inset: 0;
-            background: linear-gradient(180deg, rgba(7, 11, 28, 0.74), rgba(5, 8, 20, 0.92));
+            background: linear-gradient(180deg, rgba(7, 11, 28, 0.76), rgba(5, 8, 20, 0.93));
             backdrop-filter: blur(6px);
             display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
             padding: 16px; overflow-y: auto; z-index: 20; text-align: center;
@@ -64,7 +63,7 @@
         .overlay.no-bg-art .menu-bg-art { display: none; }
         .menu-bg-art {
             position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%;
-            opacity: 0.36; pointer-events: none; filter: saturate(1.25) contrast(1.08);
+            opacity: 0.34; pointer-events: none; filter: saturate(1.25) contrast(1.08);
         }
         .overlay > *:not(.menu-bg-art) { position: relative; z-index: 1; }
         h1 { font-size: 1.95rem; letter-spacing: 5px; font-weight: 900; color: var(--accent, #00f0ff); margin-bottom: 4px; }
@@ -125,7 +124,7 @@
             0%, 100% { transform: scale(1.03) translateY(0px); }
             50% { transform: scale(1.07) translateY(-8px); }
         }
-        .chapter-list { display: flex; flex-direction: column; gap: 5px; width: 100%; margin: 6px 0 8px; max-height: 165px; overflow-y: auto; padding-right: 2px; }
+        .chapter-list { display: flex; flex-direction: column; gap: 5px; width: 100%; margin: 6px 0 8px; max-height: 170px; overflow-y: auto; padding-right: 2px; }
         .chap-btn {
             display: flex; justify-content: space-between; align-items: center;
             padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
@@ -139,6 +138,10 @@
             display: flex; justify-content: space-between; align-items: center; gap: 10px;
             padding: 10px 12px; border-radius: 12px; background: rgba(15,23,42,0.9);
             border: 1px solid rgba(255,255,255,0.14); margin-bottom: 7px; text-align: left;
+        }
+        .shop-thumb {
+            width: 44px; height: 44px; border-radius: 12px; object-fit: cover; flex-shrink: 0;
+            border: 1px solid rgba(56,189,248,0.45); background: #090d1c;
         }
         .coin-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.74rem; color: #7dd3fc; font-weight: 900; }
         .coin-badge img { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 8px rgba(56,189,248,0.7); }
@@ -164,15 +167,15 @@
 <div id="game-container">
     <canvas id="gameCanvas"></canvas>
 
-    <!-- ÚVODNÝ TEASER / SPLASH (len pri spustení hry) -->
+    <!-- Launch teaser (startup only, never in pause) -->
     <div id="splash-screen">
         <img id="splash-img" alt="ZIXEUS Intro">
         <div class="splash-vignette"></div>
         <div class="splash-content">
-            <div class="splash-tag">Rift Chronicles</div>
+            <div class="splash-tag">Void Protocol</div>
             <div class="splash-title">ZIXEUS</div>
             <div class="splash-bar"><div id="splash-progress"></div></div>
-            <button id="splash-skip-btn" class="splash-skip" type="button">Preskočiť intro →</button>
+            <button id="splash-skip-btn" class="splash-skip" type="button">Skip intro →</button>
         </div>
     </div>
 
@@ -184,8 +187,9 @@
                 <span id="hud-combo" style="font-size:0.74rem;color:#7dd3fc;margin-left:6px;"></span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-                <span id="hud-coins" class="coin-badge"><img class="coin-icon-img hidden" alt="ZIX Coin"><span>0</span></span>
+                <span id="hud-coins" class="coin-badge"><img class="coin-icon-img hidden" alt="Zixeus Shards"><span>0</span></span>
                 <span id="hud-shield" class="shield-pill">🛡 100%</span>
+                <span id="hud-charges" class="shield-pill" style="color:#67e8f9;">💠 x0</span>
                 <span id="hud-lives" style="font-size:0.86rem;">♥♥♥♥</span>
                 <div class="hud-actions">
                     <button id="hud-pause" class="icon-btn" title="Pause">II</button>
@@ -216,15 +220,15 @@
                     <span id="top-profile-emoji" style="font-size:0.95rem;font-weight:900;color:#00f0ff;">ZX</span>
                 </div>
                 <div>
-                    <div id="top-profile-name" style="font-weight:900;font-size:0.92rem;">Player · ZIX-01</div>
-                    <div id="top-profile-meta" style="font-size:0.7rem;color:#cbd5e1;">0 ZIX • 🏆 0/4 • A0</div>
+                    <div id="top-profile-name" style="font-weight:900;font-size:0.92rem;">Player · ZX-01</div>
+                    <div id="top-profile-meta" style="font-size:0.7rem;color:#cbd5e1;">0 ZXS • 🏆 0/4 • A0</div>
                 </div>
             </div>
             <span style="font-size:0.72rem;color:#7dd3fc;font-weight:800;">PROFILE</span>
         </button>
 
         <h1>ZIXEUS</h1>
-        <div class="sub">Walls &amp; Bosses • Asteroid Belt • Hangar Shop • Barrel Roll</div>
+        <div class="sub">Walls &amp; Bosses • Asteroid Belt • Hangar Shop • Phase Roll</div>
 
         <div class="avatar-card">
             <div class="avatar-frame">
@@ -232,9 +236,10 @@
                 <div id="avatar-placeholder" style="font-weight:900;font-size:1.05rem;color:#00f0ff;">ZIXEUS</div>
             </div>
             <div style="flex:1;">
-                <div id="avatar-title" style="font-weight:900;font-size:0.96rem;">Player · ZIX-01</div>
-                <div id="avatar-badge" class="coin-badge" style="margin-top:2px;"><img class="coin-icon-img hidden" alt="ZIX Coin"><span>0 · Best 0 PTS</span></div>
-                <div id="asset-status" style="font-size:0.65rem;color:#38bdf8;margin-top:2px;">Scanning artwork...</div>
+                <div id="avatar-title" style="font-weight:900;font-size:0.96rem;">Player · ZX-01</div>
+                <div id="avatar-badge" class="coin-badge" style="margin-top:2px;"><img class="coin-icon-img hidden" alt="Zixeus Shards"><span>0 · Best 0 PTS</span></div>
+                <div id="milestone-text" style="font-size:0.66rem;color:#cbd5e1;margin-top:2px;">Milestone: Clear Act I to unlock Arcade</div>
+                <div id="asset-status" style="font-size:0.64rem;color:#38bdf8;margin-top:2px;">Scanning artwork...</div>
             </div>
         </div>
 
@@ -258,7 +263,7 @@
             <button id="shop-btn" class="btn gold">HANGAR</button>
         </div>
         <div class="row">
-            <button id="rift-btn" class="btn gold locked">ENDLESS RIFT 🔒</button>
+            <button id="rift-btn" class="btn gold locked">ABYSSAL CYCLE 🔒</button>
             <button id="reset-run-btn" class="btn">Reset</button>
         </div>
     </div>
@@ -266,7 +271,7 @@
     <!-- HANGAR / SHOP -->
     <div id="shop-menu" class="overlay center no-bg-art hidden">
         <h1>HANGAR</h1>
-        <div id="shop-coins" class="coin-badge" style="margin-bottom:10px;"><img class="coin-icon-img hidden" alt="ZIX Coin"><span>0 ZIX COINS</span></div>
+        <div id="shop-coins" class="coin-badge" style="margin-bottom:10px;"><img class="coin-icon-img hidden" alt="Zixeus Shards"><span>0 ZIXEUS SHARDS</span></div>
         <div class="panel" id="shop-list" style="padding:8px;"></div>
         <button class="btn close-overlay" style="width:100%;">Back to Menu</button>
     </div>
@@ -290,7 +295,7 @@
         <div style="font-size:0.75rem;color:#38bdf8;letter-spacing:3px;font-weight:900;">☄ BONUS PASSAGE</div>
         <h1 style="font-size:1.7rem;color:#7dd3fc;margin-bottom:6px;">ASTEROID BELT</h1>
         <div class="panel" style="text-align:center;">
-            Rescue/collect the <strong>bot</strong> for <strong>+1 ♥</strong> &amp; ZIX coins.<br>
+            Rescue/collect the <strong>bot</strong> for <strong>+1 ♥</strong> &amp; Zixeus Shards.<br>
             Shooting the bot shatters it into <strong>shield-draining shards</strong>!
         </div>
         <div class="row" style="margin-top:6px;">
@@ -319,7 +324,7 @@
         <button class="btn close-overlay" style="width:100%;">Back</button>
     </div>
 
-    <!-- PAUSE (úmyselne bez top-zixeus reklamy/pozadia) -->
+    <!-- PAUSE (clean PAUSED only, no top-zixeus) -->
     <div id="pause-menu" class="overlay center no-bg-art hidden">
         <h1 style="font-size:2rem;">PAUSED</h1>
         <div id="pause-info" class="sub"></div>
@@ -336,7 +341,7 @@
         <div id="end-summary" class="sub"></div>
         <div class="panel" id="end-notes" style="text-align:center;"></div>
         <div class="row" style="margin-top:6px;">
-            <button id="continue-btn" class="btn gold hidden">⚡ Second Wind (1x)</button>
+            <button id="continue-btn" class="btn gold hidden">⚡ Hull Reboot (1x)</button>
             <button id="belt-next-btn" class="btn gold hidden">☄ ASTEROID BELT →</button>
             <button id="next-chap-btn" class="btn primary hidden">NEXT SECTOR →</button>
             <button id="retry-btn" class="btn primary">Restart</button>
@@ -347,54 +352,54 @@
 
 <script>
 (() => {
-    const STORAGE_KEY = 'zixeus_chronicles_v25';
-    const ASSET_VER = 'v25';
+    const STORAGE_KEY = 'zixeus_protocol_v28';
+    const ASSET_VER = 'v28';
     const DIRS = ['', 'assets/', 'img/', 'images/'];
 
     const AVATAR_NAMES = ['avatar-zixeus.png', '14359.png'];
-    const SHIP_NAMES = ['zixeus-ship.png', '14352.png'];
+    const SHIP_NAMES = ['ship-falcon.png', 'zixeus-ship.png', '14352.png'];
     const TOP_ART_NAMES = ['top-zixeus.png', '14349.jpg', 'avatar-zixeus.png'];
     const BOT_NAMES = ['rescue-bot.png', '14365.jpg'];
     const COIN_NAMES = ['zixeus-coin.png', 'zixeus-coin.jpg'];
 
     const SHIPS_CATALOG = [
-        { id: 'falcon', name: 'ZIX-01 Falcon', price: 0,   color: '#38bdf8', shieldMul: 1.0,  dodgeMul: 1.0 },
-        { id: 'viper',  name: 'Viper Shield',  price: 120, color: '#34d399', shieldMul: 1.25, dodgeMul: 1.15 },
-        { id: 'nova',   name: 'Nova Striker',  price: 260, color: '#facc15', shieldMul: 1.4,  dodgeMul: 1.3 }
+        { id: 'falcon',   name: 'ZX-01 Falcon',    price: 0,   files: ['ship-falcon.png', 'zixeus-ship.png'], color: '#38bdf8', shieldMul: 1.0,  dodgeMul: 1.0 },
+        { id: 'aegis_w',  name: 'Aegis Wing',      price: 240, files: ['ship-viper.png'],                    color: '#34d399', shieldMul: 1.25, dodgeMul: 1.15 },
+        { id: 'solstice', name: 'Solstice Lancer',  price: 520, files: ['ship-nova.png'],                     color: '#facc15', shieldMul: 1.4,  dodgeMul: 1.3 }
     ];
 
     const BOSS_CONFIG = {
-        aegis:  { name: 'AEGIS CORE',       color: '#38bdf8', theme: 'aegis',  wall: 'wall-aegis.png',  trophy: 'b_aegis',  quote: '„Nič neprejde cez moju štítovú mriežku.“', headFiles: ['aegis-core.png'],                   artFiles: ['art-aegis-core.png'] },
-        vortex: { name: 'VORTEX RELAY',     color: '#c084fc', theme: 'vortex', wall: 'wall-vortex.png', trophy: 'b_vortex', quote: '„Toč sa, kým ti nespadne radar.“',       headFiles: ['vortex-relay.png'],                 artFiles: ['art-vortex-relay.png'] },
-        chrono: { name: 'CHRONO WARDEN',    color: '#2dd4bf', theme: 'chrono', wall: 'wall-chrono.png', trophy: 'b_chrono', quote: '„Každá sekunda hrá v môj prospech.“',     headFiles: ['chrono-warden.png'],                artFiles: ['art-chrono-warden.png'] },
-        omega:  { name: 'ZIXEUS SUPERBOSS', color: '#facc15', theme: 'omega',  wall: 'wall-omega.png',  trophy: 'b_omega',  quote: '„Pokľakni pred nekonečnou búrkou.“',     headFiles: ['zixeus-omega.png', 'chrono-warden.png'], artFiles: ['art-zixeus-superboss.png'] }
+        aegis:  { name: 'AEGIS CORE',       color: '#38bdf8', theme: 'aegis',  wall: 'wall-aegis.png',  trophy: 'b_aegis',  quote: '"Nothing breaches my shield grid."',           headFiles: ['aegis-core.png'],                   artFiles: ['art-aegis-core.png'] },
+        vortex: { name: 'VORTEX RELAY',     color: '#c084fc', theme: 'vortex', wall: 'wall-vortex.png', trophy: 'b_vortex', quote: '"Spin until your radar collapses."',           headFiles: ['vortex-relay.png'],                 artFiles: ['art-vortex-relay.png'] },
+        chrono: { name: 'CHRONO WARDEN',    color: '#2dd4bf', theme: 'chrono', wall: 'wall-chrono.png', trophy: 'b_chrono', quote: '"Every millisecond bends to my command."',      headFiles: ['chrono-warden.png'],                artFiles: ['art-chrono-warden.png'] },
+        omega:  { name: 'ZIXEUS SUPERBOSS', color: '#facc15', theme: 'omega',  wall: 'wall-omega.png',  trophy: 'b_omega',  quote: '"Kneel before the endless storm."',            headFiles: ['zixeus-omega.png', 'chrono-warden.png'], artFiles: ['art-zixeus-superboss.png'] }
     };
 
     const SECTORS = [
-        { act: 'Act I',   title: 'Outer Drift',       goal: 34, speed: 1.95, spawn: 32, hazard: 0.24, sway: 1.3, bossKey: 'aegis',  hp: 95,  shots: 1, prelude: 'Aegis scout perimeter. Collect ZIX coins & protect your bubble shield.' },
-        { act: 'Act I',   title: 'Ion Corridor',      goal: 40, speed: 2.20, spawn: 29, hazard: 0.27, sway: 1.8, bossKey: 'aegis',  hp: 120, shots: 2, prelude: 'Ion relays sweep the corridor. Chain yellow nodes for surge.' },
-        { act: 'Act I',   title: 'Aegis Breach',      goal: 52, speed: 2.55, spawn: 25, hazard: 0.32, sway: 2.4, bossKey: 'aegis',  hp: 175, shots: 3, prelude: 'Break through the final barrier to confront Aegis Core.' },
-        { act: 'Act II',  title: 'Vortex Spires',     goal: 58, speed: 2.85, spawn: 23, hazard: 0.36, sway: 3.0, bossKey: 'vortex', hp: 220, shots: 2, prelude: 'Gravity eddies bend incoming orbits. Stay agile.' },
-        { act: 'Act II',  title: 'Relay Citadel',     goal: 68, speed: 3.20, spawn: 20, hazard: 0.40, sway: 3.7, bossKey: 'vortex', hp: 290, shots: 3, prelude: 'High-energy vortex arena. Prepare for Vortex Relay.' },
-        { act: 'Act III', title: 'Temporal Fracture', goal: 76, speed: 3.55, spawn: 18, hazard: 0.44, sway: 4.2, bossKey: 'chrono', hp: 360, shots: 3, prelude: 'Rotating time gears distort the rift.' },
-        { act: 'Act III', title: 'Eclipse Vault',     goal: 84, speed: 3.80, spawn: 16, hazard: 0.46, sway: 4.6, bossKey: 'chrono', hp: 440, shots: 4, prelude: 'Chrono Warden watches every move.' },
-        { act: 'Act III', title: 'Omega Throne',      goal: 96, speed: 4.10, spawn: 14, hazard: 0.49, sway: 5.1, bossKey: 'omega',  hp: 580, shots: 4, prelude: 'The final storm awakens. Defeat ZIXEUS Superboss.' }
+        { act: 'Act I',   title: 'Outer Drift',       goal: 36, speed: 2.00, spawn: 32, hazard: 0.25, sway: 1.4, bossKey: 'aegis',  hp: 110, shots: 1, prelude: 'Act I · Aegis scout perimeter. Chain combos for steady ZXS rewards.' },
+        { act: 'Act I',   title: 'Ion Corridor',      goal: 44, speed: 2.25, spawn: 29, hazard: 0.29, sway: 1.9, bossKey: 'aegis',  hp: 140, shots: 2, prelude: 'Act I · Ion relays sweep the corridor. Watch your shield.' },
+        { act: 'Act I',   title: 'Aegis Breach',      goal: 54, speed: 2.60, spawn: 25, hazard: 0.33, sway: 2.5, bossKey: 'aegis',  hp: 195, shots: 3, prelude: 'Act I Finale · Break the barrier to face Aegis Core.' },
+        { act: 'Act II',  title: 'Vortex Spires',     goal: 60, speed: 2.90, spawn: 23, hazard: 0.37, sway: 3.1, bossKey: 'vortex', hp: 245, shots: 2, prelude: 'Act II · Gravity eddies bend incoming orbits. Stay agile.' },
+        { act: 'Act II',  title: 'Relay Citadel',     goal: 70, speed: 3.25, spawn: 20, hazard: 0.41, sway: 3.8, bossKey: 'vortex', hp: 320, shots: 3, prelude: 'Act II Finale · High-energy vortex arena. Confront Vortex Relay.' },
+        { act: 'Act III', title: 'Temporal Fracture', goal: 78, speed: 3.55, spawn: 18, hazard: 0.44, sway: 4.2, bossKey: 'chrono', hp: 390, shots: 3, prelude: 'Act III · Rotating time gears distort the rift.' },
+        { act: 'Act III', title: 'Eclipse Vault',     goal: 86, speed: 3.85, spawn: 16, hazard: 0.47, sway: 4.7, bossKey: 'chrono', hp: 470, shots: 4, prelude: 'Act III · Chrono Warden locks onto every trajectory.' },
+        { act: 'Act III', title: 'Omega Throne',      goal: 98, speed: 4.15, spawn: 14, hazard: 0.50, sway: 5.2, bossKey: 'omega',  hp: 620, shots: 4, prelude: 'Act III Finale · Defeat ZIXEUS Superboss to unlock Abyssal Cycle.' }
     ];
 
     const DIFFS = {
-        simple:   { label: 'Chill',  lives: 3.5, speedMul: 0.96, hpMul: 1.0,  mult: 1.0,  unlockIdx: 0 },
-        hard:     { label: 'Arcade', lives: 3.0, speedMul: 1.14, hpMul: 1.2,  mult: 1.35, unlockIdx: 2 },
-        veryhard: { label: 'Turbo',  lives: 2.5, speedMul: 1.30, hpMul: 1.4,  mult: 1.75, unlockIdx: 4 },
-        hardcore: { label: 'Ace',    lives: 2.0, speedMul: 1.48, hpMul: 1.65, mult: 2.25, unlockIdx: 7 }
+        simple:   { label: 'Chill',  lives: 3.5, speedMul: 0.98, hpMul: 1.0,  mult: 1.0,  unlockIdx: 0 },
+        hard:     { label: 'Arcade', lives: 3.0, speedMul: 1.15, hpMul: 1.25, mult: 1.35, unlockIdx: 2 },
+        veryhard: { label: 'Turbo',  lives: 2.5, speedMul: 1.32, hpMul: 1.45, mult: 1.75, unlockIdx: 4 },
+        hardcore: { label: 'Ace',    lives: 2.0, speedMul: 1.50, hpMul: 1.70, mult: 2.25, unlockIdx: 7 }
     };
 
     const defaultProfile = () => ({
-        name: '', tag: 'ZIX-01', profileSaved: false,
+        name: '', tag: 'ZX-01', profileSaved: false,
         diff: 'simple', selectedSector: 0, maxUnlockedSector: 0,
         sectorStars: Array(SECTORS.length).fill(0),
         beltDone: Array(SECTORS.length).fill(false),
         campaignCleared: false, ascension: 0, riftDepth: 1,
-        coins: 0, ownedShips: ['falcon'], equippedShip: 'falcon',
+        coins: 0, shieldCharges: 0, ownedShips: ['falcon'], equippedShip: 'falcon',
         bestScore: 0, bestCombo: 0, music: true, sfx: true,
         trophies: { b_aegis: false, b_vortex: false, b_chrono: false, b_omega: false }
     });
@@ -410,6 +415,7 @@
             while (belts.length < SECTORS.length) belts.push(false);
             return {
                 ...base, ...(raw || {}), sectorStars: stars, beltDone: belts,
+                shieldCharges: Math.max(0, Number(raw?.shieldCharges) || 0),
                 ownedShips: Array.isArray(raw?.ownedShips) && raw.ownedShips.length ? raw.ownedShips : ['falcon'],
                 trophies: { ...base.trophies, ...(raw?.trophies || {}) }
             };
@@ -420,7 +426,7 @@
 
     // --- CYBERPUNK AUDIO ---
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    let audioCtx = null, masterGain = null, noiseBuffer = null, musicTimer = null, musicStep = 0;
+    let audioCtx = null, masterGain = null, noiseBuffer = null, musicTimer = null, musicStep = 0, lastBossWaaaMs = 0;
     const CYBER_SCALE = [220, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
     const BASS_SEQ = [55, 55, 55, 65.41, 55, 55, 73.42, 65.41, 55, 55, 55, 82.41, 73.42, 65.41, 49, 55];
 
@@ -476,13 +482,37 @@
             musicStep++;
         }, stepMs);
     }
+    function playBossWaaa() {
+        if (!profile.sfx || !audioCtx || paused) return;
+        const nowMs = performance.now();
+        if (nowMs - lastBossWaaaMs < 95) return;
+        lastBossWaaaMs = nowMs;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const formant = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        const baseFreq = boss?.key === 'omega' ? 92 : 118;
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(baseFreq * 1.45, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.52, now + 0.22);
+        formant.type = 'bandpass';
+        formant.Q.value = 3.2;
+        formant.frequency.setValueAtTime(780, now);
+        formant.frequency.exponentialRampToValueAtTime(240, now + 0.22);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(formant); formant.connect(gain); gain.connect(masterGain);
+        osc.start(now); osc.stop(now + 0.25);
+    }
     function playMusicalHit(kind = 'core') {
         if (!profile.sfx || !audioCtx || paused) return;
+        if (kind === 'boss') return playBossWaaa();
         const now = audioCtx.currentTime, f = CYBER_SCALE[(combo + Math.floor(Math.random() * 2)) % CYBER_SCALE.length];
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = kind === 'boss' ? 'sawtooth' : 'triangle';
-        o.frequency.setValueAtTime(f, now); o.frequency.exponentialRampToValueAtTime(f * (kind === 'boss' ? 0.6 : 1.04), now + 0.11);
-        g.gain.setValueAtTime(kind === 'boss' ? 0.08 : 0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(f, now); o.frequency.exponentialRampToValueAtTime(f * 1.04, now + 0.11);
+        g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
         o.connect(g); g.connect(masterGain); o.start(now); o.stop(now + 0.15);
     }
     function playSfx(f1, f2, dur, type = 'triangle', vol = 0.14) {
@@ -500,6 +530,7 @@
     const sprites = {
         avatar: null, avatarPath: null,
         ship: null, shipPath: null,
+        shipImgs: {}, shipThumbs: {},
         topArt: null, topArtPath: null,
         bot: null, botPath: null,
         coin: null, coinPath: null,
@@ -522,6 +553,11 @@
         tryNext();
     }
 
+    function applyEquippedShipSprite() {
+        const spec = getShipSpec();
+        sprites.ship = sprites.shipImgs[spec.id] || sprites.shipImgs.falcon || sprites.ship;
+    }
+
     function preloadAllAssets() {
         const tasks = [];
         const queue = (fileList, done) => tasks.push(new Promise(resolve => loadFirstAvailable(fileList, (img, p) => { done(img, p); resolve(); })));
@@ -535,6 +571,14 @@
             }
         });
         queue(SHIP_NAMES, (img, p) => { if (img) { sprites.ship = img; sprites.shipPath = p; } });
+        SHIPS_CATALOG.forEach(s => {
+            queue(s.files, (img, p) => {
+                if (img) {
+                    sprites.shipImgs[s.id] = img;
+                    sprites.shipThumbs[s.id] = `${p}?v=${ASSET_VER}`;
+                }
+            });
+        });
         queue(BOT_NAMES, (img, p) => { if (img) { sprites.bot = img; sprites.botPath = p; } });
         queue(COIN_NAMES, (img, p) => {
             if (img) {
@@ -558,6 +602,7 @@
         });
 
         Promise.all(tasks).then(() => {
+            applyEquippedShipSprite();
             const wCount = Object.keys(sprites.walls).length, aCount = Object.keys(sprites.arts).length, hCount = Object.keys(sprites.heads).length;
             el('asset-status').textContent = `Heads ${hCount}/4 • Arts ${aCount}/4 • Walls ${wCount}/4 • Coin ${sprites.coin ? 'OK' : '—'}`;
             syncUI();
@@ -614,7 +659,7 @@
     function getActiveConfig() {
         if (riftMode) {
             const d = profile.riftDepth, keys = ['aegis', 'vortex', 'chrono', 'omega'];
-            return { act: 'Endless Rift', title: `Rift Depth ${d}`, goal: 45 + d * 8, speed: Math.min(5.2, 2.8 + d * 0.18), spawn: Math.max(12, 24 - d), hazard: Math.min(0.5, 0.32 + d * 0.015), sway: Math.min(6, 2.8 + d * 0.22), bossKey: keys[(d - 1) % keys.length], hp: 300 + d * 80, shots: Math.min(5, 2 + Math.floor(d / 2)), prelude: 'Endless ascension depth.' };
+            return { act: 'Abyssal Cycle', title: `Cycle Depth ${d}`, goal: 45 + d * 8, speed: Math.min(5.2, 2.8 + d * 0.18), spawn: Math.max(12, 24 - d), hazard: Math.min(0.5, 0.32 + d * 0.015), sway: Math.min(6, 2.8 + d * 0.22), bossKey: keys[(d - 1) % keys.length], hp: 320 + d * 85, shots: Math.min(5, 2 + Math.floor(d / 2)), prelude: 'Endless ascension depth.' };
         }
         return SECTORS[currentSector];
     }
@@ -625,13 +670,16 @@
     }
 
     function renderShop() {
-        setBadgeText('shop-coins', `${profile.coins} ZIX COINS`);
-        const lifePrice = 60, canHeal = lives < 4.5;
-        let html = `<div class="shop-item"><div><strong>+1 Hull Heart</strong><div style="font-size:0.66rem;color:#94a3b8;">Restore ship integrity</div></div><button class="btn gold" id="buy-life-btn" ${!canHeal || profile.coins < lifePrice ? 'disabled' : ''}>${lifePrice} ZIX</button></div>`;
+        setBadgeText('shop-coins', `${profile.coins} ZIXEUS SHARDS`);
+        const lifePrice = 110, shieldChargePrice = 140, canHeal = lives < 4.5, canCharge = profile.shieldCharges < 3;
+        let html = `<div class="shop-item"><div><strong>+1 Hull Heart</strong><div style="font-size:0.66rem;color:#94a3b8;">Restore ship integrity</div></div><button class="btn gold" id="buy-life-btn" ${!canHeal || profile.coins < lifePrice ? 'disabled' : ''}>${lifePrice} ZXS</button></div>`;
+        html += `<div class="shop-item"><div><strong>+1 Reserve Shield (${profile.shieldCharges}/3)</strong><div style="font-size:0.66rem;color:#94a3b8;">Auto-rebuilds shield to 100% on break</div></div><button class="btn gold" id="buy-charge-btn" ${!canCharge || profile.coins < shieldChargePrice ? 'disabled' : ''}>${shieldChargePrice} ZXS</button></div>`;
         html += SHIPS_CATALOG.map(s => {
             const owned = profile.ownedShips.includes(s.id), eq = profile.equippedShip === s.id;
-            const label = eq ? 'EQUIPPED' : (owned ? 'EQUIP' : `${s.price} ZIX`);
-            return `<div class="shop-item"><div><strong style="color:${s.color};">${s.name}</strong><div style="font-size:0.66rem;color:#94a3b8;">Shield ${Math.round(s.shieldMul*100)}% • Dodge ${Math.round(s.dodgeMul*100)}%</div></div><button class="btn ${eq ? 'active' : 'gold'}" data-ship="${s.id}">${label}</button></div>`;
+            const label = eq ? 'EQUIPPED' : (owned ? 'EQUIP' : `${s.price} ZXS`);
+            const thumb = sprites.shipThumbs[s.id] || (sprites.shipPath ? `${sprites.shipPath}?v=${ASSET_VER}` : '');
+            const imgHtml = thumb ? `<img class="shop-thumb" src="${thumb}" alt="${s.name}">` : `<div class="shop-thumb" style="display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:900;color:${s.color};">🚀</div>`;
+            return `<div class="shop-item">${imgHtml}<div style="flex:1;"><strong style="color:${s.color};">${s.name}</strong><div style="font-size:0.66rem;color:#94a3b8;">Shield ${Math.round(s.shieldMul*100)}% • Dodge ${Math.round(s.dodgeMul*100)}%</div></div><button class="btn ${eq ? 'active' : 'gold'}" data-ship="${s.id}">${label}</button></div>`;
         }).join('');
         el('shop-list').innerHTML = html;
 
@@ -641,13 +689,20 @@
             profile.coins -= lifePrice; lives = Math.min(4.5, lives + 1); shield = 100;
             saveProfile(); syncUI(); renderShop(); notify('+1 ♥ & Shield 100%');
         });
+        const chargeBtn = document.getElementById('buy-charge-btn');
+        if (chargeBtn) chargeBtn.addEventListener('click', () => {
+            if (profile.coins < shieldChargePrice || profile.shieldCharges >= 3) return;
+            profile.coins -= shieldChargePrice; profile.shieldCharges++;
+            saveProfile(); syncUI(); renderShop(); notify('Reserve Shield added');
+        });
         el('shop-list').querySelectorAll('[data-ship]').forEach(b => b.addEventListener('click', () => {
             const id = b.dataset.ship, spec = SHIPS_CATALOG.find(x => x.id === id);
             if (!profile.ownedShips.includes(id)) {
-                if (profile.coins < spec.price) return notify('Not enough ZIX coins.');
+                if (profile.coins < spec.price) return notify('Not enough Zixeus Shards.');
                 profile.coins -= spec.price; profile.ownedShips.push(id);
             }
-            profile.equippedShip = id; saveProfile(); syncUI(); renderShop(); notify(`Equipped ${spec.name}`);
+            profile.equippedShip = id; applyEquippedShipSprite();
+            saveProfile(); syncUI(); renderShop(); notify(`Equipped ${spec.name}`);
         }));
     }
 
@@ -676,7 +731,11 @@
         el('avatar-title').textContent = `${displayName} · ${profile.tag}`;
         setBadgeText('avatar-badge', `${profile.coins} · Best ${profile.bestScore} PTS`);
         el('top-profile-name').textContent = `${displayName} · ${profile.tag}`;
-        el('top-profile-meta').textContent = `${profile.coins} ZIX • 🏆 ${unlocked}/4 • A${profile.ascension}`;
+        el('top-profile-meta').textContent = `${profile.coins} ZXS • 🏆 ${unlocked}/4 • A${profile.ascension}`;
+        const nextGoal = profile.maxUnlockedSector < 2 ? 'Milestone: Clear Act I to unlock Arcade'
+            : (profile.maxUnlockedSector < 4 ? 'Milestone: Clear Act II to unlock Turbo'
+            : (!profile.campaignCleared ? 'Milestone: Clear Omega Throne to unlock Abyssal Cycle' : 'Milestone: Ascend deeper in Abyssal Cycle'));
+        el('milestone-text').textContent = nextGoal;
         el('profile-form').classList.toggle('hidden', !!profile.profileSaved);
         el('player-name').value = profile.name; el('player-tag').value = profile.tag;
         document.querySelectorAll('#diff-row .btn').forEach(b => {
@@ -685,7 +744,7 @@
             b.textContent = `${DIFFS[k].label}${ok ? '' : ' 🔒'}`;
         });
         el('rift-btn').classList.toggle('locked', !profile.campaignCleared);
-        el('rift-btn').textContent = profile.campaignCleared ? `RIFT D${profile.riftDepth}` : 'ENDLESS RIFT 🔒';
+        el('rift-btn').textContent = profile.campaignCleared ? `CYCLE D${profile.riftDepth}` : 'ABYSSAL CYCLE 🔒';
         renderSectors(); syncAudioButtons();
     }
 
@@ -698,6 +757,7 @@
         const sh = Math.max(0, Math.round(shield));
         el('hud-shield').textContent = `🛡 ${sh}%`;
         el('hud-shield').style.color = sh > 50 ? '#38bdf8' : (sh > 20 ? '#fbbf24' : '#ff3b5c');
+        el('hud-charges').textContent = `💠 x${profile.shieldCharges}`;
         const full = Math.floor(lives), half = (lives % 1) >= 0.5 ? 1 : 0;
         el('hud-lives').textContent = '♥'.repeat(full) + (half ? '◧' : '') || '0';
         const pct = beltMode ? Math.min(100, (beltTimer / 14) * 100) : (boss ? 100 : Math.min(100, (sectorHits / cfg.goal) * 100));
@@ -734,8 +794,9 @@
 
     function startRun(idx, isContinue = false, isRift = false, isBelt = false) {
         initAudio();
+        applyEquippedShipSprite();
         if (!profile.name) profile.name = (el('player-name').value || 'Player').trim();
-        profile.tag = (el('player-tag').value || 'ZIX-01').trim();
+        profile.tag = (el('player-tag').value || 'ZX-01').trim();
         riftMode = isRift; beltMode = isBelt; currentSector = idx;
         if (!isRift && !isBelt) profile.selectedSector = idx;
         saveProfile();
@@ -785,14 +846,14 @@
         if (maxCombo > profile.bestCombo) profile.bestCombo = maxCombo;
         if (score > profile.bestScore) profile.bestScore = score;
         if (won) {
-            if (beltMode) { profile.beltDone[currentSector] = true; profile.coins += 10; }
-            else if (riftMode) { profile.riftDepth++; score += Math.round(120 * DIFFS[profile.diff].mult); profile.coins += 25; }
+            if (beltMode) { profile.beltDone[currentSector] = true; profile.coins += 12; }
+            else if (riftMode) { profile.riftDepth++; score += Math.round(120 * DIFFS[profile.diff].mult); profile.coins += 35; }
             else {
                 const stars = lives >= 3 ? 3 : (lives >= 1.5 ? 2 : 1);
                 if (stars > profile.sectorStars[currentSector]) profile.sectorStars[currentSector] = stars;
                 if (currentSector < SECTORS.length - 1 && profile.maxUnlockedSector < currentSector + 1) profile.maxUnlockedSector = currentSector + 1;
                 if (currentSector === SECTORS.length - 1) { profile.campaignCleared = true; profile.ascension = Math.min(5, profile.ascension + 1); }
-                score += Math.round(70 * DIFFS[profile.diff].mult); profile.coins += 15;
+                score += Math.round(70 * DIFFS[profile.diff].mult); profile.coins += 22;
             }
             if (score > profile.bestScore) profile.bestScore = score;
         }
@@ -805,11 +866,11 @@
             el('continue-btn').classList.toggle('hidden', !canContinue);
             el('belt-next-btn').classList.toggle('hidden', !canBelt);
             el('next-chap-btn').classList.toggle('hidden', !hasNext);
-            el('end-title').textContent = won ? (beltMode ? 'BELT CLEARED' : (riftMode ? `🏆 RIFT D${profile.riftDepth - 1}` : `🏆 ${SECTORS[currentSector].title.toUpperCase()}`)) : 'SHIP EXPLODED';
-            el('end-summary').textContent = `${profile.name || 'Player'} • ${score} PTS • ${profile.coins} ZIX`;
+            el('end-title').textContent = won ? (beltMode ? 'BELT CLEARED' : (riftMode ? `🏆 CYCLE D${profile.riftDepth - 1}` : `🏆 ${SECTORS[currentSector].title.toUpperCase()}`)) : 'SHIP EXPLODED';
+            el('end-summary').textContent = `${profile.name || 'Player'} • ${score} PTS • ${profile.coins} ZXS`;
             el('end-notes').innerHTML = won
-                ? (canBelt ? 'Bonus <strong>Asteroid Belt</strong> available for +1 ♥ &amp; ZIX coins, or continue to the next sector.' : (hasNext ? `Next sector: <strong>${SECTORS[currentSector + 1].title}</strong>` : 'Campaign cleared!'))
-                : (canContinue ? 'Second Wind rebuilds your ship with 2 ♥ &amp; 100% Surge.' : 'Visit Hangar to buy a new ship or +1 ♥.');
+                ? (canBelt ? 'Bonus <strong>Asteroid Belt</strong> available for +1 ♥ &amp; Zixeus Shards, or continue to the next sector.' : (hasNext ? `Next sector: <strong>${SECTORS[currentSector + 1].title}</strong>` : 'Campaign cleared!'))
+                : (canContinue ? 'Hull Reboot restores your ship with 2 ♥ &amp; 100% Surge.' : 'Visit Hangar for reserve shields, a new ship, or +1 ♥.');
             showOverlay('end-menu');
         }, 900);
     }
@@ -828,8 +889,17 @@
         const drain = shieldDrain / getShipSpec().shieldMul;
         if (shield > 0) {
             shield = Math.max(0, shield - drain);
-            rings.push({ x: heroAnim.x, y: canvas.height - 62, r: 28, maxR: 66, life: 0.9, color: shield > 25 ? '#38bdf8' : '#ff3b5c' });
-            playSfx(260, 110, 0.16, 'square', 0.12);
+            if (shield === 0 && profile.shieldCharges > 0) {
+                profile.shieldCharges--;
+                shield = 100;
+                saveProfile();
+                rings.push({ x: heroAnim.x, y: canvas.height - 62, r: 24, maxR: 92, life: 1, color: '#67e8f9' });
+                playSfx(420, 880, 0.26, 'triangle', 0.16);
+                notify('💠 Reserve Shield deployed! 100%');
+            } else {
+                rings.push({ x: heroAnim.x, y: canvas.height - 62, r: 28, maxR: 66, life: 0.9, color: shield > 25 ? '#38bdf8' : '#ff3b5c' });
+                playSfx(260, 110, 0.16, 'square', 0.12);
+            }
         } else { lives -= hullDamage; shipHitFlash = 1; playSfx(140, 45, 0.25, 'sawtooth', 0.22); }
         updateHUD(); if (lives <= 0) finishRun(false);
     }
@@ -837,14 +907,15 @@
     // UI wiring
     el('save-profile-btn').addEventListener('click', () => {
         const name = el('player-name').value.trim(); if (!name) return notify('Enter a player name first.');
-        profile.name = name; profile.tag = (el('player-tag').value || 'ZIX-01').trim();
+        profile.name = name; profile.tag = (el('player-tag').value || 'ZX-01').trim();
         profile.profileSaved = true; saveProfile(); syncUI();
     });
     el('top-profile-bar').addEventListener('click', () => {
         const hList = Object.entries(sprites.headPaths).map(([k, v]) => `head.${k}: ${v}`).join('<br>') || '—';
         const aList = Object.entries(sprites.artPaths).map(([k, v]) => `art.${k}: ${v}`).join('<br>') || '—';
         const wList = Object.entries(sprites.wallPaths).map(([k, v]) => `wall.${k}: ${v}`).join('<br>') || 'fallback art';
-        el('profile-detail').innerHTML = `<strong>${profile.name || 'Player'}</strong> (${profile.tag}) • ${profile.coins} ZIX<br>Avatar: <strong>${sprites.avatarPath || 'fallback'}</strong> • Top: <strong>${sprites.topArtPath || 'fallback'}</strong><br>Coin: <strong>${sprites.coinPath || 'fallback'}</strong> • Bot: <strong>${sprites.botPath || 'fallback'}</strong><br>Ship: <strong>${getShipSpec().name}</strong><br><br><strong>Heads:</strong><br>${hList}<br><br><strong>Boss Arts:</strong><br>${aList}<br><br><strong>Walls:</strong><br>${wList}`;
+        const sList = Object.entries(sprites.shipThumbs).map(([k, v]) => `ship.${k}: ${v}`).join('<br>') || 'fallback ship';
+        el('profile-detail').innerHTML = `<strong>${profile.name || 'Player'}</strong> (${profile.tag}) • ${profile.coins} ZXS • 💠 ${profile.shieldCharges}/3<br>Avatar: <strong>${sprites.avatarPath || 'fallback'}</strong> • Top: <strong>${sprites.topArtPath || 'fallback'}</strong><br>Coin: <strong>${sprites.coinPath || 'fallback'}</strong> • Bot: <strong>${sprites.botPath || 'fallback'}</strong><br>Ship: <strong>${getShipSpec().name}</strong><br><br><strong>Ships:</strong><br>${sList}<br><br><strong>Heads:</strong><br>${hList}<br><br><strong>Boss Arts:</strong><br>${aList}<br><br><strong>Walls:</strong><br>${wList}`;
         showOverlay('profile-menu');
     });
     el('reopen-edit-btn').addEventListener('click', () => { profile.profileSaved = false; syncUI(); showOverlay('start-menu'); });
@@ -852,7 +923,7 @@
         const k = b.dataset.diff; if (!isDiffUnlocked(k)) return notify(`Reach ${SECTORS[DIFFS[k].unlockIdx].title} first.`);
         profile.diff = k; saveProfile(); syncUI();
     }));
-    el('reset-run-btn').addEventListener('click', () => { profile = defaultProfile(); saveProfile(); syncUI(); notify('Progress reset.'); });
+    el('reset-run-btn').addEventListener('click', () => { profile = defaultProfile(); applyEquippedShipSprite(); saveProfile(); syncUI(); notify('Progress reset.'); });
     el('shop-btn').addEventListener('click', () => { renderShop(); showOverlay('shop-menu'); });
     el('start-btn').addEventListener('click', () => openBriefing(profile.selectedSector, false));
     el('rift-btn').addEventListener('click', () => { if (!profile.campaignCleared) return notify('Clear Omega Throne first.'); openBriefing(SECTORS.length - 1, true); });
@@ -908,7 +979,7 @@
         }
         if (t.type === 'hazard' || t.type === 'shard') { spawnExplosion(t.x, t.y, '#ff3b5c', 12, 4); return applyImpact(0.5, 34); }
         combo++; maxCombo = Math.max(maxCombo, combo); shield = Math.min(100, shield + 2.5);
-        profile.coins += (t.type === 'chain' ? 4 : 1);
+        profile.coins += (t.type === 'chain' && combo >= 4) ? 2 : 0;
         score += Math.round((t.type === 'chain' ? 5 : 2) * Math.max(1, Math.floor(combo / 4) + 1) * DIFFS[profile.diff].mult);
         sectorHits++; surge = Math.min(100, surge + (t.type === 'chain' ? 22 : 12));
         playMusicalHit(t.type); spawnExplosion(t.x, t.y, t.color, 10, 1.5);
@@ -1036,7 +1107,7 @@
                     spawnTimer = 0; const x = 42 + Math.random() * (canvas.width - 84);
                     if (Math.random() < 0.22) targets.push({ x, y: -24, vy: 125, vx: Math.sin(timeSec * 3) * 45, r: 24, type: 'bot', color: '#67e8f9' });
                     else targets.push({ x, y: -24, vy: 165 + Math.random() * 80, vx: (Math.random() - 0.5) * 90, r: 22, type: 'hazard', color: '#ff3b5c' });
-                    if (Math.random() < 0.5) coins.push({ x: 40 + Math.random() * (canvas.width - 80), y: -20, vy: 140, r: 14, phase: Math.random() * 6 });
+                    if (Math.random() < 0.45) coins.push({ x: 40 + Math.random() * (canvas.width - 80), y: -20, vy: 140, r: 14, phase: Math.random() * 6 });
                 }
                 if (beltTimer >= 14) finishRun(true);
             } else if (boss) {
@@ -1058,7 +1129,7 @@
                     spawnTimer = 0; const r = Math.random();
                     const type = r < cfg.hazard ? 'hazard' : (r < cfg.hazard + 0.22 ? 'chain' : 'core');
                     targets.push({ x: 38 + Math.random() * Math.max(30, canvas.width - 76), y: -20, vy: cfg.speed * 56 * d.speedMul, vx: (Math.random() - 0.5) * cfg.sway * 36, r: 21, type, color: type === 'hazard' ? '#ff3b5c' : (type === 'chain' ? '#38bdf8' : '#00f0ff') });
-                    if (Math.random() < 0.28) coins.push({ x: 38 + Math.random() * (canvas.width - 76), y: -20, vy: cfg.speed * 52 * d.speedMul, r: 14, phase: Math.random() * 6 });
+                    if (Math.random() < 0.16) coins.push({ x: 38 + Math.random() * (canvas.width - 76), y: -20, vy: cfg.speed * 52 * d.speedMul, r: 14, phase: Math.random() * 6 });
                 }
             }
 
@@ -1067,7 +1138,7 @@
                 const c = coins[i], dx = heroAnim.x - c.x, dy = shipY - c.y, dist = Math.hypot(dx, dy);
                 if (dist < 135 && dist > 1) { c.x += (dx / dist) * 260 * dt; c.y += (dy / dist) * 260 * dt; }
                 else c.y += c.vy * dt;
-                if (dist < c.r + bubbleR) { coins.splice(i, 1); profile.coins += 3; score += 5; spawnExplosion(c.x, c.y, '#38bdf8', 8, 0); playSfx(680, 960, 0.1, 'sine', 0.12); updateHUD(); continue; }
+                if (dist < c.r + bubbleR) { coins.splice(i, 1); profile.coins += 2; score += 5; spawnExplosion(c.x, c.y, '#38bdf8', 8, 0); playSfx(680, 960, 0.1, 'sine', 0.12); updateHUD(); continue; }
                 if (c.y > canvas.height + 25) coins.splice(i, 1);
             }
             for (let i = targets.length - 1; i >= 0; i--) {
@@ -1075,7 +1146,7 @@
                 if (t.x < t.r + 10 || t.x > canvas.width - t.r - 10) t.vx = -(t.vx || 0);
                 if (Math.hypot(t.x - heroAnim.x, t.y - shipY) < t.r + bubbleR) {
                     targets.splice(i, 1);
-                    if (t.type === 'bot') { lives = Math.min(4.5, lives + 1); profile.coins += 15; playSfx(500, 980, 0.22, 'triangle', 0.18); notify('🤖 Bot rescued! +1 ♥ & 15 ZIX'); updateHUD(); }
+                    if (t.type === 'bot') { lives = Math.min(4.5, lives + 1); profile.coins += 18; playSfx(500, 980, 0.22, 'triangle', 0.18); notify('Bot rescued! +1 ♥ & 18 ZXS'); updateHUD(); }
                     else if (t.type === 'hazard' || t.type === 'shard') { spawnExplosion(t.x, t.y, '#ff3b5c', 12, 5); applyImpact(0.5, 34); }
                     continue;
                 }
