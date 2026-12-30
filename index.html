@@ -11,39 +11,40 @@
         body{background:#030407;color:#f8fafc;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100dvh;overflow:hidden;font-variant-numeric:tabular-nums}
         #game-container{position:relative;width:100%;max-width:480px;height:100dvh;max-height:920px;background:#050814;overflow:hidden;box-shadow:0 0 60px rgba(0,240,255,.25);padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}
         canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
-        .overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,8,19,.86),rgba(3,6,15,.97));backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(14px + var(--safe-top)) 14px calc(16px + var(--safe-bottom));overflow-y:auto;z-index:20;text-align:center}
+        .overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,8,19,.86),rgba(3,6,15,.97));backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(12px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));overflow-y:auto;z-index:20;text-align:center}
         .overlay.center{justify-content:center}.overlay.no-bg .bg-art{display:none}
         .overlay.pause-view{background:#030407;backdrop-filter:none;justify-content:space-between}
         .overlay.end-view{justify-content:center;background:linear-gradient(180deg,rgba(4,8,19,.52),rgba(3,6,15,.82))}
-        .bg-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 16%;pointer-events:none;z-index:0}
+        .bg-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 24%;pointer-events:none;z-index:0}
         .overlay.menu-view{justify-content:space-between;background:transparent;backdrop-filter:none}
         .overlay.menu-view .bg-art{opacity:1}
         .overlay.end-view .bg-art{opacity:.72;object-position:50% 50%}
-        .menu-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(3,6,15,.82) 0%,rgba(3,6,15,.22) 30%,rgba(3,6,15,.16) 56%,rgba(3,6,15,.88) 88%,rgba(3,6,15,.96) 100%)}
+        .menu-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(3,6,15,.9) 0%,rgba(3,6,15,.36) 22%,rgba(3,6,15,.04) 38%,rgba(3,6,15,.04) 70%,rgba(3,6,15,.9) 89%,rgba(3,6,15,.97) 100%)}
         .menu-top,.menu-bottom{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center}
         .pause-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(3,4,7,.22),rgba(3,4,7,.06) 44%,rgba(3,4,7,.95))}
         .pause-card{position:relative;z-index:2;width:100%;background:rgba(6,11,26,.97);border:1px solid rgba(0,240,255,.55);border-radius:20px;padding:15px 14px;box-shadow:0 12px 32px rgba(0,0,0,.7)}
-        h1{font-size:2rem;letter-spacing:6px;font-weight:900;background:linear-gradient(90deg,#00f0ff,#facc15);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:2px}
-        .sub{color:#f8fafc;font-size:.76rem;font-weight:700;letter-spacing:.35px;margin-bottom:8px;text-shadow:0 2px 12px rgba(0,0,0,.95)}
-        .row{display:flex;gap:7px;width:100%;margin-bottom:7px;flex-wrap:wrap}
+        h1{font-size:1.88rem;letter-spacing:6px;font-weight:900;background:linear-gradient(90deg,#00f0ff,#facc15);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:1px}
+        .sub{color:#f8fafc;font-size:.72rem;font-weight:700;letter-spacing:.35px;margin-bottom:6px;text-shadow:0 2px 12px rgba(0,0,0,.95)}
+        .row{display:flex;gap:7px;width:100%;margin-bottom:6px;flex-wrap:wrap}
         .btn{flex:1;min-width:64px;padding:11px 10px;border-radius:14px;border:1px solid rgba(0,240,255,.42);background:linear-gradient(180deg,rgba(22,36,70,.98),rgba(8,14,28,.99));color:#f8fafc;font-weight:800;font-size:.76rem;letter-spacing:.5px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 16px rgba(0,0,0,.38)}
         .btn.active{border-color:var(--gold);background:rgba(250,204,21,.22);box-shadow:0 0 16px rgba(250,204,21,.3)}.btn:disabled{opacity:.4;cursor:not-allowed}
         .primary{background:linear-gradient(135deg,#00f0ff,#38bdf8 45%,#a855f7);color:#030407;border:none;font-weight:900;font-size:.88rem;letter-spacing:1.1px;box-shadow:0 6px 22px rgba(0,240,255,.42)}
         .gold{border-color:rgba(250,204,21,.9);color:#fef08a;background:linear-gradient(180deg,rgba(82,60,12,.97),rgba(38,27,6,.99))}
-        .panel{width:100%;background:rgba(6,12,28,.94);border:1px solid rgba(255,255,255,.24);border-radius:15px;padding:9px 12px;margin-bottom:7px;text-align:left;font-size:.75rem;font-weight:600;color:#f8fafc;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-        .pilot-card{display:flex;align-items:center;gap:10px;padding:8px 10px}
-        .pilot-avatar-wrap{position:relative;width:44px;height:44px;flex:0 0 auto}
-        .pilot-avatar{width:44px;height:44px;border-radius:14px;object-fit:cover;object-position:50% 18%;border:1.5px solid rgba(0,240,255,.85);background:#040814;box-shadow:0 0 14px rgba(0,240,255,.28)}
+        .panel{width:100%;background:rgba(6,12,28,.92);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:7px 11px;margin-bottom:6px;text-align:left;font-size:.73rem;font-weight:600;color:#f8fafc;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+        .pilot-card{display:flex;align-items:center;gap:8px;padding:6px 9px}
+        .pilot-avatar-wrap{position:relative;width:36px;height:36px;flex:0 0 auto}
+        .pilot-avatar{width:36px;height:36px;border-radius:12px;object-fit:cover;object-position:50% 18%;border:1.5px solid rgba(0,240,255,.85);background:#040814;box-shadow:0 0 12px rgba(0,240,255,.28)}
         .pilot-avatar.down{border-color:rgba(255,59,92,.9);box-shadow:0 0 16px rgba(255,59,92,.35)}
-        .pilot-dot{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #060c1c;box-shadow:0 0 8px rgba(34,197,94,.8)}
-        .pilot-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+        .pilot-dot{position:absolute;right:-2px;bottom:-2px;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid #060c1c}
+        .pilot-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
         .pilot-top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
-        .pilot-sub{font-size:.65rem;color:#94a3b8;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+        .pilot-sub{font-size:.62rem;color:#cbd5e1;font-weight:700;letter-spacing:.35px;text-transform:uppercase}
         .pause-head{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px}
         .hangar-head{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}
-        .badge-live{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:rgba(0,240,255,.16);border:1px solid rgba(0,240,255,.65);color:#67e8f9;font-size:.66rem;font-weight:800;letter-spacing:.6px}
-        .sector-picker{width:100%;display:flex;align-items:center;gap:7px;background:rgba(6,12,28,.96);border:1px solid rgba(0,240,255,.5);border-radius:16px;padding:8px 10px;margin-bottom:7px;touch-action:pan-y}
+        .badge-live{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;background:rgba(0,240,255,.16);border:1px solid rgba(0,240,255,.65);color:#67e8f9;font-size:.62rem;font-weight:800;letter-spacing:.5px}
+        .sector-picker{width:100%;display:flex;align-items:center;gap:7px;background:rgba(6,12,28,.96);border:1px solid rgba(0,240,255,.5);border-radius:16px;padding:7px 10px;margin-bottom:6px;touch-action:pan-y}
         .sector-picker-mid{flex:1;min-width:0;text-align:center}
+        .sector-picker-num{font-size:.62rem;color:#67e8f9;font-weight:900;letter-spacing:1px;text-transform:uppercase}
         .sector-picker-title{font-size:.86rem;font-weight:900;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .sector-picker-sub{font-size:.66rem;color:#fef08a;font-weight:800;letter-spacing:.5px}
         .stars-5{letter-spacing:1.5px;font-size:.74rem;color:#facc15}
@@ -62,7 +63,7 @@
         .boss-bar{height:6px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin-bottom:4px}.boss-bar.shd>div{height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8)}.boss-bar.hp>div{height:100%;background:linear-gradient(90deg,#ff3b5c,#facc15)}
         .boss-vox{font-size:.72rem;font-style:normal;font-weight:700;letter-spacing:.2px;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .pill-btn{pointer-events:auto;padding:3px 9px;border-radius:999px;font-size:.62rem;font-weight:900;border:1px solid rgba(255,59,92,.85);background:rgba(50,10,22,.94);color:#fecdd3;cursor:pointer}
-        .fab{position:absolute;bottom:calc(104px + var(--safe-bottom));width:62px;height:62px;border-radius:18px;border:2px solid rgba(255,255,255,.42);background:linear-gradient(180deg,rgba(15,25,52,.97),rgba(7,12,26,.99));color:#f8fafc;font-weight:900;font-size:.66rem;letter-spacing:.6px;z-index:12;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 8px 22px rgba(0,0,0,.58)}
+        .fab{position:absolute;bottom:calc(22px + var(--safe-bottom));width:66px;height:66px;border-radius:18px;border:2px solid rgba(255,255,255,.42);background:linear-gradient(180deg,rgba(15,25,52,.97),rgba(7,12,26,.99));color:#f8fafc;font-weight:900;font-size:.66rem;letter-spacing:.6px;z-index:12;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 8px 22px rgba(0,0,0,.58)}
         #rocket-btn{left:12px;border-color:#38bdf8;color:#7dd3fc}#surge-btn{right:12px}#surge-btn.ready{border-color:var(--gold);color:#fef08a;box-shadow:0 0 22px rgba(250,204,21,.78)}
         .intro-card{width:100%;background:rgba(7,12,28,.97);border:1px solid rgba(0,240,255,.6);border-radius:20px;padding:13px;display:flex;flex-direction:column;align-items:center;gap:9px}
         .intro-art{width:100%;max-height:36vh;object-fit:contain;object-position:50% 50%;border-radius:14px;background:#04060b;border:1px solid rgba(255,255,255,.14)}
@@ -80,7 +81,7 @@
         .end-stats{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
         .stat-box{background:rgba(11,19,38,.96);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:6px 4px}
         .stat-box strong{display:block;font-size:.84rem;color:#fef08a}.stat-box span{font-size:.58rem;color:#cbd5e1;text-transform:uppercase;letter-spacing:.5px}
-        #toast{position:absolute;left:50%;bottom:calc(176px + var(--safe-bottom));transform:translateX(-50%);z-index:25;background:rgba(9,15,32,.97);border:1px solid var(--gold);color:#fef08a;padding:7px 15px;border-radius:999px;font-size:.74rem;font-weight:800;letter-spacing:.3px;pointer-events:none;max-width:92%;white-space:nowrap}
+        #toast{position:absolute;left:50%;bottom:calc(104px + var(--safe-bottom));transform:translateX(-50%);z-index:25;background:rgba(9,15,32,.97);border:1px solid var(--gold);color:#fef08a;padding:7px 15px;border-radius:999px;font-size:.74rem;font-weight:800;letter-spacing:.3px;pointer-events:none;max-width:92%;white-space:nowrap}
         .hidden{display:none!important}
     </style>
 </head>
@@ -157,6 +158,7 @@
             <div class="sector-picker" id="sector-picker">
                 <button id="sec-prev" class="nav-btn" type="button">‹</button>
                 <div class="sector-picker-mid">
+                    <div id="sec-num" class="sector-picker-num">GAME 1 / 200</div>
                     <div id="sec-title" class="sector-picker-title">Drift</div>
                     <div id="sec-sub" class="sector-picker-sub">AEGIS CORE</div>
                 </div>
@@ -236,8 +238,9 @@
 
 <script>
 (() => {
-    const KEY = 'zixeus_protocol_v39';
+    const KEY = 'zixeus_protocol_v41';
     const TOTAL_SECTORS = 200;
+    const MAX_COLLECT_COINS = 25;
     const DIRS = ['', 'assets/', 'img/', 'images/'];
 
     const SHIPS = [
@@ -268,17 +271,17 @@
     };
 
     const BASE_SECTORS = [
-        { title: 'Drift',    goal: 20, beltSec: 11, speed: 2.05, key: 'aegis',  shield: 150, hp: 140, zxs: 8 },
-        { title: 'Ion',      goal: 24, beltSec: 12, speed: 2.25, key: 'vortex', shield: 185, hp: 175, zxs: 10 },
-        { title: 'Breach',   goal: 28, beltSec: 12, speed: 2.45, key: 'chrono', shield: 225, hp: 215, zxs: 12 },
-        { title: 'Orbit',    goal: 34, beltSec: 13, speed: 2.7,  key: 'omega',  shield: 280, hp: 270, zxs: 16 },
-        { title: 'Spires',   goal: 40, beltSec: 14, speed: 2.95, key: 'vortex', shield: 340, hp: 330, zxs: 20 },
-        { title: 'Citadel',  goal: 46, beltSec: 14, speed: 3.2,  key: 'aegis',  shield: 400, hp: 395, zxs: 26 },
-        { title: 'Fracture', goal: 54, beltSec: 15, speed: 3.45, key: 'chrono', shield: 480, hp: 475, zxs: 34 },
-        { title: 'Eclipse',  goal: 60, beltSec: 16, speed: 3.7,  key: 'omega',  shield: 560, hp: 565, zxs: 44 },
-        { title: 'Gate',     goal: 68, beltSec: 16, speed: 3.95, key: 'vortex', shield: 660, hp: 680, zxs: 58 },
-        { title: 'Core',     goal: 76, beltSec: 17, speed: 4.2,  key: 'aegis',  shield: 780, hp: 820, zxs: 76 },
-        { title: 'Throne',   goal: 84, beltSec: 18, speed: 4.45, key: 'omega',  shield: 940, hp: 1020,zxs: 105 }
+        { title: 'Drift',    goal: 16, beltSec: 10, speed: 2.0,  key: 'aegis',  shield: 140, hp: 130, zxs: 8 },
+        { title: 'Ion',      goal: 18, beltSec: 10, speed: 2.15, key: 'vortex', shield: 170, hp: 160, zxs: 10 },
+        { title: 'Breach',   goal: 20, beltSec: 10, speed: 2.3,  key: 'chrono', shield: 205, hp: 195, zxs: 12 },
+        { title: 'Orbit',    goal: 22, beltSec: 10, speed: 2.5,  key: 'omega',  shield: 250, hp: 240, zxs: 16 },
+        { title: 'Spires',   goal: 24, beltSec: 10, speed: 2.7,  key: 'vortex', shield: 300, hp: 290, zxs: 20 },
+        { title: 'Citadel',  goal: 26, beltSec: 10, speed: 2.9,  key: 'aegis',  shield: 360, hp: 350, zxs: 26 },
+        { title: 'Fracture', goal: 28, beltSec: 10, speed: 3.1,  key: 'chrono', shield: 420, hp: 415, zxs: 34 },
+        { title: 'Eclipse',  goal: 30, beltSec: 10, speed: 3.3,  key: 'omega',  shield: 490, hp: 490, zxs: 44 },
+        { title: 'Gate',     goal: 32, beltSec: 10, speed: 3.5,  key: 'vortex', shield: 570, hp: 580, zxs: 58 },
+        { title: 'Core',     goal: 34, beltSec: 10, speed: 3.7,  key: 'aegis',  shield: 670, hp: 690, zxs: 76 },
+        { title: 'Throne',   goal: 36, beltSec: 10, speed: 3.9,  key: 'omega',  shield: 790, hp: 820, zxs: 105 }
     ];
 
     const BOSS_POOL = ['aegis', 'vortex', 'chrono', 'omega'];
@@ -343,14 +346,14 @@
             const gainFactor = i < 3 ? 1 : (1 + t * 0.16);
             list.push({
                 title: `${b.title}${rush ? ' ⚡' : ''}`,
-                goal: Math.min(110, b.goal + t * 2),
-                beltSec: Math.min(22, b.beltSec + Math.floor(t / 2)),
-                speed: Math.min(5.6, b.speed + t * 0.11),
+                goal: Math.min(60, b.goal + t * 2),
+                beltSec: 10,
+                speed: Math.min(4.8, b.speed + t * 0.09),
                 key,
                 boss: meta.name,
                 rush,
-                shield: Math.round(b.shield * (1 + t * 0.12)),
-                hp: Math.round(b.hp * (1 + t * 0.12)),
+                shield: Math.round(b.shield * (1 + t * 0.1)),
+                hp: Math.round(b.hp * (1 + t * 0.1)),
                 zxs: Math.max(6, Math.round(b.zxs * gainFactor)),
                 free: i === 0
             });
@@ -520,9 +523,10 @@
     window.addEventListener('resize', resize); resize();
 
     let playing = false, paused = false, introOpen = false, phase = 'flight', beltTimer = 0, gatherTimer = 0, flyInTimer = 0, pendingBossKey = 'aegis', crisisBotSpawned = false;
-    let sectorIdx = 0, score = 0, runCoins = 0, combo = 0, maxCombo = 0, shots = 0, hits = 0, swapUsed = false, rushRemaining = 0, violetBotsLeft = 1, darkRocksLeft = 3;
+    let sectorIdx = 0, score = 0, runCoins = 0, collectCoinsSpawned = 0, collectCoinsCap = 25, combo = 0, maxCombo = 0, shots = 0, hits = 0, swapUsed = false, rushRemaining = 0, violetBotsLeft = 1, minesLeft = 2;
     let lives = 3, shield = 100, shdDelay = 0, invuln = 0, surge = 0, spawnT = 0, shake = 0, waveClearTimer = 0;
     let boss = null, targets = [], coins = [], bolts = [], rocketsFx = [], shipX = 240, targetShipX = 240, shipLift = 0, shipGone = false;
+    let dragPointerId = null, dragStartX = 0, dragShipStartX = 240;
 
     function renderHull() { const v = Math.max(0, Math.min(4, lives)); el('hud-hull').innerHTML = Array.from({ length: 4 }, (_, i) => `<span class="hull-orb ${v <= 1.1 ? 'low' : ''}"><span style="transform:scaleY(${Math.max(0, Math.min(1, v - i))})"></span></span>`).join(''); }
 
@@ -552,8 +556,9 @@
             </div>
         `;
         syncAvatarDom();
+        el('sec-num').textContent = `GAME ${state.selected + 1} / ${TOTAL_SECTORS}`;
         el('sec-title').innerHTML = `${ok ? '' : '🔒 '}${cur.title} ${starsHtml(stars)}`;
-        el('sec-sub').textContent = `${cur.boss} • ${cur.key.toUpperCase()} WALL`;
+        el('sec-sub').textContent = `${cur.boss}`;
         el('sec-prev').disabled = state.selected <= 0;
         el('sec-next').disabled = state.selected >= TOTAL_SECTORS - 1;
         el('menu-advisor').textContent = BOSS_META[cur.key]?.weakness || '';
@@ -569,7 +574,7 @@
         syncAvatarDom();
         let html = `
             <div class="shop-item"><div><strong>Exchange PTS → ZXS</strong><div style="font-size:.64rem;color:#94a3b8;">Convert ${ptsBatch} banked points into 24 ZXS</div></div><button class="btn gold" id="ex-pts" ${state.pointsBank < ptsBatch ? 'disabled' : ''}>+24 ZXS</button></div>
-            <div class="shop-item"><div><strong>Missile (+1)</strong><div style="font-size:.64rem;color:#94a3b8;">Pierces boss shields &amp; clears skull barrage</div></div><button class="btn gold" id="buy-rkt" ${state.coins < rktCost ? 'disabled' : ''}>${rktCost}</button></div>
+            <div class="shop-item"><div><strong>Missile (+1)</strong><div style="font-size:.64rem;color:#94a3b8;">Pierces boss shields &amp; clears mines</div></div><button class="btn gold" id="buy-rkt" ${state.coins < rktCost ? 'disabled' : ''}>${rktCost}</button></div>
             <div class="shop-item"><div><strong>Reserve Swap (1x/run)</strong><div style="font-size:.64rem;color:#94a3b8;">Single paid rescue if hull fails</div></div><button class="btn gold" id="buy-swap" ${state.reserveSwap || state.coins < swapCost ? 'disabled' : ''}>${state.reserveSwap ? 'ARMED' : swapCost}</button></div>
             <div class="shop-item"><div><strong>Beam LV${state.beamLv} → ${state.beamLv + 1}</strong><div style="font-size:.64rem;color:#94a3b8;">+22% damage &amp; wider volley</div></div><button class="btn gold" id="buy-beam" ${state.coins < beamCost ? 'disabled' : ''}>${beamCost}</button></div>
         `;
@@ -594,11 +599,13 @@
     function startRun(idx) {
         initAudio(); sectorIdx = Math.max(0, Math.min(TOTAL_SECTORS - 1, idx)); playing = true; paused = false; introOpen = false; swapUsed = false; crisisBotSpawned = false;
         const sec = sectors()[sectorIdx];
-        rushRemaining = sec.rush ? Math.min(4, 2 + Math.floor(decaTier(sectorIdx) / 4)) : 1;
+        rushRemaining = sec.rush ? Math.min(3, 2 + Math.floor(decaTier(sectorIdx) / 6)) : 1;
         violetBotsLeft = sec.rush ? 2 : 1;
-        darkRocksLeft = Math.min(6, 2 + Math.floor(decaTier(sectorIdx) / 3));
+        minesLeft = Math.min(4, 1 + Math.floor(decaTier(sectorIdx) / 4));
+        collectCoinsSpawned = 0;
+        collectCoinsCap = Math.min(MAX_COLLECT_COINS, 12 + Math.min(13, decaTier(sectorIdx) * 2));
         phase = 'flight'; beltTimer = 0; gatherTimer = 0; flyInTimer = 0; waveClearTimer = 0; score = 0; runCoins = 0; combo = 0; maxCombo = 0; shots = 0; hits = 0; lives = 3; shield = 100; shdDelay = 0; invuln = 0.9; surge = 0;
-        boss = null; targets = []; coins = []; bolts = []; rocketsFx = []; shipX = viewW / 2; targetShipX = viewW / 2; shipLift = 0; shipGone = false;
+        boss = null; targets = []; coins = []; bolts = []; rocketsFx = []; shipX = viewW / 2; targetShipX = viewW / 2; shipLift = 0; shipGone = false; dragPointerId = null;
         el('start-menu').classList.add('hidden'); el('end-menu').classList.add('hidden'); el('boss-intro').classList.add('hidden');
         el('hud').classList.remove('hidden'); el('rocket-btn').classList.remove('hidden'); el('surge-btn').classList.remove('hidden');
         updateHUD(); startSynth();
@@ -606,8 +613,13 @@
 
     function startFlyInToBoss(key) {
         pendingBossKey = key;
+        phase = 'flyin';
         flyInTimer = 1.25;
         shipGone = false;
+        targets = [];
+        coins = [];
+        shield = Math.max(shield, 100);
+        updateHUD();
         toast('Launching to boss sector...');
         sfxPierce();
     }
@@ -640,7 +652,7 @@
         const sec = sectors()[sectorIdx], s = shipSpec(), volleys = shotCountForShip();
         el('hud-score').textContent = score;
         el('hud-coins').textContent = `${state.coins} ZXS`;
-        const tag = phase === 'gather' ? `COLLECT ${Math.ceil(gatherTimer)}s` : (phase === 'belt' ? `BELT ${Math.ceil(beltTimer)}s` : (boss ? boss.name : sec.title));
+        const tag = phase === 'gather' ? `COLLECT ${collectCoinsSpawned}/${collectCoinsCap}` : (phase === 'belt' ? `BELT ${Math.max(0, Math.ceil(beltTimer))}s` : (boss ? boss.name : `#${sectorIdx + 1} ${sec.title}`));
         el('hud-chapter').textContent = `${tag}${state.ngCycle ? ` NG+${state.ngCycle}` : ''}`;
         el('hud-combo').textContent = combo >= 2 ? `${combo}x` : '';
         el('hud-shield').textContent = `${Math.max(0, Math.round(shield))}%`;
@@ -713,7 +725,7 @@
         endImg.classList.toggle('down', breached);
         el('end-trophy').textContent = trophyForRun(breached, isFinal, earnedStars);
         el('end-title').textContent = breached ? 'BREACHED' : (isFinal ? 'OMEGA FALLEN' : 'SECTOR CLEARED');
-        el('end-summary').innerHTML = `${sec.title} • ${defeatedBoss?.name || sec.boss} • ${starsHtml(earnedStars)}`;
+        el('end-summary').innerHTML = `#${sectorIdx + 1} ${sec.title} • ${defeatedBoss?.name || sec.boss} • ${starsHtml(earnedStars)}`;
         el('end-stats').innerHTML = `<div class="stat-box"><strong>${score}</strong><span>Score</span></div><div class="stat-box"><strong>${maxCombo}x</strong><span>Combo</span></div><div class="stat-box"><strong>+${gain}</strong><span>ZXS</span></div><div class="stat-box"><strong>${acc}%</strong><span>Accuracy</span></div>`;
         el('end-note').textContent = isFinal ? 'All 200 sectors cleared! NG+ unlocked.' : (BOSS_VOX[wallKey]?.defeat?.[0] || 'Next sector awaits.');
         el('next-btn').classList.toggle('hidden', breached);
@@ -721,9 +733,9 @@
     }
 
     function damage(hullDmg, shdDrain) {
-        if (invuln > 0) return;
+        if (invuln > 0 || phase === 'gather' || phase === 'flyin' || flyInTimer > 0) return;
         combo = 0; shdDelay = 2.6; shake = 9;
-        const drain = (shdDrain * Math.min(1.4, ngScale(sectorIdx))) / shipSpec().shieldMul;
+        const drain = (shdDrain * Math.min(1.3, ngScale(sectorIdx))) / shipSpec().shieldMul;
         if (shield > 0) {
             shield = Math.max(0, shield - drain);
             sfxImpact(false);
@@ -751,7 +763,7 @@
             endImg.src = art.avatarUrl || art.bg || '';
             endImg.classList.add('down');
             el('end-trophy').textContent = '💥';
-            el('end-title').textContent = 'DOWN'; el('end-summary').innerHTML = `${sec.title} • ${score} PTS • ${starsHtml(0)}`;
+            el('end-title').textContent = 'DOWN'; el('end-summary').innerHTML = `#${sectorIdx + 1} ${sec.title} • ${score} PTS • ${starsHtml(0)}`;
             el('end-stats').innerHTML = `<div class="stat-box"><strong>${score}</strong><span>Score</span></div><div class="stat-box"><strong>${maxCombo}x</strong><span>Combo</span></div><div class="stat-box"><strong>+${runCoins}</strong><span>ZXS</span></div><div class="stat-box"><strong>${state.pointsBank}</strong><span>Total PTS</span></div>`;
             el('end-note').textContent = 'Pilot signal lost — banked 50% PTS to Hangar.';
             el('next-btn').classList.add('hidden'); el('end-menu').classList.remove('hidden');
@@ -759,7 +771,7 @@
     }
 
     function spawnVolley(tx, ty, color, volleys) {
-        const baseY = viewH - 64 - shipLift;
+        const baseY = viewH - 55 - shipLift;
         const offsets = volleys === 1 ? [0] : (volleys === 2 ? [-12, 12] : [-18, 0, 18]);
         offsets.forEach(ox => bolts.push({ x1: shipX + ox * 0.5, y1: baseY, x2: tx + ox, y2: ty, color, life: 1 }));
     }
@@ -769,11 +781,11 @@
         if (state.rockets <= 0) return toast('No missiles left.');
         const s = shipSpec(), volleys = shotCountForShip();
         state.rockets--; save(); sfxRocket();
-        targets = targets.filter(t => t.type === 'bot' || t.type === 'violet_bot' || t.type === 'dark_rock');
+        targets = targets.filter(t => t.type === 'bot' || t.type === 'violet_bot');
         if (boss) {
             const meta = BOSS_META[boss.key] || { msMul: 1 };
             const dmgMul = 0.85 + volleys * 0.22;
-            rocketsFx.push({ x: shipX, y: viewH - 64 - shipLift, tx: boss.x, ty: boss.y, color: s.rocketColor, life: 1 });
+            rocketsFx.push({ x: shipX, y: viewH - 55 - shipLift, tx: boss.x, ty: boss.y, color: s.rocketColor, life: 1 });
             if (boss.shield > 0) { boss.shield = Math.max(0, boss.shield - 160 * meta.msMul * dmgMul); boss.overload = 2.4; speakBoss(boss.key, 'overload'); }
             else { boss.hp -= 90 * meta.msMul * dmgMul; boss.overload = 1.6; speakBoss(boss.key, 'hit'); }
             updateHUD(); if (boss.hp <= 0) finishRun(false);
@@ -789,7 +801,7 @@
     el('surge-btn').addEventListener('click', () => {
         if (!playing || paused || introOpen || flyInTimer > 0 || surge < 100) return;
         const meta = boss ? (BOSS_META[boss.key] || { surgeMul: 1 }) : { surgeMul: 1 };
-        surge = 0; shield = Math.min(100, shield + 18); sfxShieldCharge(); targets = targets.filter(t => t.type === 'bot' || t.type === 'violet_bot' || t.type === 'dark_rock');
+        surge = 0; shield = Math.min(100, shield + 18); sfxShieldCharge(); targets = targets.filter(t => t.type === 'bot' || t.type === 'violet_bot');
         if (boss) {
             if (boss.shield > 0) { boss.shield = Math.max(0, boss.shield - 85 * meta.surgeMul); speakBoss(boss.key, 'overload'); }
             else { boss.hp -= 65 * meta.surgeMul * (1 + (state.beamLv - 1) * 0.22); speakBoss(boss.key, 'hit'); }
@@ -798,34 +810,34 @@
         updateHUD();
     });
 
-    canvas.addEventListener('pointermove', e => {
-        if (!playing || paused || introOpen || flyInTimer > 0) return;
-        if ((e.buttons & 1) === 0 && e.pointerType === 'mouse') return;
-        const r = canvas.getBoundingClientRect();
-        targetShipX = Math.max(36, Math.min(viewW - 36, (e.clientX - r.left) * (viewW / r.width)));
-    });
-
     canvas.addEventListener('pointerdown', e => {
-        if (!playing || paused || introOpen || flyInTimer > 0) return; initAudio();
+        if (!playing || paused || introOpen || flyInTimer > 0) return;
+        initAudio();
         const r = canvas.getBoundingClientRect();
         const x = (e.clientX - r.left) * (viewW / r.width), y = (e.clientY - r.top) * (viewH / r.height);
-        targetShipX = Math.max(36, Math.min(viewW - 36, x));
+        dragPointerId = e.pointerId;
+        dragStartX = x;
+        dragShipStartX = shipX;
+        try { canvas.setPointerCapture(e.pointerId); } catch {}
+
+        if (phase === 'gather') return;
+
         shots++;
         const s = shipSpec(), volleys = shotCountForShip();
         const pwr = (1 + (state.beamLv - 1) * 0.22) * s.dmg * (1 + (volleys - 1) * 0.14);
 
-        if (boss && Math.hypot(boss.x - x, boss.y - y) <= boss.r + 18) {
+        if (boss && Math.hypot(boss.x - x, boss.y - y) <= boss.r + 22) {
             hits++;
             const meta = BOSS_META[boss.key] || { aimMul: 1 };
             const crit = Math.random() < 0.12; sfxLaser(crit, volleys);
             if (boss.shield > 0) {
-                boss.shield = Math.max(0, boss.shield - 8 * pwr * meta.aimMul);
+                boss.shield = Math.max(0, boss.shield - 9 * pwr * meta.aimMul);
                 score += 2;
                 spawnVolley(x, y, '#38bdf8', volleys);
                 speakBoss(boss.key, 'hit');
             } else {
                 const ov = boss.overload > 0 ? (boss.key === 'chrono' ? 1.8 : 1.5) : 1.0;
-                boss.hp -= 12 * pwr * ov * meta.aimMul * (crit ? 1.35 : 1);
+                boss.hp -= 13 * pwr * ov * meta.aimMul * (crit ? 1.35 : 1);
                 score += Math.round(5 * ov);
                 surge = Math.min(100, surge + (combo >= 6 ? 11 : 8));
                 spawnVolley(x, y, s.beamColor, volleys);
@@ -834,10 +846,10 @@
             updateHUD(); if (boss.hp <= 0) finishRun(false); return;
         }
 
-        const idx = targets.findIndex(t => Math.hypot(t.x - x, t.y - y) <= t.r + 15);
+        const idx = targets.findIndex(t => Math.hypot(t.x - x, t.y - y) <= t.r + 18);
         if (idx === -1) {
-            combo = 0;
-            damage(0.5, Math.min(7, 3.5 + Math.min(4, decaTier(sectorIdx) * 0.3)));
+            spawnVolley(x, y, s.beamColor, volleys);
+            sfxLaser(false, volleys);
             return;
         }
         const t = targets[idx];
@@ -845,22 +857,19 @@
 
         if (t.type === 'dark_rock') {
             sfxImpact(false);
-            toast('Indestructible asteroid!');
+            toast('Indestructible mine!');
             return;
         }
 
         if (t.type === 'hazard') {
-            t.hp = (t.hp || 3) - (1 + (volleys >= 3 ? 1 : 0));
+            t.hp = (t.hp || 2) - (1 + (volleys >= 3 ? 1 : 0));
             sfxLaser(false, volleys);
-            if (t.hp > 0) {
-                toast(`Fire core: ${t.hp} hits left`);
-                return;
-            }
+            if (t.hp > 0) return;
             targets.splice(idx, 1);
             combo++; maxCombo = Math.max(maxCombo, combo); hits++;
             score += 4;
             surge = Math.min(100, surge + 9);
-            if (Math.random() < 0.45) coins.push({ x: t.x, y: t.y, vy: 135, r: 14 });
+            if (Math.random() < 0.45) coins.push({ x: t.x, y: t.y, vy: 145, r: 14 });
             updateHUD();
             return;
         }
@@ -880,15 +889,33 @@
         combo++; maxCombo = Math.max(maxCombo, combo); hits++;
         score += 3 + Math.floor(combo / 5) + Math.floor(decaTier(sectorIdx) / 2);
         surge = Math.min(100, surge + (combo >= 6 ? 13 : 10));
-        if (Math.random() < 0.36) coins.push({ x: t.x, y: t.y, vy: 140, r: 14 });
+        if (Math.random() < 0.36) coins.push({ x: t.x, y: t.y, vy: 145, r: 14 });
         const sp = s.splash;
         if (sp) targets = targets.filter(o => o.type === 'bot' || o.type === 'violet_bot' || o.type === 'dark_rock' || Math.hypot(o.x - t.x, o.y - t.y) > sp);
         updateHUD();
         if (phase === 'flight' && hits >= sectors()[sectorIdx].goal) {
-            phase = 'belt'; beltTimer = sectors()[sectorIdx].beltSec; waveClearTimer = 1.2; targets = [];
-            toast('Asteroid belt — farm coins & targets!'); startSynth();
+            phase = 'belt'; beltTimer = 10; waveClearTimer = 1.2; targets = [];
+            toast('Asteroid belt (10s) — farm coins!'); startSynth();
         }
     });
+
+    canvas.addEventListener('pointermove', e => {
+        if (!playing || paused || introOpen || flyInTimer > 0) return;
+        if (dragPointerId !== e.pointerId) return;
+        const r = canvas.getBoundingClientRect();
+        const x = (e.clientX - r.left) * (viewW / r.width);
+        const dx = x - dragStartX;
+        targetShipX = Math.max(92, Math.min(viewW - 92, dragShipStartX + dx));
+    });
+
+    const endDrag = e => {
+        if (dragPointerId === e.pointerId) {
+            dragPointerId = null;
+            try { canvas.releasePointerCapture(e.pointerId); } catch {}
+        }
+    };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
 
     function drawEmojiCore(r, emoji, bgColor) {
         ctx.save();
@@ -932,7 +959,7 @@
         if (wall) { ctx.save(); ctx.globalAlpha = phase === 'belt' || phase === 'gather' ? 0.64 : 0.52; ctx.drawImage(wall, 0, 0, viewW, viewH); ctx.restore(); }
 
         if (playing && !paused && !introOpen) {
-            shipX += (targetShipX - shipX) * Math.min(1, dt * 15);
+            shipX += (targetShipX - shipX) * Math.min(1, dt * 18);
             if (flyInTimer > 0) {
                 flyInTimer = Math.max(0, flyInTimer - dt);
                 const prog = 1 - flyInTimer / 1.25;
@@ -950,58 +977,73 @@
                     boss.x += boss.vx * (boss.overload > 0 ? 0.62 : 1.0) * dt;
                     if (boss.x < boss.r + 18 || boss.x > viewW - boss.r - 18) boss.vx *= -1;
                     boss.cd += dt;
-                    if (boss.cd >= Math.max(0.75, (boss.overload > 0 ? 1.9 : 1.28) / Math.min(1.28, m))) {
+                    if (boss.cd >= Math.max(1.05, (boss.overload > 0 ? 2.1 : 1.55) / Math.min(1.2, m))) {
                         boss.cd = 0;
-                        for (const k of [-0.36, 0, 0.36]) targets.push({ x: boss.x, y: boss.y + 42, vx: (shipX - boss.x) * 0.45 + k * 130, vy: 205 * Math.min(1.32, m), r: 17, hp: 3, type: 'hazard' });
+                        targets.push({ x: boss.x, y: boss.y + 42, vx: (shipX - boss.x) * 0.35, vy: 185 * Math.min(1.25, m), r: 17, hp: 2, type: 'hazard' });
                     }
                 } else if (phase === 'gather') {
-                    gatherTimer -= dt;
-                    if (spawnT >= 0.48) {
+                    gatherTimer = Math.max(0, gatherTimer - dt);
+                    if (collectCoinsSpawned < collectCoinsCap && spawnT >= 0.26) {
                         spawnT = 0;
-                        coins.push({ x: 36 + Math.random() * (viewW - 72), y: -20, vy: 165, r: 14 });
+                        collectCoinsSpawned++;
+                        coins.push({ x: 96 + Math.random() * Math.max(80, viewW - 192), y: -20, vy: 215, r: 14 });
+                        updateHUD();
                     }
-                    if (gatherTimer <= 0 && coins.length === 0) {
+                    if (collectCoinsSpawned >= collectCoinsCap && coins.length === 0) {
+                        const key = sec.rush ? BOSS_POOL[(BOSS_POOL.indexOf(sec.key) + (rushRemaining - 1)) % BOSS_POOL.length] : sec.key;
+                        startFlyInToBoss(key);
+                    } else if (gatherTimer <= 0 && collectCoinsSpawned >= collectCoinsCap) {
+                        coins = [];
                         const key = sec.rush ? BOSS_POOL[(BOSS_POOL.indexOf(sec.key) + (rushRemaining - 1)) % BOSS_POOL.length] : sec.key;
                         startFlyInToBoss(key);
                     }
                 } else if (phase === 'belt') {
-                    beltTimer -= dt;
-                    if (spawnT >= 0.54) {
+                    beltTimer = Math.max(0, beltTimer - dt);
+                    if (spawnT >= 0.62) {
                         spawnT = 0;
-                        if (Math.random() < 0.46) coins.push({ x: 36 + Math.random() * (viewW - 72), y: -20, vy: 165, r: 14 });
-                        else if (darkRocksLeft > 0 && Math.random() < 0.2) { darkRocksLeft--; targets.push({ x: 36 + Math.random() * (viewW - 72), y: -24, vx: (Math.random() - 0.5) * 45, vy: sec.speed * 58, r: 22, type: 'dark_rock' }); }
-                        else targets.push({ x: 34 + Math.random() * (viewW - 68), y: -24, vx: (Math.random() - 0.5) * 65, vy: sec.speed * 66, r: 21, hp: 3, type: 'hazard' });
+                        if (collectCoinsSpawned < collectCoinsCap && Math.random() < 0.55) {
+                            collectCoinsSpawned++;
+                            coins.push({ x: 96 + Math.random() * Math.max(80, viewW - 192), y: -20, vy: 180, r: 14 });
+                        } else if (minesLeft > 0 && Math.random() < 0.14) {
+                            minesLeft--;
+                            targets.push({ x: 96 + Math.random() * Math.max(80, viewW - 192), y: -24, vx: (Math.random() - 0.5) * 35, vy: sec.speed * 54, r: 21, type: 'dark_rock' });
+                        } else {
+                            targets.push({ x: 42 + Math.random() * (viewW - 84), y: -24, vx: (Math.random() - 0.5) * 55, vy: sec.speed * 62, r: 20, hp: 2, type: 'hazard' });
+                        }
                     }
                     if (beltTimer <= 0) {
-                        phase = 'gather'; gatherTimer = 3.2; targets = [];
-                        toast('Final coin sweep before boss...');
+                        phase = 'gather';
+                        gatherTimer = 9.0;
+                        targets = [];
+                        shield = Math.max(shield, 100);
+                        toast(`Collect up to ${collectCoinsCap} coins...`);
                         updateHUD();
                     }
-                } else if (spawnT >= Math.max(0.4, 0.72 / ((sec.speed / 2.4) * Math.min(1.25, m)))) {
+                } else if (spawnT >= Math.max(0.5, 0.78 / ((sec.speed / 2.4) * Math.min(1.2, m)))) {
                     spawnT = 0;
                     const roll = Math.random();
                     let type = 'core';
-                    if (violetBotsLeft > 0 && lives <= 2 && roll < 0.045) { violetBotsLeft--; type = 'violet_bot'; }
+                    if (violetBotsLeft > 0 && lives <= 2 && roll < 0.04) { violetBotsLeft--; type = 'violet_bot'; }
                     else if (roll < 0.09) type = 'bot';
-                    else if (darkRocksLeft > 0 && roll < 0.17) { darkRocksLeft--; type = 'dark_rock'; }
-                    else if (roll < 0.54) type = 'hazard';
-                    targets.push({ x: 34 + Math.random() * (viewW - 68), y: -22, vx: (Math.random() - 0.5) * 85, vy: sec.speed * 60 * Math.min(1.28, m), r: type.includes('bot') ? 23 : 20, hp: type === 'hazard' ? 3 : 1, type });
+                    else if (minesLeft > 0 && roll < 0.14) { minesLeft--; type = 'dark_rock'; }
+                    else if (roll < 0.45) type = 'hazard';
+                    targets.push({ x: 42 + Math.random() * (viewW - 84), y: -22, vx: (Math.random() - 0.5) * 70, vy: sec.speed * 56 * Math.min(1.22, m), r: type.includes('bot') ? 23 : 20, hp: type === 'hazard' ? 2 : 1, type });
                 }
 
-                const shipY = viewH - 64 - shipLift;
+                const shipY = viewH - 55 - shipLift;
                 for (let i = coins.length - 1; i >= 0; i--) {
                     const c = coins[i]; c.y += c.vy * dt;
-                    if (Math.hypot(c.x - shipX, c.y - shipY) < c.r + 36) {
+                    if (Math.hypot(c.x - shipX, c.y - shipY) < c.r + 44) {
                         coins.splice(i, 1);
-                        const v = 1 + Math.floor(decaTier(sectorIdx) / 6);
+                        const v = 1 + Math.floor(decaTier(sectorIdx) / 8);
                         state.coins += v; runCoins += v; score += 2;
                         sfxCoinPickup(); save(); updateHUD();
                     } else if (c.y > viewH + 24) coins.splice(i, 1);
                 }
                 for (let i = targets.length - 1; i >= 0; i--) {
                     const t = targets[i]; t.x += t.vx * dt; t.y += t.vy * dt;
-                    if (t.x < 22 || t.x > viewW - 22) t.vx *= -1;
-                    if (Math.hypot(t.x - shipX, t.y - shipY) < t.r + 32) {
+                    if (t.x < 28 || t.x > viewW - 28) t.vx *= -1;
+                    if (Math.hypot(t.x - shipX, t.y - shipY) < t.r + 30) {
                         targets.splice(i, 1);
                         if (t.type === 'violet_bot') {
                             lives = Math.min(4, lives + 3); shield = 100; sfxShieldCharge();
@@ -1013,10 +1055,10 @@
                             lives = Math.min(4, lives + 1); shield = Math.min(100, shield + bonusShd);
                             state.coins += bonusCoins; runCoins += bonusCoins;
                             sfxShieldCharge(); save(); toast(bonusShd ? `+1 Orb, +${bonusShd}% SHD & +${bonusCoins} ZXS` : `+1 Orb & +${bonusCoins} ZXS`); updateHUD();
-                        } else damage(1, t.type === 'dark_rock' ? 32 : 28);
+                        } else damage(1, t.type === 'dark_rock' ? 28 : 24);
                     } else if (t.y > viewH + 24) {
                         targets.splice(i, 1);
-                        if (t.type === 'core' && waveClearTimer <= 0) damage(0.5, 12);
+                        if (t.type === 'core' && waveClearTimer <= 0) damage(0.5, 10);
                     }
                 }
             }
@@ -1037,7 +1079,7 @@
             ctx.lineWidth = 2.5; ctx.strokeStyle = t.type === 'hazard' ? '#ff3b5c' : '#38bdf8'; ctx.stroke();
             if (t.type === 'hazard') {
                 drawEmojiCore(t.r * 0.85, '🔥', '#2b0912');
-                if ((t.hp || 3) > 1) {
+                if ((t.hp || 2) > 1) {
                     ctx.fillStyle = '#fef08a'; ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center';
                     ctx.fillText(String(t.hp), 0, t.r + 10);
                 }
@@ -1049,9 +1091,9 @@
         ctx.globalAlpha = 1;
 
         if (!shipGone) {
-            ctx.save(); ctx.translate(shipX, viewH - 64 - shipLift);
+            ctx.save(); ctx.translate(shipX, viewH - 55 - shipLift);
             if (invuln > 0) ctx.globalAlpha = 0.5 + 0.5 * Math.sin(tSec * 22);
-            drawBubble(0, 0, 29 + (shield / 100) * 11, art.ships[state.ship] || art.ships.falcon || null, s.shipColor, tSec, false);
+            drawBubble(0, 0, 29 + (shield / 100) * 10, art.ships[state.ship] || art.ships.falcon || null, s.shipColor, tSec, false);
             ctx.restore();
         }
         ctx.restore();
@@ -1080,7 +1122,7 @@
         if (!playing || introOpen) return;
         paused = !paused;
         const sec = sectors()[sectorIdx];
-        el('pause-stats').textContent = `${sec.title} • ${score} PTS • ${state.coins} ZXS`;
+        el('pause-stats').textContent = `#${sectorIdx + 1} ${sec.title} • ${score} PTS • ${state.coins} ZXS`;
         el('pause-tip').textContent = `${boss?.name || sec.boss}: ${BOSS_META[boss?.key || sec.key]?.weakness || ''}`;
         el('pause-menu').querySelector('.pause-card').classList.remove('hidden');
         el('pause-menu').classList.toggle('hidden', !paused);
