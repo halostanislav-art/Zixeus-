@@ -14,9 +14,9 @@
         canvas{position:relative;z-index:1;display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
         .overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,8,19,.95),rgba(3,6,15,.99));display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(12px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));overflow-y:auto;z-index:20;text-align:center}
         .overlay.center{justify-content:center;backdrop-filter:blur(6px)}.overlay.no-bg .bg-art{display:none}
-        .overlay.boot-view{background:#030407;backdrop-filter:none;justify-content:center;z-index:35;gap:10px;overflow:hidden}
-        .boot-banner-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;opacity:.42;filter:saturate(1.2) blur(1px);z-index:0;pointer-events:none}
-        .boot-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 28%,rgba(0,229,160,.14),rgba(3,4,7,.86) 62%,rgba(3,4,7,.98) 100%)}
+        .overlay.boot-view{background:#03050c;backdrop-filter:blur(8px);justify-content:center;z-index:35;gap:10px;overflow:hidden}
+        .boot-banner-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;opacity:.28;filter:saturate(1.15) contrast(1.08) blur(2px);z-index:0;pointer-events:none}
+        .boot-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 18%,rgba(56,189,248,.18),transparent 48%),linear-gradient(180deg,rgba(3,5,12,.78) 0%,rgba(4,8,20,.92) 45%,rgba(2,4,10,.99) 100%)}
         .boot-inner{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
         .wave-loader{width:100%;height:11px;border-radius:999px;background:rgba(15,23,42,.95);border:1px solid rgba(0,229,160,.45);overflow:hidden}
         .wave-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#00e5a0,#38bdf8,#facc15);transition:width .18s ease-out}
@@ -41,8 +41,10 @@
         .gold{border-color:rgba(250,204,21,.9);color:#fef08a;background:linear-gradient(180deg,rgba(88,64,14,.98),rgba(38,27,6,.99))}
         .panel{width:100%;background:rgba(6,12,28,.94);border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:9px 11px;text-align:left;font-size:.78rem;font-weight:700;color:#f8fafc}
         .guide-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;width:100%}
-        .guide-card{background:rgba(10,17,36,.92);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px;text-align:left;font-size:.72rem;line-height:1.35;color:#cbd5e1}
-        .guide-card strong{display:block;color:#fef08a;font-size:.76rem;margin-bottom:2px}
+        .guide-card{background:linear-gradient(180deg,rgba(11,20,44,.95),rgba(6,11,25,.96));border:1px solid rgba(125,211,252,.22);border-radius:12px;padding:8px 9px;text-align:left;font-size:.71rem;line-height:1.35;color:#e2e8f0;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+        .guide-card strong{display:flex;align-items:center;gap:5px;color:#fef08a;font-size:.74rem;margin-bottom:2px}
+        .legend-strip{display:flex;flex-wrap:wrap;gap:5px;width:100%;margin-top:6px}
+        .legend-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:999px;background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.28);font-size:.66rem;font-weight:800;color:#f1f5f9}
         .slide-verify{position:relative;width:100%;height:46px;border-radius:13px;background:#0b1328;border:1.5px solid rgba(0,229,160,.45);overflow:hidden;display:flex;align-items:center;justify-content:center}
         .slide-verify.verified{border-color:#22c55e;background:rgba(20,83,45,.45)}
         .slide-label{font-size:.76rem;font-weight:900;letter-spacing:.6px;color:#cbd5e1;pointer-events:none}
@@ -149,10 +151,20 @@
             </div>
             <div class="panel" style="margin-bottom:0;">
                 <div class="guide-grid">
-                    <div class="guide-card"><strong>🪙 ZXS &amp; 🤖 Bots</strong>Coins + shield restore to at least 50%.</div>
-                    <div class="guide-card"><strong>🫀 Hull Core</strong>+1 full hull orb (0–4 scale).</div>
-                    <div class="guide-card"><strong>🪨 Belt Corridor</strong>10-hit rocks or weave through gaps.</div>
-                    <div class="guide-card"><strong>MSL &amp; SURGE</strong>Missiles crack boss shield first.</div>
+                    <div class="guide-card"><strong>🪙 ZXS &amp; 🤖 Bots</strong>Zbieraš ZXS; 🤖 vytiahne štít aspoň na 50% a obnovuje svetlo/regen.</div>
+                    <div class="guide-card"><strong>🫀 Hull &amp; 🛡️ Shield</strong>🫀 = +1 kruh (0–4). Štít tlmí zásahy; po pauze sa dobíja.</div>
+                    <div class="guide-card"><strong>🔴 ⚪ 🔵 Threats</strong>🔴 2 zásahy (3 úlomky), ⚪ 3 zásahy (2 úlomky), 🔵 body + SURGE.</div>
+                    <div class="guide-card"><strong>🪨 MSL &amp; ⚡ SURGE</strong>🪨 3–6 zásahov (2-stĺpcová medzera). MSL láme štít bossa, SURGE čistí líniu.</div>
+                </div>
+                <div class="legend-strip">
+                    <span class="legend-pill">🪙 Minca</span>
+                    <span class="legend-pill">🤖 Oprava</span>
+                    <span class="legend-pill">🫀 Život</span>
+                    <span class="legend-pill">🔴 Hazard</span>
+                    <span class="legend-pill">⚪ Pulz</span>
+                    <span class="legend-pill">🔵 Dron</span>
+                    <span class="legend-pill">🔸▫️ Úlomky</span>
+                    <span class="legend-pill">🪨 Meteorit</span>
                 </div>
             </div>
             <div class="panel" style="display:flex;flex-direction:column;gap:8px;">
@@ -372,6 +384,14 @@
         omega:  { name: 'ARCHON OMEGA',  short: 'Omega',  tag: 'OM', headPng: 'zixeus-omega.png',  color: '#fb923c', beam: '#fdba74', rocket: '#fed7aa' }
     };
 
+    const PILOT_HEAD_FILES = {
+        zixeus: ['avatar-zixeus.png', 'zixeus-prime.png'],
+        aegis:  ['aegis-core.png'],
+        vortex: ['vortex-relay.png'],
+        chrono: ['chrono-warden.png'],
+        omega:  ['zixeus-omega.png']
+    };
+
     const BOSS_META = {
         aegis:  { name: 'AEGIS CORE',    short: 'Aegis',  tag: 'AG', headPng: 'aegis-core.png',    weakness: 'Missiles crack Aegis shields first.',      msMul: 1.5,  color: '#2dd4bf', beam: '#5eead4', rocket: '#99f6e4' },
         vortex: { name: 'VORTEX RELAY',  short: 'Vortex', tag: 'VX', headPng: 'vortex-relay.png',  weakness: 'SURGE breaks Vortex resonance.',          msMul: 1.0,  color: '#e879f9', beam: '#f0abfc', rocket: '#f5d0fe' },
@@ -588,7 +608,7 @@
     }
 
     const art = { bg: '', avatarUrl: '', rocketImg: null, ships: {}, shipUrls: {}, heads: {}, headUrls: {}, introUrl: {}, walls: {} };
-    let assetsLoaded = 0, assetsTotal = 20, bootReady = false;
+    let assetsLoaded = 0, assetsTotal = 22, bootReady = false;
     function bumpLoad(label) {
         assetsLoaded = Math.min(assetsTotal, assetsLoaded + 1);
         const pct = Math.round((assetsLoaded / assetsTotal) * 100);
@@ -601,10 +621,15 @@
         const urls = []; for (const n of names) for (const d of DIRS) urls.push(`${d}${n}`);
         let i = 0; const next = () => { if (i >= urls.length) { bumpLoad(label); return cb(null, ''); } const img = new Image(), u = urls[i++]; img.onload = () => img.naturalWidth > 0 ? (bumpLoad(label), cb(img, u)) : next(); img.onerror = next; img.src = u; }; next();
     }
+    function fallbackHeadDataUri(key) {
+        const m = PILOT_META[key] || PILOT_META.zixeus;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="g" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="${m.color}" stop-opacity=".55"/><stop offset="100%" stop-color="#070d1f"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#g)" stroke="${m.color}" stroke-width="3"/><circle cx="32" cy="25" r="10" fill="#f8fafc" fill-opacity=".92"/><path d="M14 54c3-10 11-15 18-15s15 5 18 15" fill="${m.color}" fill-opacity=".85"/></svg>`;
+        return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    }
     function avatarHtml(key) {
         const meta = PILOT_META[key];
-        const u = (key && art.headUrls[key]) || (key === 'zixeus' ? art.avatarUrl : '') || '';
-        return u ? `<img src="${u}" alt="${meta?.short || key}">` : `<span>${meta?.tag || 'ZX'}</span>`;
+        const u = (key && art.headUrls[key]) || (key === 'zixeus' ? art.avatarUrl : '') || fallbackHeadDataUri(key);
+        return `<img src="${u}" alt="${meta?.short || key}">`;
     }
     function shipHtml(ship) {
         const u = art.shipUrls[ship.id];
@@ -614,9 +639,22 @@
         const k = state.activePilot || state.starterPilot || 'zixeus';
         document.querySelectorAll('.pilot-sync-slot').forEach(node => { node.innerHTML = avatarHtml(k); });
     }
+    function preloadPilotHeads() {
+        Object.entries(PILOT_HEAD_FILES).forEach(([key, files]) => {
+            loadImg(files, `Head ${key}...`, (img, u) => {
+                if (img) art.heads[key] = img;
+                if (u) {
+                    art.headUrls[key] = u;
+                    if (key === 'zixeus' && !art.avatarUrl) art.avatarUrl = u;
+                    syncPilotSlots();
+                    renderBootChoices();
+                }
+            });
+        });
+    }
     function preload() {
         loadImg(['top-zixeus.png', 'avatar-zixeus.png'], 'Backdrop...', (img, u) => { if (u) { art.bg = u; el('menu-bg').src = u; el('pause-bg').src = u; if (el('boot-banner-bg')) el('boot-banner-bg').src = u; } });
-        loadImg(['avatar-zixeus.png'], 'Avatar...', (img, u) => { if (u) { art.avatarUrl = u; art.headUrls.zixeus = u; if (img) art.heads.zixeus = img; syncPilotSlots(); } });
+        preloadPilotHeads();
         loadImg(['rocket.png', 'missile.png'], 'Missile...', img => { if (img) art.rocketImg = img; });
         SHIPS.forEach(s => loadImg(s.pngs, `Ship ${s.id}...`, (img, u) => {
             if (img) art.ships[s.id] = img;
@@ -628,9 +666,8 @@
             ['chrono', ['chrono-warden.png'], ['art-chrono-warden.png']],
             ['omega',  ['zixeus-omega.png'],  ['art-zixeus-superboss.png']]
         ];
-        defs.forEach(([k, h, inFiles]) => {
-            loadImg(h, `Pilot ${k}...`, (img, u) => { if (img) art.heads[k] = img; if (u) art.headUrls[k] = u; syncPilotSlots(); });
-            loadImg(inFiles.concat(h), `Art ${k}...`, (img, u) => { if (u) art.introUrl[k] = u; });
+        defs.forEach(([k, , inFiles]) => {
+            loadImg(inFiles, `Art ${k}...`, (img, u) => { if (u) art.introUrl[k] = u; });
             loadImg([`wall-${k}.png`], `Wall ${k}...`, img => { if (img) art.walls[k] = img; });
         });
         setTimeout(() => { if (!bootReady) { assetsLoaded = assetsTotal - 1; bumpLoad('Ready for launch'); } }, 900);
@@ -730,7 +767,7 @@
     };
 
     let playing = false, paused = false, introOpen = false, phase = 'flight', waveEnding = false;
-    let beltTimer = 0, flyInTimer = 0, pendingBossKey = 'aegis', heartSpawnedThisRun = false;
+    let beltTimer = 0, beltGatesLeft = 0, beltGraceTimer = 0, flyInTimer = 0, pendingBossKey = 'aegis', heartSpawnedThisRun = false;
     let sectorIdx = 0, score = 0, runCoins = 0, combo = 0, maxCombo = 0, shots = 0, hits = 0, swapUsed = false, rushRemaining = 1, violetBotsLeft = 1;
     let lives = 3, shield = 100, shdDelay = 0, invuln = 0, surge = 0, spawnT = 0, asteroidSpawnT = 0, shake = 0, lastHudShield = 100, lastShotMs = 0, hudDirty = true;
     let boss = null, targets = [], asteroids = [], coins = [], bolts = [], rocketsFx = [], shipX = 240, targetShipX = 240, shipLift = 0, shipGone = false;
@@ -846,7 +883,7 @@
         initAudio(); sectorIdx = Math.max(0, Math.min(TOTAL_SECTORS - 1, idx)); playing = true; paused = false; introOpen = false; swapUsed = false; heartSpawnedThisRun = false; waveEnding = false;
         const sec = buildSectors()[sectorIdx]; pendingBossKey = resolveSectorBossKey(sectorIdx, 0);
         rushRemaining = sec.rush ? 2 : 1; violetBotsLeft = sec.rush ? 2 : 1;
-        phase = 'flight'; beltTimer = 0; flyInTimer = 0; score = 0; runCoins = 0; combo = 0; maxCombo = 0; shots = 0; hits = 0; lives = 3; shield = 100; lastHudShield = 100; shdDelay = 0; invuln = 1.0; surge = 0;
+        phase = 'flight'; beltTimer = 0; beltGatesLeft = 0; beltGraceTimer = 0; flyInTimer = 0; score = 0; runCoins = 0; combo = 0; maxCombo = 0; shots = 0; hits = 0; lives = 3; shield = 100; lastHudShield = 100; shdDelay = 0; invuln = 1.0; surge = 0;
         boss = null; targets.length = 0; asteroids.length = 0; coins.length = 0; bolts.length = 0; rocketsFx.length = 0;
         shipX = viewW * 0.5; targetShipX = viewW * 0.5; shipLift = 0; shipGone = false; dragPointerId = null;
         ['start-menu','end-menu','boss-intro','boot-screen','pilots-menu'].forEach(id => el(id).classList.add('hidden'));
@@ -856,26 +893,29 @@
 
     function spawnAsteroidGate() {
         const lane = laneBounds();
-        const cols = 4;
+        const cols = lane.width >= 520 ? 5 : 4;
         const gapCol = Math.floor(Math.random() * cols);
-        const stepX = Math.max(68, (lane.width - 56) / cols);
-        const baseVy = 96 + Math.min(58, decaTier(sectorIdx) * 7);
+        const padX = 28;
+        const stepX = (lane.width - padX * 2) / cols;
+        const baseVy = 118 + Math.min(52, decaTier(sectorIdx) * 6);
+        const safeCols = new Set([gapCol, (gapCol + 1) % cols]);
         for (let c = 0; c < cols; c++) {
-            if (c === gapCol || (c === gapCol + 1 && lane.width < 430)) continue;
-            const r = 22 + Math.random() * 5;
-            const x = lane.left + 28 + c * stepX + stepX * 0.5;
+            if (safeCols.has(c)) continue;
+            const r = 20 + Math.random() * 4;
+            const x = lane.left + padX + c * stepX + stepX * 0.5;
+            const hp = Math.max(3, Math.min(6, 3 + Math.floor(decaTier(sectorIdx) / 2)));
             asteroids.push({
                 active: true,
-                x: Math.max(lane.left + r + 10, Math.min(lane.right - r - 10, x)),
-                y: -r - 20 - Math.random() * 24,
-                vx: (Math.random() - 0.5) * 5,
-                vy: baseVy + (Math.random() - 0.5) * 8,
+                x: Math.max(lane.left + r + 8, Math.min(lane.right - r - 8, x)),
+                y: -r - 18,
+                vx: (Math.random() - 0.5) * 4,
+                vy: baseVy,
                 r,
-                hp: 10,
-                maxHp: 10,
+                hp,
+                maxHp: hp,
                 shard: false,
                 rot: Math.random() * Math.PI * 2,
-                vRot: (Math.random() < 0.5 ? -1 : 1) * 0.75,
+                vRot: (Math.random() < 0.5 ? -1 : 1) * 0.65,
                 hitCd: 0
             });
         }
@@ -1031,7 +1071,7 @@
         }
         for (let i = asteroids.length - 1; i >= 0; i--) {
             const a = asteroids[i];
-            if (Math.abs(a.x - cx) <= 150) { a.hp -= 10; if (a.hp <= 0) { a.active = false; asteroids.splice(i, 1); } }
+            if (Math.abs(a.x - cx) <= 150) { a.hp -= a.maxHp || 10; if (a.hp <= 0) { a.active = false; asteroids.splice(i, 1); } }
         }
         rocketsFx.push({ x: shipX, y: viewH - 76 - shipLift, tx: cx, ty: boss ? boss.y : 85, color: pal.rocket, life: 1 });
         if (boss) {
@@ -1216,14 +1256,34 @@
             asteroidSpawnT += dt;
             if (phase === 'belt_drain') {
                 if (targets.length === 0) {
-                    phase = 'belt'; beltTimer = sec.beltSec; asteroidSpawnT = 0.4; spawnAsteroidGate(); markHudDirty();
+                    phase = 'belt';
+                    beltGatesLeft = Math.min(4, 2 + Math.floor(decaTier(sectorIdx) / 3));
+                    beltTimer = Math.min(5.5, sec.beltSec);
+                    beltGraceTimer = 2.2;
+                    asteroidSpawnT = 1.4;
+                    spawnAsteroidGate();
+                    beltGatesLeft--;
+                    markHudDirty();
                 }
             } else if (phase === 'belt') {
                 beltTimer = Math.max(0, beltTimer - dt);
-                if (asteroidSpawnT >= 1.95 && asteroids.length < 6) { asteroidSpawnT = 0; spawnAsteroidGate(); }
-                if (beltTimer <= 0 && asteroids.length === 0) { startCoinRun(); }
-            } else if (phase === 'flight' && asteroidSpawnT >= 7.5 && asteroids.length < 2) {
-                asteroidSpawnT = 0; spawnAsteroidGate();
+                if (beltGatesLeft > 0 && asteroidSpawnT >= 1.55) {
+                    asteroidSpawnT = 0;
+                    spawnAsteroidGate();
+                    beltGatesLeft--;
+                }
+                if (beltTimer <= 0) {
+                    beltGraceTimer -= dt;
+                    for (let i = 0; i < asteroids.length; i++) asteroids[i].vy = Math.max(asteroids[i].vy, 260);
+                    if (asteroids.length === 0 || beltGraceTimer <= 0) {
+                        asteroids.length = 0;
+                        startCoinRun();
+                    }
+                }
+            } else if (phase === 'flight' && asteroidSpawnT >= 9.0 && asteroids.length < 1) {
+                asteroidSpawnT = 0;
+                spawnAsteroidGate();
+                beltGatesLeft = 0;
             }
 
             const shipY = viewH - 76 - shipLift;
@@ -1297,7 +1357,7 @@
         for (let i = 0; i < asteroids.length; i++) {
             const a = asteroids[i];
             ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(a.rot || 0);
-            drawNodeBadge(0, 0, a.r + 4, a.hp < 10 ? `🪨${a.hp}` : '🪨', '#cbd5e1', 'rgba(30,41,59,0.92)');
+            drawNodeBadge(0, 0, a.r + 4, a.hp < a.maxHp ? `🪨${a.hp}` : '🪨', '#cbd5e1', 'rgba(30,41,59,0.92)');
             ctx.restore();
         }
         for (let i = 0; i < coins.length; i++) {
