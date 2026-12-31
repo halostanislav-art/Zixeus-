@@ -254,7 +254,7 @@
                 <button id="start-btn" class="btn primary" style="flex:1.35;">PLAY</button>
                 <button id="hangar-btn" class="btn gold">HANGAR</button>
                 <button id="jukebox-btn" class="btn">JUKEBOX</button>
-                <button id="pilot-btn" class="btn">PILOTS</button>
+                <button id="pilot-btn" class="btn hidden">PILOTS</button>
                 <button id="ng-btn" class="btn hidden">NG+</button>
             </div>
         </div>
@@ -296,7 +296,7 @@
     <div id="pilots-menu" class="overlay center no-bg hidden">
         <div class="modal-card">
             <h1 style="font-size:1.42rem;flex:0 0 auto;">PILOT ROSTER</h1>
-            <div id="pilots-status" class="sub" style="color:#fef08a;flex:0 0 auto;">Starter pilot locked. Unlock bosses at 160 ZXS or Sector 50.</div>
+            <div id="pilots-status" class="sub" style="color:#fef08a;flex:0 0 auto;">Starter pilot locked. Bosses unlock at Sector 50.</div>
             <div class="modal-scroll" id="pilots-list"></div>
             <button class="btn primary close-btn" style="width:100%;flex:0 0 auto;">BACK</button>
         </div>
@@ -351,10 +351,9 @@
 
 <script>
 (() => {
-    const KEY = 'zixeus_protocol_v58';
+    const KEY = 'zixeus_protocol_v59';
     const TOTAL_SECTORS = 200;
     const UNLOCK_SECTOR_REQ = 49;
-    const PILOT_UNLOCK_COST = 160;
     const MAX_COLLECT_COINS = 20;
     const VOL_STEPS = [0, 0.25, 0.5, 0.75, 1.0];
     const DIRS = ['', './', 'assets/', './assets/', 'img/', 'images/'];
@@ -438,7 +437,7 @@
     let state = loadState();
     function loadState() {
         try {
-            const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
+            const raw = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('zixeus_protocol_v58') || '{}');
             const d = defaultState();
             const stars = Array.isArray(raw.stars) ? raw.stars.slice(0, TOTAL_SECTORS).concat(Array(Math.max(0, TOTAL_SECTORS - raw.stars.length)).fill(0)) : d.stars;
             const bossRot = Array.isArray(raw.bossRot) && raw.bossRot.length === TOTAL_SECTORS ? raw.bossRot : d.bossRot;
@@ -684,7 +683,7 @@
 
     function renderPilotsRoster() {
         const canBySector = state.unlocked >= UNLOCK_SECTOR_REQ || state.campaignDone;
-        el('pilots-status').textContent = `Starter: ${PILOT_META[state.starterPilot]?.short || 'Zixeus'} • Sector 50 unlock: ${canBySector ? 'UNLOCKED' : `Sector ${state.unlocked + 1}/50`} • ZXS ${state.coins}`;
+        el('pilots-status').textContent = `Starter: ${PILOT_META[state.starterPilot]?.short || 'Zixeus'} • Sector 50 unlock: ${canBySector ? 'UNLOCKED' : `Sector ${state.unlocked + 1}/50`}`;
         const keys = ['zixeus', 'aegis', 'vortex', 'chrono', 'omega'];
         el('pilots-list').innerHTML = keys.map(k => {
             const m = PILOT_META[k];
@@ -694,19 +693,11 @@
             let actionHtml = '';
             if (isActive) actionHtml = `<button class="btn active" style="flex:0 0 auto;" disabled>ACTIVE</button>`;
             else if (isUnlocked) actionHtml = `<button class="btn gold" data-equip-pilot="${k}" style="flex:0 0 auto;">EQUIP</button>`;
-            else actionHtml = `<button class="btn" data-buy-pilot="${k}" style="flex:0 0 auto;" ${state.coins < PILOT_UNLOCK_COST ? 'disabled' : ''}>UNLOCK ${PILOT_UNLOCK_COST}</button>`;
-            return `<div class="shop-item ${isActive ? 'active-row' : ''}" style="gap:10px;"><div class="ship-thumb" style="border-color:${isActive ? '#00e5a0' : m.color}">${avatarHtml(k)}</div><div style="flex:1;"><strong>${m.name}</strong><div style="font-size:.69rem;color:#cbd5e1;">${k === 'zixeus' ? 'Core Pilot' : (isStarter ? 'Starter Lock' : (isUnlocked ? 'Unlocked' : `Locked • ${PILOT_UNLOCK_COST} ZXS or Sector 50`))}</div></div>${actionHtml}</div>`;
+            else actionHtml = `<button class="btn" style="flex:0 0 auto;" disabled>SEC 50</button>`;
+            return `<div class="shop-item ${isActive ? 'active-row' : ''}" style="gap:10px;"><div class="ship-thumb" style="border-color:${isActive ? '#00e5a0' : m.color}">${avatarHtml(k)}</div><div style="flex:1;"><strong>${m.name}</strong><div style="font-size:.69rem;color:#cbd5e1;">${k === 'zixeus' ? 'Core Pilot' : (isStarter ? 'Starter Lock' : (isUnlocked ? 'Unlocked by sector' : 'Locked until Sector 50'))}</div></div>${actionHtml}</div>`;
         }).join('');
         el('pilots-list').querySelectorAll('[data-equip-pilot]').forEach(b => b.addEventListener('click', () => {
             state.activePilot = b.dataset.equipPilot; save(); syncMenu(); renderPilotsRoster(); toast(`Equipped ${PILOT_META[state.activePilot].short} core`);
-        }));
-        el('pilots-list').querySelectorAll('[data-buy-pilot]').forEach(b => b.addEventListener('click', () => {
-            const k = b.dataset.buyPilot;
-            if (state.coins < PILOT_UNLOCK_COST) return toast('Not enough ZXS.');
-            state.coins -= PILOT_UNLOCK_COST;
-            if (!state.unlockedPilots.includes(k)) state.unlockedPilots.push(k);
-            state.activePilot = k;
-            sfxFanfare(); save(); syncMenu(); renderPilotsRoster();
         }));
     }
 
@@ -733,7 +724,11 @@
     const keysDown = new Set();
     let dragPointerId = null, dragStartX = 0, dragShipStartX = 240;
 
-    window.addEventListener('keydown', e => { if (['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)) keysDown.add(e.code); });
+    window.addEventListener('keydown', e => {
+        if (['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)) keysDown.add(e.code);
+        if (e.code === 'KeyR' && playing && !paused && !introOpen) { e.preventDefault(); el('rocket-btn').click(); }
+        if (e.code === 'Space' && playing && !paused && !introOpen && surge >= 100) { e.preventDefault(); el('surge-btn').click(); }
+    });
     window.addEventListener('keyup', e => keysDown.delete(e.code));
 
     function renderShieldCells() {
@@ -774,6 +769,9 @@
         el('sec-prev').disabled = state.selected <= 0; el('sec-next').disabled = state.selected >= TOTAL_SECTORS - 1;
         el('menu-advisor').textContent = BOSS_META[cur.key]?.weakness || '';
         el('start-btn').disabled = !ok;
+        const pilotsUnlocked = state.unlocked >= UNLOCK_SECTOR_REQ || state.campaignDone;
+        el('pilot-btn').classList.toggle('hidden', !pilotsUnlocked);
+        if (!pilotsUnlocked) el('pilots-menu').classList.add('hidden');
         el('ng-btn').classList.toggle('hidden', !state.campaignDone);
         el('ng-btn').textContent = `NG+${state.ngCycle + 1}`;
         applyVolume();
@@ -915,7 +913,11 @@
 
     function finishRun(breached = false) {
         const defeatedBoss = boss; boss = null;
-        if (!breached && rushRemaining > 1) { rushRemaining--; score += 45; shield = Math.min(100, shield + 25); startFlyInToBoss(resolveSectorBossKey(sectorIdx, rushRemaining)); return; }
+        if (!breached && rushRemaining > 1) {
+            rushRemaining--; score += 45; shield = Math.min(100, shield + 25);
+            startFlyInToBoss(resolveSectorBossKey(sectorIdx, rushRemaining));
+            return;
+        }
         playing = false; stopSynth();
         const sec = buildSectors()[sectorIdx], wallKey = pendingBossKey || defeatedBoss?.key || sec.key;
         const acc = shots > 0 ? Math.round((hits / shots) * 100) : 100;
@@ -1016,7 +1018,9 @@
         if (t.type === 'bot') { shield = Math.min(100, shield + 28); shdDelay = 0.2; state.coins += 2; runCoins += 2; sfxHeal(); save(); updateHUD(); return; }
         combo++; maxCombo = Math.max(maxCombo, combo); hits++; score += 4; surge = Math.min(100, surge + 11); updateHUD();
         if (phase === 'flight' && hits >= buildSectors()[sectorIdx].goal) {
-            phase = 'belt'; beltTimer = buildSectors()[sectorIdx].beltSec; asteroidSpawnT = 0.4; waveClearTimer = 0.8; targets = []; asteroids = [];
+            phase = 'belt'; beltTimer = buildSectors()[sectorIdx].beltSec; asteroidSpawnT = 0.4; waveClearTimer = 0.8;
+            targets = targets.filter(obj => obj.type === 'bot' || obj.type === 'violet_bot' || obj.type === 'heart');
+            asteroids = [];
             toast('Asteroid belt — shoot or weave through gaps'); startSynth(false);
         }
     });
@@ -1108,7 +1112,7 @@
                 beltTimer = Math.max(0, beltTimer - dt);
                 if (asteroidSpawnT >= 1.85 && asteroids.length < 6) { asteroidSpawnT = 0; spawnAsteroidGate(); }
                 if (beltTimer <= 0) { asteroids = []; startCoinRun(); }
-            } else if (asteroidSpawnT >= 6.5 && asteroids.length < 2) {
+            } else if (phase === 'flight' && asteroidSpawnT >= 6.5 && asteroids.length < 2) {
                 asteroidSpawnT = 0; spawnAsteroidGate();
             }
 
@@ -1235,7 +1239,10 @@
     el('start-btn').addEventListener('click', () => startRun(state.selected));
     el('hangar-btn').addEventListener('click', () => { renderHangar(); el('hangar-menu').classList.remove('hidden'); });
     el('jukebox-btn').addEventListener('click', () => { renderJukebox(); el('jukebox-menu').classList.remove('hidden'); });
-    el('pilot-btn').addEventListener('click', () => { renderPilotsRoster(); el('pilots-menu').classList.remove('hidden'); });
+    el('pilot-btn').addEventListener('click', () => {
+        if (state.unlocked < UNLOCK_SECTOR_REQ && !state.campaignDone) return;
+        renderPilotsRoster(); el('pilots-menu').classList.remove('hidden');
+    });
     el('ng-btn').addEventListener('click', () => { state.ngCycle++; state.unlocked = 0; state.selected = 0; sfxFanfare(); save(); syncMenu(); });
     el('intro-buy-msl').addEventListener('click', () => { initAudio(); if (state.coins < 65) return toast('Need 65 ZXS'); state.coins -= 65; state.rockets++; sfxHeal(); save(); updateHUD(); openBossIntro(); });
     el('intro-refill-shd').addEventListener('click', () => { initAudio(); if (state.coins < 40) return toast('Need 40 ZXS'); state.coins -= 40; shield = 100; sfxHeal(); save(); updateHUD(); openBossIntro(); });
