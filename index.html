@@ -479,6 +479,11 @@
     }
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
+    let sectorIdx = 0;
+    let playing = false, paused = false, introOpen = false, phase = 'flight', waveEnding = false;
+    let beltTimer = 0, beltGatesLeft = 0, beltGraceTimer = 0, drainTimer = 0, flyInTimer = 0;
+    let boss = null;
+
     const decaTier = idx => Math.floor(idx / 10);
     const ngScale = (idx = sectorIdx) => (1 + state.ngCycle * 0.2) * (1 + decaTier(idx) * 0.08);
     const isBossRushSector = idx => (idx + 1) % 10 === 0;
@@ -495,7 +500,13 @@
 
     const el = id => document.getElementById(id);
     let toastT = null;
-    const toast = msg => { const t = el('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 2300); };
+    const toast = msg => {
+        const t = el('toast');
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        if (toastT) clearTimeout(toastT);
+        toastT = setTimeout(() => t.classList.add('hidden'), 2300);
+    };
 
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let actx = null, comp = null, musicBus = null, sfxBus = null, voxBus = null, seqTimer = null, step = 0, lastHitMs = 0, lastVoxMs = 0, activeThemeKey = '', activeTempo = 0;
@@ -766,11 +777,10 @@
         return { left, right: left + laneW, width: laneW, center: viewW * 0.5 };
     };
 
-    let playing = false, paused = false, introOpen = false, phase = 'flight', waveEnding = false;
-    let beltTimer = 0, beltGatesLeft = 0, beltGraceTimer = 0, flyInTimer = 0, pendingBossKey = 'aegis', heartSpawnedThisRun = false;
-    let sectorIdx = 0, score = 0, runCoins = 0, combo = 0, maxCombo = 0, shots = 0, hits = 0, swapUsed = false, rushRemaining = 1, violetBotsLeft = 1;
+    let pendingBossKey = 'aegis', heartSpawnedThisRun = false;
+    let score = 0, runCoins = 0, combo = 0, maxCombo = 0, shots = 0, hits = 0, swapUsed = false, rushRemaining = 1, violetBotsLeft = 1;
     let lives = 3, shield = 100, shdDelay = 0, invuln = 0, surge = 0, spawnT = 0, asteroidSpawnT = 0, shake = 0, lastHudShield = 100, lastShotMs = 0, hudDirty = true;
-    let boss = null, targets = [], asteroids = [], coins = [], bolts = [], rocketsFx = [], shipX = 240, targetShipX = 240, shipLift = 0, shipGone = false;
+    let targets = [], asteroids = [], coins = [], bolts = [], rocketsFx = [], shipX = 240, targetShipX = 240, shipLift = 0, shipGone = false;
     const keysDown = new Set();
     let dragPointerId = null, dragStartX = 0, dragShipStartX = 240;
 
@@ -883,7 +893,8 @@
         initAudio(); sectorIdx = Math.max(0, Math.min(TOTAL_SECTORS - 1, idx)); playing = true; paused = false; introOpen = false; swapUsed = false; heartSpawnedThisRun = false; waveEnding = false;
         const sec = buildSectors()[sectorIdx]; pendingBossKey = resolveSectorBossKey(sectorIdx, 0);
         rushRemaining = sec.rush ? 2 : 1; violetBotsLeft = sec.rush ? 2 : 1;
-        phase = 'flight'; beltTimer = 0; beltGatesLeft = 0; beltGraceTimer = 0; flyInTimer = 0; score = 0; runCoins = 0; combo = 0; maxCombo = 0; shots = 0; hits = 0; lives = 3; shield = 100; lastHudShield = 100; shdDelay = 0; invuln = 1.0; surge = 0;
+        phase = 'flight'; beltTimer = 0; beltGatesLeft = 0; beltGraceTimer = 0; drainTimer = 0; asteroidSpawnT = 0; flyInTimer = 0;
+        score = 0; runCoins = 0; combo = 0; maxCombo = 0; shots = 0; hits = 0; lives = 3; shield = 100; lastHudShield = 100; shdDelay = 0; invuln = 1.0; surge = 0;
         boss = null; targets.length = 0; asteroids.length = 0; coins.length = 0; bolts.length = 0; rocketsFx.length = 0;
         shipX = viewW * 0.5; targetShipX = viewW * 0.5; shipLift = 0; shipGone = false; dragPointerId = null;
         ['start-menu','end-menu','boss-intro','boot-screen','pilots-menu'].forEach(id => el(id).classList.add('hidden'));
@@ -929,8 +940,17 @@
             coins.push({ active: true, x: lane.center + Math.sin(p * Math.PI * 2.4) * (spanX * 0.45), y: botY - p * (botY - topY), r: 19 });
         }
     }
-    function startCoinRun() { phase = 'coin_run'; waveEnding = false; shipLift = 0; shipGone = false; shield = Math.max(shield, 100); spawnCoinTrail(); markHudDirty(); toast('🪙 Coin weave'); }
-    function startFlyInToBoss(key) { pendingBossKey = key; phase = 'flyin'; waveEnding = false; flyInTimer = 0.95; shipGone = false; shield = Math.max(shield, 100); markHudDirty(); }
+    function startCoinRun() {
+        phase = 'coin_run'; waveEnding = false;
+        asteroids.length = 0; targets.length = 0;
+        shipLift = 0; shipGone = false; shield = Math.max(shield, 100);
+        spawnCoinTrail(); markHudDirty(); toast('🪙 Coin weave');
+    }
+    function startFlyInToBoss(key) {
+        pendingBossKey = key; phase = 'flyin'; waveEnding = false;
+        asteroids.length = 0;
+        flyInTimer = 0.95; shipGone = false; shield = Math.max(shield, 100); markHudDirty();
+    }
     function openBossIntro() {
         const key = pendingBossKey || resolveSectorBossKey(sectorIdx, 0), meta = BOSS_META[key] || BOSS_META.aegis;
         introOpen = true; shipLift = 0; shipGone = false; stopSynth();
@@ -946,8 +966,9 @@
     function engageBoss() {
         const sec = buildSectors()[sectorIdx], m = ngScale(sectorIdx), key = pendingBossKey || resolveSectorBossKey(sectorIdx, 0), meta = BOSS_META[key] || BOSS_META.aegis;
         introOpen = false; phase = 'boss'; waveEnding = false; el('boss-intro').classList.add('hidden');
+        asteroids.length = 0; targets.length = 0;
         boss = { key, name: meta.name, x: laneBounds().center, y: 205, r: 58, vx: 95 * Math.min(1.4, m), shield: Math.round(sec.shield * m), maxShield: Math.round(sec.shield * m), hp: Math.round(sec.hp * m), maxHp: Math.round(sec.hp * m), cd: 0 };
-        el('boss-vox').textContent = `${boss.name}: "Engage."`; targets.length = 0; markHudDirty(); startSynth(true);
+        el('boss-vox').textContent = `${boss.name}: "Engage."`; markHudDirty(); startSynth(true);
     }
     function updateHUD() {
         const sec = buildSectors()[sectorIdx], s = shipSpec(), volleys = shotCountForShip();
@@ -1109,7 +1130,7 @@
 
     function checkWaveTransition() {
         if (phase === 'flight' && !waveEnding && hits >= buildSectors()[sectorIdx].goal) {
-            phase = 'belt_drain'; waveEnding = true;
+            phase = 'belt_drain'; waveEnding = true; drainTimer = 0;
             toast('Clearing wave before asteroid belt...');
             markHudDirty();
         }
@@ -1253,46 +1274,46 @@
             targetShipX = Math.max(lane.left + 38, Math.min(lane.right - 38, targetShipX));
             shipX += (targetShipX - shipX) * Math.min(1, dt * 18);
 
-            asteroidSpawnT += dt;
             if (phase === 'belt_drain') {
-                if (targets.length === 0) {
+                drainTimer += dt;
+                if (targets.length === 0 || drainTimer >= 1.5) {
+                    targets.length = 0;
                     phase = 'belt';
-                    beltGatesLeft = Math.min(4, 2 + Math.floor(decaTier(sectorIdx) / 3));
-                    beltTimer = Math.min(5.5, sec.beltSec);
-                    beltGraceTimer = 2.2;
-                    asteroidSpawnT = 1.4;
+                    beltGatesLeft = Math.min(3, 2 + Math.floor(decaTier(sectorIdx) / 4));
+                    beltTimer = Math.min(5.0, sec.beltSec);
+                    beltGraceTimer = 2.0;
+                    asteroidSpawnT = 0;
                     spawnAsteroidGate();
                     beltGatesLeft--;
                     markHudDirty();
                 }
             } else if (phase === 'belt') {
                 beltTimer = Math.max(0, beltTimer - dt);
-                if (beltGatesLeft > 0 && asteroidSpawnT >= 1.55) {
+                asteroidSpawnT += dt;
+                if (beltGatesLeft > 0 && asteroidSpawnT >= 1.65) {
                     asteroidSpawnT = 0;
                     spawnAsteroidGate();
                     beltGatesLeft--;
                 }
-                if (beltTimer <= 0) {
+                if (beltGatesLeft === 0 || beltTimer <= 0) {
                     beltGraceTimer -= dt;
-                    for (let i = 0; i < asteroids.length; i++) asteroids[i].vy = Math.max(asteroids[i].vy, 260);
+                    for (let i = 0; i < asteroids.length; i++) asteroids[i].vy = Math.max(asteroids[i].vy, 240);
                     if (asteroids.length === 0 || beltGraceTimer <= 0) {
                         asteroids.length = 0;
                         startCoinRun();
                     }
                 }
-            } else if (phase === 'flight' && asteroidSpawnT >= 9.0 && asteroids.length < 1) {
-                asteroidSpawnT = 0;
-                spawnAsteroidGate();
-                beltGatesLeft = 0;
             }
 
             const shipY = viewH - 76 - shipLift;
-            for (let i = asteroids.length - 1; i >= 0; i--) {
-                const a = asteroids[i];
-                a.x += a.vx * dt; a.y += a.vy * dt; a.rot += (a.vRot || 0) * dt;
-                if (a.hitCd > 0) a.hitCd -= dt;
-                if (a.hitCd <= 0 && Math.hypot(a.x - shipX, a.y - shipY) < a.r + 14) { a.hitCd = 0.9; applyHullImpact(0.5, 16); }
-                if (a.y > viewH + a.r + 50 || a.hp <= 0) asteroids.splice(i, 1);
+            if (asteroids.length > 0) {
+                for (let i = asteroids.length - 1; i >= 0; i--) {
+                    const a = asteroids[i];
+                    a.x += a.vx * dt; a.y += a.vy * dt; a.rot += (a.vRot || 0) * dt;
+                    if (a.hitCd > 0) a.hitCd -= dt;
+                    if (a.hitCd <= 0 && Math.hypot(a.x - shipX, a.y - shipY) < a.r + 14) { a.hitCd = 0.9; applyHullImpact(0.5, 16); }
+                    if (a.y > viewH + a.r + 50 || a.hp <= 0) asteroids.splice(i, 1);
+                }
             }
 
             if (flyInTimer > 0) {
