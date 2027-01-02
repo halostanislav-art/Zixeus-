@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>ZIXEUS v100 — Arcade Boss Rush</title>
+<title>ZIXEUS v100.3 — Arcade Boss Rush</title>
 <meta name="theme-color" content="#030407">
 <style>
 :root { --accent:#00e5a0; --gold:#facc15; --danger:#ff3b5c; --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px); --pc-lane:640px; }
@@ -142,7 +142,7 @@ h1{font-size:1.48rem;letter-spacing:2.5px;font-weight:900;color:#fef08a}
 <img id="boot-banner-bg" class="boot-banner-bg" alt="">
 <div class="boot-scrim"></div>
 <div class="boot-inner">
-<div class="tagline-title">ZIXEUS v100 • STARTER PILOT LOCK</div>
+<div class="tagline-title">ZIXEUS v100.3 • STARTER PILOT LOCK</div>
 <div style="width:100%;">
 <div class="wave-loader"><div id="wave-fill" class="wave-fill"></div></div>
 <div class="wave-meta"><span id="wave-label">Loading assets...</span><span id="wave-pct">0%</span></div>
@@ -351,7 +351,7 @@ h1{font-size:1.48rem;letter-spacing:2.5px;font-weight:900;color:#fef08a}
 
 <script>
 (() => {
-const KEY = 'zixeus_protocol_v100';
+const KEY = 'zixeus_protocol_v58';
 const TOTAL_SECTORS = 200;
 const UNLOCK_SECTOR_REQ = 49;
 const PILOT_UNLOCK_COST = 160;
@@ -373,6 +373,37 @@ chrono: { name: 'CHRONO WARDEN', short: 'Chrono', tag: 'CH', headPng: 'chrono-wa
 omega: { name: 'ARCHON OMEGA', short: 'Omega', tag: 'OM', headPng: 'zixeus-omega.png', color: '#fb923c', beam: '#fdba74', rocket: '#fed7aa' }
 };
 
+const VOICE_PROFILES = {
+zixeus: { subHz: 64, wave: 'triangle', pitch: 0.90, rate: 1.00, voiceHints: ['Daniel', 'Arthur', 'Google UK English Male', 'en-GB'] },
+aegis:  { subHz: 54, wave: 'sawtooth', pitch: 0.74, rate: 0.92, voiceHints: ['Fred', 'Alex', 'Google US English', 'en-US'] },
+vortex: { subHz: 78, wave: 'square',   pitch: 1.08, rate: 1.08, voiceHints: ['Victoria', 'Samantha', 'Google UK English Female', 'en-GB'] },
+chrono: { subHz: 49, wave: 'triangle', pitch: 0.85, rate: 0.88, voiceHints: ['Oliver', 'Moira', 'en-IE', 'en-AU'] },
+omega:  { subHz: 39, wave: 'sawtooth', pitch: 0.65, rate: 0.85, voiceHints: ['Ralph', 'Fred', 'en-US'] }
+};
+
+const PILOT_VOX = {
+zixeus: {
+select: ['Zixeus online. Vectors clear.', 'Command link active.'],
+lock: ['Pilot locked. Ready for breach.']
+},
+aegis: {
+select: ['Aegis core synchronized.', 'Deflector arrays standing by.'],
+lock: ['Bastion protocol engaged.']
+},
+vortex: {
+select: ['Vortex relay tuned.', 'Harmonics aligned.'],
+lock: ['Spiral drive locked.']
+},
+chrono: {
+select: ['Chrono telemetry calibrated.', 'Reading the timeline.'],
+lock: ['Clockwork armed.']
+},
+omega: {
+select: ['Omega authority accepted.', 'Final clearance granted.'],
+lock: ['Archon core locked.']
+}
+};
+
 const BOSS_META = {
 aegis: { name: 'AEGIS CORE', short: 'Aegis', tag: 'AG', headPng: 'aegis-core.png', weakness: 'Missiles crack Aegis shields early.', msMul: 1.5, color: '#2dd4bf', beam: '#5eead4', rocket: '#99f6e4' },
 vortex: { name: 'VORTEX RELAY', short: 'Vortex', tag: 'VX', headPng: 'vortex-relay.png', weakness: 'SURGE breaks Vortex resonance.', msMul: 1.0, color: '#e879f9', beam: '#f0abfc', rocket: '#f5d0fe' },
@@ -382,26 +413,34 @@ omega: { name: 'ARCHON OMEGA', short: 'Omega', tag: 'OM', headPng: 'zixeus-omega
 
 const BOSS_VOX = {
 aegis: {
-subHz: 58, wave: 'sawtooth', pitch: 0.78, rate: 0.96,
 intro: ['Bastion online. Your hull ends here.', 'Shield matrix locked. Try to scratch it.'],
+attack: ['Perimeter volley launched.', 'Hold your lane if you can.'],
+shield_down: ['Shields down. Hull plates reinforced.', 'Barrier breached — switching to raw armor.'],
+low_hp: ['Critical integrity. Bastion will not fall.', 'Emergency conduits active.'],
 hit: ['Armor holds.', 'Minor deflection.'],
 defeat: ['Aegis offline.', 'Bastion breached.']
 },
 vortex: {
-subHz: 72, wave: 'square', pitch: 0.92, rate: 1.04,
 intro: ['Hear the spiral pull you under.', 'Every vector feeds the vortex.'],
+attack: ['Eddy pulse incoming.', 'Feel the drift tighten.'],
+shield_down: ['Resonance fractured. Core exposed.', 'Barrier gone — feed the storm.'],
+low_hp: ['Singularity destabilizing.', 'One last rotation.'],
 hit: ['Resonance fluctuates.', 'Keep feeding the loop.'],
 defeat: ['Relay silenced.', 'The spiral collapses.']
 },
 chrono: {
-subHz: 49, wave: 'triangle', pitch: 0.85, rate: 0.92,
 intro: ['I have already watched you fail.', 'Time bends around my core.'],
+attack: ['Temporal shard released.', 'Your dodge is already late.'],
+shield_down: ['Phase barrier collapsed.', 'Timeline exposed.'],
+low_hp: ['Seconds are running out.', 'I refuse the end frame.'],
 hit: ['A predictable deviation.', 'Rewinding the impact.'],
 defeat: ['Timeline severed.', 'Even clocks stop.']
 },
 omega: {
-subHz: 39, wave: 'sawtooth', pitch: 0.68, rate: 0.88,
 intro: ['Archon Omega stands before you.', 'Kneel before the final protocol.'],
+attack: ['Sovereign fire unleashed.', 'Scatter or burn.'],
+shield_down: ['Aegis ring shattered.', 'Now you face the core.'],
+low_hp: ['My crown will not break.', 'Final surge initiated.'],
 hit: ['Not enough.', 'Core still burns.'],
 defeat: ['Crown shattered.', 'Omega falls silent.']
 }
@@ -499,8 +538,8 @@ let toastT = null;
 const toast = msg => { const t = el('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 2300); };
 
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let actx = null, comp = null, musicBus = null, sfxBus = null, voxBus = null, seqTimer = null, step = 0, lastHitMs = 0, lastVoxMs = 0, lastBossHitVoxMs = 0, activeThemeKey = '', activeTempo = 0;
-const lastVoxLineByKey = {};
+let actx = null, comp = null, musicBus = null, sfxBus = null, voxBus = null, seqTimer = null, step = 0, lastHitMs = 0, lastVoxMs = 0, activeThemeKey = '', activeTempo = 0;
+const lastLineByKey = {};
 
 function initAudio() {
 if (!AudioCtx) return;
@@ -531,10 +570,10 @@ if (el('pause-vol-btn')) el('pause-vol-btn').textContent = `MUSIC ${mPct === 0 ?
 if (el('pause-sfx-btn')) el('pause-sfx-btn').textContent = `SFX ${sPct === 0 ? 'MUTE' : `${sPct}%`}`;
 renderMixer();
 }
-function stopSynth() {
+function stopSynth(cancelSpeech = true) {
 if (seqTimer) { clearInterval(seqTimer); seqTimer = null; }
 activeThemeKey = ''; activeTempo = 0;
-try { window.speechSynthesis?.cancel(); } catch {}
+if (cancelSpeech) { try { window.speechSynthesis?.cancel(); } catch {} }
 }
 function currentTheme() {
 if (state.jukeboxRuns > 0 && JUKEBOX_TRACKS[state.jukeboxTrack]) return { key: `jb_${state.jukeboxTrack}`, ...JUKEBOX_TRACKS[state.jukeboxTrack] };
@@ -572,40 +611,71 @@ function sfxImpact(hull = false) { if (state.volSfx <= 0) return; const now = pe
 function sfxRocket() { if (state.volSfx <= 0) return; tone(sfxBus, 150, 960, 0.26, 'sawtooth', 0.26); }
 function sfxFanfare() { if (state.volMusic <= 0) return; [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(musicBus, f, f * 1.01, i === 3 ? 0.55 : 0.16, 'triangle', 0.26, i * 0.09)); }
 
-function pickBossLine(key, channel) {
-const cfg = BOSS_VOX[key] || BOSS_VOX.aegis;
-const pool = cfg[channel] || cfg.intro;
+function pickLine(pool, memKey) {
+if (!pool || !pool.length) return '';
 if (pool.length === 1) return pool[0];
-const memKey = `${key}:${channel}`;
-const prev = lastVoxLineByKey[memKey];
+const prev = lastLineByKey[memKey];
 const choices = pool.filter(x => x !== prev);
 const line = choices[Math.floor(Math.random() * choices.length)] || pool[0];
-lastVoxLineByKey[memKey] = line;
+lastLineByKey[memKey] = line;
 return line;
+}
+
+function pickVoiceForProfile(prof) {
+try {
+const synth = window.speechSynthesis;
+if (!synth || typeof synth.getVoices !== 'function') return null;
+const voices = synth.getVoices() || [];
+if (!voices.length) return null;
+const hints = prof.voiceHints || [];
+for (const h of hints) {
+const match = voices.find(v => (v.name && v.name.includes(h)) || (v.lang && v.lang.includes(h)));
+if (match) return match;
+}
+return voices.find(v => v.lang && v.lang.startsWith('en')) || voices[0];
+} catch { return null; }
+}
+
+function speakCharacter(charKey, line, channel = 'vox', force = false, cooldownMs = 4500) {
+const prof = VOICE_PROFILES[charKey] || VOICE_PROFILES.zixeus;
+const now = performance.now();
+if (!force && now - lastVoxMs < cooldownMs) return;
+if (state.volVox <= 0) return;
+lastVoxMs = now;
+tone(voxBus, prof.subHz, prof.subHz * 0.68, channel === 'defeat' ? 0.34 : 0.22, prof.wave, 0.22);
+try {
+const synth = window.speechSynthesis;
+if (synth && typeof SpeechSynthesisUtterance !== 'undefined') {
+if (force) synth.cancel();
+if (!synth.speaking || force) {
+const utter = new SpeechSynthesisUtterance(line);
+const voice = pickVoiceForProfile(prof);
+if (voice) utter.voice = voice;
+utter.lang = voice?.lang || 'en-US';
+utter.volume = Math.max(0, Math.min(1, state.volVox));
+utter.pitch = prof.pitch;
+utter.rate = prof.rate;
+synth.speak(utter);
+}
+}
+} catch {}
+}
+
+function speakPilot(pilotKey, channel = 'select', force = false) {
+const pool = PILOT_VOX[pilotKey]?.[channel] || PILOT_VOX.zixeus.select;
+const line = pickLine(pool, `pilot:${pilotKey}:${channel}`);
+if (!line) return;
+toast(`${PILOT_META[pilotKey]?.short || 'Pilot'}: "${line}"`);
+speakCharacter(pilotKey, line, channel, force, 2200);
 }
 
 function speakBoss(key, channel = 'intro', force = false) {
 const cfg = BOSS_VOX[key] || BOSS_VOX.aegis;
-const now = performance.now();
-const minGap = channel === 'hit' ? 14000 : 5000;
-if (!force && now - lastVoxMs < minGap) return;
-const line = pickBossLine(key, channel);
+const line = pickLine(cfg[channel] || cfg.intro, `boss:${key}:${channel}`);
 if (channel === 'intro') el('intro-quote').textContent = `"${line}"`;
 if (boss) el('boss-vox').textContent = `${boss.name}: "${line}"`;
-if (state.volVox <= 0) return;
-lastVoxMs = now;
-tone(voxBus, cfg.subHz, cfg.subHz * 0.65, 0.22, cfg.wave, 0.22);
-try {
-if (typeof window.speechSynthesis !== 'undefined') {
-window.speechSynthesis.cancel();
-const utter = new SpeechSynthesisUtterance(line);
-utter.lang = 'en-US';
-utter.volume = Math.max(0, Math.min(1, state.volVox));
-utter.pitch = cfg.pitch || 0.82;
-utter.rate = cfg.rate || 0.95;
-window.speechSynthesis.speak(utter);
-}
-} catch {}
+const cooldown = channel === 'hit' ? 14000 : (channel === 'attack' ? 11000 : 4500);
+speakCharacter(key, line, channel, force, cooldown);
 }
 
 function renderMixer() {
@@ -691,7 +761,10 @@ const m = PILOT_META[k], sel = selectedStarter === k;
 return `<button type="button" class="boot-choice ${sel ? 'selected' : ''}" data-starter="${k}"><span class="boot-badge">${avatarHtml(k)}</span><span>${m.short}</span></button>`;
 }).join('');
 box.querySelectorAll('[data-starter]').forEach(btn => btn.addEventListener('click', () => {
-selectedStarter = btn.dataset.starter; renderBootChoices();
+initAudio();
+selectedStarter = btn.dataset.starter;
+renderBootChoices();
+speakPilot(selectedStarter, 'select', true);
 }));
 }
 
@@ -732,7 +805,7 @@ state.unlockedPilots = Array.from(new Set(['zixeus', ...state.unlockedPilots, se
 state.onboardingDone = true;
 sfxHeal(); save(); syncMenu();
 el('boot-screen').classList.add('hidden');
-toast(`Pilot ${state.nick} locked to ${PILOT_META[selectedStarter].short}`);
+speakPilot(selectedStarter, 'lock', true);
 });
 
 function renderPilotsRoster() {
@@ -751,15 +824,15 @@ else actionHtml = `<button class="btn" data-buy-pilot="${k}" style="flex:0 0 aut
 return `<div class="shop-item ${isActive ? 'active-row' : ''}" style="gap:10px;"><div class="ship-thumb" style="border-color:${isActive ? '#00e5a0' : m.color}">${avatarHtml(k)}</div><div style="flex:1;"><strong>${m.name}</strong><div style="font-size:.69rem;color:#cbd5e1;">${k === 'zixeus' ? 'Core Pilot' : (isStarter ? 'Starter Lock' : (isUnlocked ? 'Unlocked' : `Locked • ${PILOT_UNLOCK_COST} ZXS or Sector 50`))}</div></div>${actionHtml}</div>`;
 }).join('');
 el('pilots-list').querySelectorAll('[data-equip-pilot]').forEach(b => b.addEventListener('click', () => {
-state.activePilot = b.dataset.equipPilot; save(); syncMenu(); renderPilotsRoster(); toast(`Equipped ${PILOT_META[state.activePilot].short} core`);
+initAudio(); state.activePilot = b.dataset.equipPilot; save(); syncMenu(); renderPilotsRoster(); speakPilot(state.activePilot, 'select', true);
 }));
 el('pilots-list').querySelectorAll('[data-buy-pilot]').forEach(b => b.addEventListener('click', () => {
-const k = b.dataset.buyPilot;
+initAudio(); const k = b.dataset.buyPilot;
 if (state.coins < PILOT_UNLOCK_COST) return toast('Not enough ZXS.');
 state.coins -= PILOT_UNLOCK_COST;
 if (!state.unlockedPilots.includes(k)) state.unlockedPilots.push(k);
 state.activePilot = k;
-sfxFanfare(); save(); syncMenu(); renderPilotsRoster();
+sfxFanfare(); save(); syncMenu(); renderPilotsRoster(); speakPilot(k, 'lock', true);
 }));
 }
 
@@ -783,6 +856,7 @@ let playing = false, paused = false, introOpen = false, phase = 'flight', beltTi
 let sectorIdx = 0, score = 0, runCoins = 0, combo = 0, maxCombo = 0, shots = 0, hits = 0, swapUsed = false, rushRemaining = 1, violetBotsLeft = 1;
 let lives = 3, shield = 100, shdDelay = 0, invuln = 0, surge = 0, spawnT = 0, asteroidSpawnT = 0, shake = 0, waveClearTimer = 0, lastHudShield = 100, lastShotMs = 0;
 let boss = null, targets = [], asteroids = [], coins = [], bolts = [], rocketsFx = [], shipX = 240, targetShipX = 240, shipLift = 0, shipGone = false;
+let bossShieldBrokenVox = false, bossLowHpVox = false;
 const keysDown = new Set();
 let dragPointerId = null, dragStartX = 0, dragShipStartX = 240;
 
@@ -887,34 +961,20 @@ initAudio(); sectorIdx = Math.max(0, Math.min(TOTAL_SECTORS - 1, idx)); playing 
 const sec = buildSectors()[sectorIdx]; pendingBossKey = resolveSectorBossKey(sectorIdx, 0);
 rushRemaining = sec.rush ? 2 : 1; violetBotsLeft = sec.rush ? 2 : 1;
 phase = 'flight'; beltTimer = 0; flyInTimer = 0; waveClearTimer = 0; score = 0; runCoins = 0; combo = 0; maxCombo = 0; shots = 0; hits = 0; lives = 3; shield = 100; lastHudShield = 100; shdDelay = 0; invuln = 1.0; surge = 0;
-boss = null; targets = []; asteroids = []; coins = []; bolts = []; rocketsFx = []; shipX = viewW * 0.5; targetShipX = viewW * 0.5; shipLift = 0; shipGone = false; dragPointerId = null;
+boss = null; bossShieldBrokenVox = false; bossLowHpVox = false;
+targets = []; asteroids = []; coins = []; bolts = []; rocketsFx = []; shipX = viewW * 0.5; targetShipX = viewW * 0.5; shipLift = 0; shipGone = false; dragPointerId = null;
 ['start-menu','end-menu','boss-intro','boot-screen','pilots-menu'].forEach(id => el(id).classList.add('hidden'));
 ['hud','rocket-btn','surge-btn'].forEach(id => el(id).classList.remove('hidden'));
 updateHUD(); startSynth(true);
 }
 
 function spawnAsteroidGate() {
-const lane = laneBounds();
-const cols = 4;
-const gapCol = Math.floor(Math.random() * cols);
-const stepX = Math.max(68, (lane.width - 56) / cols);
-const baseVy = 112 + Math.min(70, decaTier(sectorIdx) * 8);
-const baseHp = sectorIdx === 0 ? 1 : Math.min(3, 1 + Math.floor(sectorIdx / 8));
+const lane = laneBounds(), cols = 4, gapCol = Math.floor(Math.random() * cols), stepX = Math.max(68, (lane.width - 56) / cols);
+const baseVy = 112 + Math.min(70, decaTier(sectorIdx) * 8), baseHp = sectorIdx === 0 ? 1 : Math.min(3, 1 + Math.floor(sectorIdx / 8));
 for (let c = 0; c < cols; c++) {
 if (c === gapCol || (c === gapCol + 1 && lane.width < 430)) continue;
-const r = 20 + Math.random() * 6;
-const x = lane.left + 28 + c * stepX + stepX * 0.5;
-asteroids.push({
-x: Math.max(lane.left + r + 10, Math.min(lane.right - r - 10, x)),
-y: -r - 18 - Math.random() * 24,
-vx: (Math.random() - 0.5) * 6,
-vy: baseVy + (Math.random() - 0.5) * 10,
-r,
-hp: baseHp,
-rot: Math.random() * Math.PI * 2,
-vRot: (Math.random() < 0.5 ? -1 : 1) * 0.8,
-hitCd: 0
-});
+const r = 20 + Math.random() * 6, x = lane.left + 28 + c * stepX + stepX * 0.5;
+asteroids.push({ x: Math.max(lane.left + r + 10, Math.min(lane.right - r - 10, x)), y: -r - 18 - Math.random() * 24, vx: (Math.random() - 0.5) * 6, vy: baseVy + (Math.random() - 0.5) * 10, r, hp: baseHp, rot: Math.random() * Math.PI * 2, vRot: (Math.random() < 0.5 ? -1 : 1) * 0.8, hitCd: 0 });
 }
 }
 function spawnCoinTrail() {
@@ -930,7 +990,7 @@ function startCoinRun() { phase = 'coin_run'; targets = []; asteroids = []; ship
 function startFlyInToBoss(key) { pendingBossKey = key; phase = 'flyin'; flyInTimer = 0.95; shipGone = false; targets = []; asteroids = []; coins = []; shield = Math.max(shield, 100); updateHUD(); }
 function openBossIntro() {
 const key = pendingBossKey || resolveSectorBossKey(sectorIdx, 0), meta = BOSS_META[key] || BOSS_META.aegis;
-introOpen = true; shipLift = 0; shipGone = false; stopSynth();
+introOpen = true; shipLift = 0; shipGone = false; stopSynth(false);
 el('intro-wall').src = art.walls[key]?.src || art.bg || '';
 el('intro-sector').textContent = `SECTOR #${sectorIdx + 1} / ${TOTAL_SECTORS} • ${buildSectors()[sectorIdx].title}`;
 el('intro-title').textContent = `${meta.tag} • ${meta.name}`;
@@ -944,7 +1004,20 @@ function engageBoss() {
 const sec = buildSectors()[sectorIdx], m = ngScale(sectorIdx), key = pendingBossKey || resolveSectorBossKey(sectorIdx, 0), meta = BOSS_META[key] || BOSS_META.aegis;
 introOpen = false; phase = 'boss'; el('boss-intro').classList.add('hidden');
 boss = { key, name: meta.name, x: laneBounds().center, y: 205, r: 58, vx: 95 * Math.min(1.4, m), shield: Math.round(sec.shield * m), maxShield: Math.round(sec.shield * m), hp: Math.round(sec.hp * m), maxHp: Math.round(sec.hp * m), cd: 0 };
+bossShieldBrokenVox = false; bossLowHpVox = false;
 el('boss-vox').textContent = `${boss.name}: "Engage."`; targets = []; updateHUD(); startSynth(true);
+}
+function checkBossCombatVox() {
+if (!boss) return;
+if (!bossShieldBrokenVox && boss.maxShield > 0 && boss.shield <= 0) {
+bossShieldBrokenVox = true;
+speakBoss(boss.key, 'shield_down', true);
+return;
+}
+if (!bossLowHpVox && boss.maxHp > 0 && boss.hp > 0 && boss.hp <= boss.maxHp * 0.35) {
+bossLowHpVox = true;
+speakBoss(boss.key, 'low_hp', true);
+}
 }
 function updateHUD() {
 const sec = buildSectors()[sectorIdx], s = shipSpec(), volleys = shotCountForShip();
@@ -969,7 +1042,7 @@ if (playing && !paused && !introOpen && flyInTimer <= 0 && state.volMusic > 0) s
 function finishRun(breached = false) {
 const defeatedBoss = boss; boss = null;
 if (!breached && rushRemaining > 1) { rushRemaining--; score += 45; shield = Math.min(100, shield + 25); startFlyInToBoss(resolveSectorBossKey(sectorIdx, rushRemaining)); return; }
-playing = false; stopSynth();
+playing = false; stopSynth(false);
 const sec = buildSectors()[sectorIdx], wallKey = pendingBossKey || defeatedBoss?.key || sec.key;
 const acc = shots > 0 ? Math.round((hits / shots) * 100) : 100;
 const stars = breached ? 1 : Math.max(2, Math.min(5, 2 + (acc >= 55 ? 1 : 0) + (acc >= 80 ? 1 : 0) + (!swapUsed && lives >= 2.5 ? 1 : 0)));
@@ -1003,7 +1076,7 @@ else { lives = Math.max(0, lives - Math.max(0.5, Math.min(1, hullDmg))); invuln 
 updateHUD();
 if (lives <= 0) {
 if (state.reserveSwap && !swapUsed) { state.reserveSwap = false; swapUsed = true; lives = 2.5; shield = 100; invuln = 2.2; sfxHeal(); save(); updateHUD(); return; }
-playing = false; stopSynth(); const sec = buildSectors()[sectorIdx];
+playing = false; stopSynth(true); const sec = buildSectors()[sectorIdx];
 ['hud','boss-hud','rocket-btn','surge-btn'].forEach(id => el(id).classList.add('hidden'));
 el('end-banner').classList.add('down-banner'); el('end-title').textContent = 'DOWN';
 el('end-summary').innerHTML = `${state.nick} • #${sectorIdx + 1}/${TOTAL_SECTORS} ${sec.title}`;
@@ -1026,7 +1099,7 @@ const cx = boss ? boss.x : laneBounds().center;
 targets = targets.filter(t => t.type === 'bot' || t.type === 'violet_bot' || t.type === 'heart' || Math.abs(t.x - cx) > 140);
 asteroids = asteroids.filter(a => Math.abs(a.x - cx) > 140);
 rocketsFx.push({ x: shipX, y: viewH - 76 - shipLift, tx: cx, ty: 85, color: pal.rocket, life: 1 });
-if (boss) { boss.hp -= 185 * (BOSS_META[boss.key]?.msMul || 1); updateHUD(); if (boss.hp <= 0) finishRun(false); }
+if (boss) { boss.hp -= 185 * (BOSS_META[boss.key]?.msMul || 1); checkBossCombatVox(); updateHUD(); if (boss.hp <= 0) finishRun(false); }
 });
 el('breach-btn').addEventListener('click', () => { if (boss) { shield = Math.max(0, shield - 50); finishRun(true); } });
 el('surge-btn').addEventListener('click', () => {
@@ -1034,7 +1107,7 @@ if (!playing || paused || introOpen || flyInTimer > 0 || phase === 'coin_run' ||
 surge = 0; shield = Math.min(100, shield + 20); sfxHeal();
 targets = targets.filter(t => t.type === 'bot' || t.type === 'violet_bot' || t.type === 'heart');
 asteroids = [];
-if (boss) { boss.hp -= 75; if (boss.hp <= 0) finishRun(false); } updateHUD();
+if (boss) { boss.hp -= 75; checkBossCombatVox(); if (boss.hp <= 0) finishRun(false); } updateHUD();
 });
 
 canvas.addEventListener('pointerdown', e => {
@@ -1048,20 +1121,16 @@ lastShotMs = performance.now(); shots++;
 const s = shipSpec(), pal = activePalette(), volleys = shotCountForShip(), pwr = (1 + (state.beamLv - 1) * 0.22) * s.dmg;
 if (boss && Math.hypot(boss.x - x, boss.y - y) <= boss.r + 24) {
 hits++; sfxLaser(volleys); if (boss.shield > 0) boss.shield = Math.max(0, boss.shield - 11 * pwr); else boss.hp -= 15 * pwr;
-spawnVolley(x, y, pal.beam, volleys); updateHUD();
+spawnVolley(x, y, pal.beam, volleys); checkBossCombatVox(); updateHUD();
 if (boss.hp <= 0) finishRun(false);
-else if (performance.now() - lastBossHitVoxMs > 14000) { lastBossHitVoxMs = performance.now(); speakBoss(boss.key, 'hit', false); }
+else speakBoss(boss.key, 'hit', false);
 return;
 }
 const aIdx = asteroids.findIndex(a => Math.hypot(a.x - x, a.y - y) <= a.r + 22);
 if (aIdx !== -1) {
-const a = asteroids[aIdx];
-hits++; sfxLaser(volleys); spawnVolley(a.x, a.y, pal.beam, volleys);
+const a = asteroids[aIdx]; hits++; sfxLaser(volleys); spawnVolley(a.x, a.y, pal.beam, volleys);
 a.hp -= Math.max(1, Math.round(pwr));
-if (a.hp <= 0) {
-asteroids.splice(aIdx, 1);
-combo++; maxCombo = Math.max(maxCombo, combo); score += 3; surge = Math.min(100, surge + 6);
-}
+if (a.hp <= 0) { asteroids.splice(aIdx, 1); combo++; maxCombo = Math.max(maxCombo, combo); score += 3; surge = Math.min(100, surge + 6); }
 updateHUD(); return;
 }
 const idx = targets.findIndex(t => Math.hypot(t.x - x, t.y - y) <= t.r + 20);
@@ -1095,48 +1164,28 @@ ctx.fillStyle = bgFill; ctx.fill();
 ctx.lineWidth = 2.8; ctx.strokeStyle = rim;
 ctx.beginPath(); ctx.arc(0, 0, bubbleR, 0, Math.PI * 2); ctx.stroke();
 ctx.font = `900 ${Math.max(10, Math.round(bubbleR * 0.56))}px Inter,system-ui,sans-serif`;
-ctx.fillStyle = '#f8fafc';
-ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-ctx.fillText(label, 0, 1);
-ctx.restore();
+ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+ctx.fillText(label, 0, 1); ctx.restore();
 }
 
 function drawUnifiedCraft(cx, cy, shipSpecObj, headKey, headTag, rimColor, isBoss, scale = 1) {
 ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale);
 ctx.strokeStyle = isBoss ? 'rgba(255,59,92,0.5)' : (shield > 25 ? 'rgba(0,229,160,0.45)' : 'rgba(255,59,92,0.65)');
-ctx.lineWidth = 2.5;
-ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.stroke();
-
-ctx.save();
-ctx.beginPath(); ctx.arc(0, 0, 36, 0, Math.PI * 2); ctx.clip();
+ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.stroke();
+ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 36, 0, Math.PI * 2); ctx.clip();
 ctx.fillStyle = 'rgba(8, 15, 34, 0.94)'; ctx.fillRect(-38, -38, 76, 76);
 const shipImg = shipSpecObj ? art.ships[shipSpecObj.id] : null;
-if (shipImg) {
-ctx.drawImage(shipImg, -36, -36, 72, 72);
-} else {
-ctx.font = '900 13px Inter,system-ui,sans-serif'; ctx.fillStyle = '#e2e8f0';
-ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-ctx.fillText(shipSpecObj ? shipSpecObj.tag : 'ZX', 0, 1);
-}
+if (shipImg) ctx.drawImage(shipImg, -36, -36, 72, 72);
+else { ctx.font = '900 13px Inter,system-ui,sans-serif'; ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(shipSpecObj ? shipSpecObj.tag : 'ZX', 0, 1); }
 ctx.restore();
-ctx.lineWidth = 3; ctx.strokeStyle = rimColor;
-ctx.beginPath(); ctx.arc(0, 0, 36, 0, Math.PI * 2); ctx.stroke();
-
-ctx.save();
-ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.clip();
+ctx.lineWidth = 3; ctx.strokeStyle = rimColor; ctx.beginPath(); ctx.arc(0, 0, 36, 0, Math.PI * 2); ctx.stroke();
+ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.clip();
 ctx.fillStyle = 'rgba(3, 6, 15, 0.96)'; ctx.fillRect(-19, -19, 38, 38);
 const headImg = headKey && art.heads[headKey];
-if (headImg) {
-ctx.drawImage(headImg, -17, -17, 34, 34);
-} else {
-ctx.font = '900 10px Inter,system-ui,sans-serif'; ctx.fillStyle = '#fef08a';
-ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-ctx.fillText(headTag, 0, 1);
-}
+if (headImg) ctx.drawImage(headImg, -17, -17, 34, 34);
+else { ctx.font = '900 10px Inter,system-ui,sans-serif'; ctx.fillStyle = '#fef08a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(headTag, 0, 1); }
 ctx.restore();
-ctx.lineWidth = 2.2; ctx.strokeStyle = '#facc15';
-ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.stroke();
-ctx.restore();
+ctx.lineWidth = 2.2; ctx.strokeStyle = '#facc15'; ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
 }
 
 let last = performance.now();
@@ -1150,8 +1199,7 @@ const wallKey = pendingBossKey || boss?.key || sec.key, wall = art.walls[wallKey
 if (wall) { ctx.save(); ctx.globalAlpha = 0.34; ctx.drawImage(wall, 0, 0, viewW, viewH); ctx.restore(); }
 if (viewW >= 768) {
 ctx.save(); ctx.strokeStyle = 'rgba(0,229,160,0.16)'; ctx.lineWidth = 1.5; ctx.setLineDash([8, 8]);
-ctx.beginPath(); ctx.moveTo(lane.left, 0); ctx.lineTo(lane.left, viewH); ctx.moveTo(lane.right, 0); ctx.lineTo(lane.right, viewH); ctx.stroke();
-ctx.restore();
+ctx.beginPath(); ctx.moveTo(lane.left, 0); ctx.lineTo(lane.left, viewH); ctx.moveTo(lane.right, 0); ctx.lineTo(lane.right, viewH); ctx.stroke(); ctx.restore();
 }
 
 if (playing && !paused && !introOpen) {
@@ -1166,16 +1214,11 @@ if (phase === 'belt') {
 beltTimer = Math.max(0, beltTimer - dt);
 if (asteroidSpawnT >= 1.85 && asteroids.length < 6) { asteroidSpawnT = 0; spawnAsteroidGate(); }
 if (beltTimer <= 0) { asteroids = []; startCoinRun(); }
-} else if (asteroidSpawnT >= 6.5 && asteroids.length < 2) {
-asteroidSpawnT = 0; spawnAsteroidGate();
-}
+} else if (asteroidSpawnT >= 6.5 && asteroids.length < 2) { asteroidSpawnT = 0; spawnAsteroidGate(); }
 
 const shipY = viewH - 76 - shipLift;
 for (let i = asteroids.length - 1; i >= 0; i--) {
-const a = asteroids[i];
-a.x += a.vx * dt;
-a.y += a.vy * dt;
-a.rot += (a.vRot || 0) * dt;
+const a = asteroids[i]; a.x += a.vx * dt; a.y += a.vy * dt; a.rot += (a.vRot || 0) * dt;
 if (a.hitCd > 0) a.hitCd -= dt;
 if (a.hitCd <= 0 && Math.hypot(a.x - shipX, a.y - shipY) < a.r + 14) { a.hitCd = 0.85; damage(0.5, 16); }
 if (a.y > viewH + a.r + 40) asteroids.splice(i, 1);
@@ -1209,6 +1252,7 @@ boss.cd += dt;
 if (boss.cd >= Math.max(1.2, 1.7 / Math.min(1.2, m))) {
 boss.cd = 0;
 targets.push({ x: boss.x, y: boss.y + 46, vx: (shipX - boss.x) * 0.25, vy: 165, r: 22, hp: 2, type: 'hazard' });
+speakBoss(boss.key, 'attack', false);
 }
 } else if (phase === 'flight' && spawnT >= Math.max(0.58, 0.85 / ((sec.speed / 2.3) * Math.min(1.2, m)))) {
 spawnT = 0;
@@ -1236,15 +1280,8 @@ if (t.type === 'core' && waveClearTimer <= 0) damage(0.5, 9);
 }
 }
 
-asteroids.forEach(a => {
-ctx.save();
-ctx.translate(a.x, a.y);
-ctx.rotate(a.rot || 0);
-drawNodeBadge(0, 0, a.r + 4, a.hp > 1 ? `A${a.hp}` : 'AST', '#cbd5e1', 'rgba(30,41,59,0.92)');
-ctx.restore();
-});
+asteroids.forEach(a => { ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(a.rot || 0); drawNodeBadge(0, 0, a.r + 4, a.hp > 1 ? `A${a.hp}` : 'AST', '#cbd5e1', 'rgba(30,41,59,0.92)'); ctx.restore(); });
 coins.forEach(c => drawNodeBadge(c.x, c.y, c.r + 4, 'ZXS', '#facc15', 'rgba(38,27,6,0.92)'));
-
 if (boss) {
 const bm = BOSS_META[boss.key] || BOSS_META.aegis;
 drawUnifiedCraft(boss.x, boss.y, SHIPS[1], boss.key, bm.tag, '#ff3b5c', true, 1.25);
@@ -1254,7 +1291,6 @@ ctx.save(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 5; ctx.lineCap = 'round
 ctx.beginPath(); ctx.arc(boss.x, boss.y, boss.r + 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio); ctx.stroke(); ctx.restore();
 }
 }
-
 targets.forEach(t => {
 if (t.type === 'heart') return drawNodeBadge(t.x, t.y, t.r + 4, '+HP', '#4ade80', 'rgba(6,40,24,0.92)');
 if (t.type === 'violet_bot') return drawNodeBadge(t.x, t.y, t.r + 4, 'BIO', '#c084fc', 'rgba(36,12,56,0.92)');
@@ -1262,26 +1298,20 @@ if (t.type === 'bot') return drawNodeBadge(t.x, t.y, t.r + 4, 'BOT', '#facc15', 
 if (t.type === 'hazard') return drawNodeBadge(t.x, t.y, t.r + 4, 'HZD', '#ff3b5c', 'rgba(42,10,18,0.92)');
 return drawNodeBadge(t.x, t.y, t.r + 4, 'DRN', '#38bdf8', 'rgba(8,32,58,0.92)');
 });
-
 for (let i = bolts.length - 1; i >= 0; i--) { const b = bolts[i]; ctx.strokeStyle = b.color; ctx.globalAlpha = b.life; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke(); b.life -= 8 * dt; if (b.life <= 0) bolts.splice(i, 1); }
 for (let i = rocketsFx.length - 1; i >= 0; i--) {
-const r = rocketsFx[i];
-ctx.save(); ctx.globalAlpha = r.life; ctx.strokeStyle = r.color || pal.rocket; ctx.lineWidth = 10;
+const r = rocketsFx[i]; ctx.save(); ctx.globalAlpha = r.life; ctx.strokeStyle = r.color || pal.rocket; ctx.lineWidth = 10;
 ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.tx, r.ty); ctx.stroke();
-const ang = Math.atan2(r.ty - r.y, r.tx - r.x) + Math.PI / 2;
-const mx = r.x + (r.tx - r.x) * (1 - r.life), my = r.y + (r.ty - r.y) * (1 - r.life);
+const ang = Math.atan2(r.ty - r.y, r.tx - r.x) + Math.PI / 2, mx = r.x + (r.tx - r.x) * (1 - r.life), my = r.y + (r.ty - r.y) * (1 - r.life);
 ctx.translate(mx, my); ctx.rotate(ang);
 if (art.rocketImg) ctx.drawImage(art.rocketImg, -22, -28, 44, 56);
 else { ctx.font = '900 12px Inter,system-ui,sans-serif'; ctx.fillStyle = '#fef08a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('MSL', 0, 0); }
-ctx.restore();
-r.life -= 3.2 * dt; if (r.life <= 0) rocketsFx.splice(i, 1);
+ctx.restore(); r.life -= 3.2 * dt; if (r.life <= 0) rocketsFx.splice(i, 1);
 }
 ctx.globalAlpha = 1;
-
 if (!shipGone) {
 ctx.save(); if (invuln > 0) ctx.globalAlpha = 0.55 + 0.45 * Math.sin(tSec * 22);
-const headKey = state.activePilot || state.starterPilot || 'zixeus';
-const headTag = PILOT_META[headKey]?.tag || 'ZX';
+const headKey = state.activePilot || state.starterPilot || 'zixeus', headTag = PILOT_META[headKey]?.tag || 'ZX';
 drawUnifiedCraft(shipX, viewH - 76 - shipLift, s, headKey, headTag, pal.color, false, 1.0);
 ctx.restore();
 }
@@ -1303,16 +1333,16 @@ const togglePause = () => {
 if (!playing || introOpen) return; paused = !paused; const sec = buildSectors()[sectorIdx];
 el('pause-stats').textContent = `${state.nick} • #${sectorIdx + 1}/${TOTAL_SECTORS} ${sec.title} • PTS ${score}`;
 el('pause-tip').textContent = `${boss?.name || sec.boss}: ${BOSS_META[boss?.key || sec.key]?.weakness || ''}`;
-el('pause-menu').classList.toggle('hidden', !paused); syncPilotSlots(); applyVolume(); if (paused) stopSynth(); else startSynth(true);
+el('pause-menu').classList.toggle('hidden', !paused); syncPilotSlots(); applyVolume(); if (paused) stopSynth(true); else startSynth(true);
 };
 el('hud-pause').addEventListener('click', togglePause); el('resume-btn').addEventListener('click', togglePause);
 el('pause-hud-btn').addEventListener('click', () => { const c = el('pause-menu').querySelector('.pause-card'); c.classList.add('hidden'); const once = () => { c.classList.remove('hidden'); el('pause-menu').removeEventListener('click', once); }; el('pause-menu').addEventListener('click', once); });
 el('restart-btn').addEventListener('click', () => { el('pause-menu').classList.add('hidden'); startRun(sectorIdx); });
-const toMenu = () => { playing = false; paused = false; introOpen = false; flyInTimer = 0; shipLift = 0; shipGone = false; stopSynth(); ['hud','boss-hud','rocket-btn','surge-btn','pause-menu','end-menu','boss-intro','pilots-menu'].forEach(id => el(id).classList.add('hidden')); el('start-menu').classList.remove('hidden'); syncMenu(); };
+const toMenu = () => { playing = false; paused = false; introOpen = false; flyInTimer = 0; shipLift = 0; shipGone = false; stopSynth(true); ['hud','boss-hud','rocket-btn','surge-btn','pause-menu','end-menu','boss-intro','pilots-menu'].forEach(id => el(id).classList.add('hidden')); el('start-menu').classList.remove('hidden'); syncMenu(); };
 el('hud-menu').addEventListener('click', toMenu); el('menu-btn').addEventListener('click', toMenu); el('end-menu-btn').addEventListener('click', toMenu);
 el('retry-btn').addEventListener('click', () => startRun(sectorIdx));
 el('next-btn').addEventListener('click', () => { const nextIdx = sectorIdx < TOTAL_SECTORS - 1 ? sectorIdx + 1 : 0; state.selected = nextIdx; save(); startRun(nextIdx); });
-const toggleMusic = () => { initAudio(); const i = VOL_STEPS.indexOf(state.volMusic); state.volMusic = VOL_STEPS[(i + 1) % VOL_STEPS.length]; save(); applyVolume(); if (playing && !paused && !introOpen && state.volMusic > 0) startSynth(true); else if (state.volMusic === 0) stopSynth(); };
+const toggleMusic = () => { initAudio(); const i = VOL_STEPS.indexOf(state.volMusic); state.volMusic = VOL_STEPS[(i + 1) % VOL_STEPS.length]; save(); applyVolume(); if (playing && !paused && !introOpen && state.volMusic > 0) startSynth(true); else if (state.volMusic === 0) stopSynth(false); };
 const toggleSfx = () => { initAudio(); const i = VOL_STEPS.indexOf(state.volSfx); state.volSfx = VOL_STEPS[(i + 1) % VOL_STEPS.length]; save(); applyVolume(); if (state.volSfx > 0) sfxCoin(); };
 el('hud-vol').addEventListener('click', toggleMusic); el('pause-vol-btn').addEventListener('click', toggleMusic);
 el('hud-sfx').addEventListener('click', toggleSfx); el('pause-sfx-btn').addEventListener('click', toggleSfx);
