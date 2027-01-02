@@ -381,10 +381,10 @@
     };
 
     const BOSS_VOX = {
-        aegis:  { subHz: 58, wave: 'sawtooth', intro: ['Bastion online. Your hull ends here.'], defeat: ['Aegis offline.'] },
-        vortex: { subHz: 72, wave: 'square',   intro: ['Hear the spiral pull you under.'], defeat: ['Relay silenced.'] },
-        chrono: { subHz: 49, wave: 'triangle', intro: ['I have already watched you fail.'], defeat: ['Timeline severed.'] },
-        omega:  { subHz: 39, wave: 'sawtooth', intro: ['Archon Omega stands before you.'], defeat: ['Crown shattered.'] }
+        aegis:  { subHz: 58, wave: 'sawtooth', intro: ['Geometry holds.'],  shieldBreak: ['Lattice cracked.'],    defeat: ['Bastion dark.'] },
+        vortex: { subHz: 72, wave: 'square',   intro: ['Phase is pulling.'],shieldBreak: ['Harmonic slip.'],     defeat: ['Carrier dropped.'] },
+        chrono: { subHz: 49, wave: 'triangle', intro: ['Already logged.'],  shieldBreak: ['Clock desynced.'],    defeat: ['Epoch closed.'] },
+        omega:  { subHz: 39, wave: 'sawtooth', intro: ['Final authority.'], shieldBreak: ['Shell unravelling.'], defeat: ['Crown silent.'] }
     };
 
     const ACT_AUDIO_THEMES = {
@@ -547,7 +547,9 @@
     function sfxRocket() { if (state.volSfx <= 0) return; tone(sfxBus, 150, 960, 0.26, 'sawtooth', 0.26); }
     function sfxFanfare() { if (state.volMusic <= 0) return; [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(musicBus, f, f * 1.01, i === 3 ? 0.55 : 0.16, 'triangle', 0.26, i * 0.09)); }
     function speakBoss(key, channel = 'intro', force = false) {
-        const cfg = BOSS_VOX[key] || BOSS_VOX.aegis, line = (cfg[channel] || cfg.intro)[0];
+        const cfg = BOSS_VOX[key] || BOSS_VOX.aegis;
+        const pool = cfg[channel] || cfg.intro;
+        const line = pool[0];
         if (channel === 'intro') el('intro-quote').textContent = `"${line}"`;
         if (boss) el('boss-vox').textContent = `${boss.name}: "${line}"`;
         if (state.volVox <= 0) return;
@@ -890,7 +892,7 @@
     function engageBoss() {
         const sec = buildSectors()[sectorIdx], m = ngScale(sectorIdx), key = pendingBossKey || resolveSectorBossKey(sectorIdx, 0), meta = BOSS_META[key] || BOSS_META.aegis;
         introOpen = false; phase = 'boss'; el('boss-intro').classList.add('hidden');
-        boss = { key, name: meta.name, x: laneBounds().center, y: 205, r: 58, vx: 95 * Math.min(1.4, m), shield: Math.round(sec.shield * m), maxShield: Math.round(sec.shield * m), hp: Math.round(sec.hp * m), maxHp: Math.round(sec.hp * m), cd: 0 };
+        boss = { key, name: meta.name, x: laneBounds().center, y: 205, r: 58, vx: 95 * Math.min(1.4, m), shield: Math.round(sec.shield * m), maxShield: Math.round(sec.shield * m), hp: Math.round(sec.hp * m), maxHp: Math.round(sec.hp * m), cd: 0, shieldBroken: false };
         el('boss-vox').textContent = `${boss.name}: "Engage."`; targets = []; updateHUD(); startSynth(true);
     }
     function updateHUD() {
@@ -992,7 +994,16 @@
         lastShotMs = performance.now(); shots++;
         const s = shipSpec(), pal = activePalette(), volleys = shotCountForShip(), pwr = (1 + (state.beamLv - 1) * 0.22) * s.dmg;
         if (boss && Math.hypot(boss.x - x, boss.y - y) <= boss.r + 24) {
-            hits++; sfxLaser(volleys); if (boss.shield > 0) boss.shield = Math.max(0, boss.shield - 11 * pwr); else boss.hp -= 15 * pwr;
+            hits++; sfxLaser(volleys);
+            if (boss.shield > 0) {
+                boss.shield = Math.max(0, boss.shield - 11 * pwr);
+                if (boss.shield === 0 && !boss.shieldBroken) {
+                    boss.shieldBroken = true;
+                    speakBoss(boss.key, 'shieldBreak', true);
+                }
+            } else {
+                boss.hp -= 15 * pwr;
+            }
             spawnVolley(x, y, pal.beam, volleys); updateHUD(); if (boss.hp <= 0) finishRun(false); return;
         }
         const aIdx = asteroids.findIndex(a => Math.hypot(a.x - x, a.y - y) <= a.r + 22);
