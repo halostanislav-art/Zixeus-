@@ -12,17 +12,17 @@
         #game-container{position:relative;width:100%;max-width:480px;height:100dvh;max-height:920px;background:#050814;overflow:hidden;isolation:isolate;box-shadow:0 0 60px rgba(0,229,160,.2)}
         @media (min-width:520px){#game-container{border-radius:24px;border:1px solid rgba(255,255,255,.12)}}
         canvas{position:relative;z-index:1;display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
-        .overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,8,19,.95),rgba(3,6,15,.99));display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(12px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));overflow-y:auto;z-index:20;text-align:center}
-        .overlay.center{justify-content:center;backdrop-filter:blur(6px)}.overlay.no-bg .bg-art{display:none}
-        .overlay.boot-view{background:#03050c;backdrop-filter:blur(8px);justify-content:center;z-index:35;gap:10px;overflow:hidden}
-        .boot-banner-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;opacity:.28;filter:saturate(1.15) contrast(1.08) blur(2px);z-index:0;pointer-events:none}
-        .boot-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 18%,rgba(56,189,248,.18),transparent 48%),linear-gradient(180deg,rgba(3,5,12,.78) 0%,rgba(4,8,20,.92) 45%,rgba(2,4,10,.99) 100%)}
+        .overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,8,19,.94),rgba(3,6,15,.99));backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(12px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));overflow-y:auto;z-index:20;text-align:center}
+        .overlay.center{justify-content:center}.overlay.no-bg .bg-art{display:none}
+        .overlay.boot-view{background:#030407;backdrop-filter:none;justify-content:center;z-index:35;gap:10px;overflow:hidden}
+        .boot-banner-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;opacity:.42;filter:saturate(1.2) blur(1px);z-index:0;pointer-events:none}
+        .boot-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 28%,rgba(0,229,160,.14),rgba(3,4,7,.86) 62%,rgba(3,4,7,.98) 100%)}
         .boot-inner{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
         .wave-loader{width:100%;height:11px;border-radius:999px;background:rgba(15,23,42,.95);border:1px solid rgba(0,229,160,.45);overflow:hidden}
         .wave-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#00e5a0,#38bdf8,#facc15);transition:width .18s ease-out}
         .wave-meta{width:100%;display:flex;justify-content:space-between;font-size:.68rem;font-weight:900;color:#a7f3d0;letter-spacing:.6px;margin-top:3px}
         .overlay.pause-view{background:#030407;backdrop-filter:none;justify-content:space-between}
-        .overlay.end-view{justify-content:center;background:linear-gradient(180deg,rgba(4,8,19,.62),rgba(3,6,15,.95))}
+        .overlay.end-view{justify-content:center;background:linear-gradient(180deg,rgba(4,8,19,.56),rgba(3,6,15,.94))}
         .bg-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%;pointer-events:none;z-index:0}
         .overlay.menu-view{justify-content:space-between;background:transparent;backdrop-filter:none}
         .overlay.end-view .bg-art{opacity:.48;object-position:50% 50%}
@@ -41,10 +41,8 @@
         .gold{border-color:rgba(250,204,21,.9);color:#fef08a;background:linear-gradient(180deg,rgba(88,64,14,.98),rgba(38,27,6,.99))}
         .panel{width:100%;background:rgba(6,12,28,.94);border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:9px 11px;text-align:left;font-size:.78rem;font-weight:700;color:#f8fafc}
         .guide-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;width:100%}
-        .guide-card{background:linear-gradient(180deg,rgba(11,20,44,.95),rgba(6,11,25,.96));border:1px solid rgba(125,211,252,.22);border-radius:12px;padding:8px 9px;text-align:left;font-size:.71rem;line-height:1.35;color:#e2e8f0;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
-        .guide-card strong{display:flex;align-items:center;gap:5px;color:#fef08a;font-size:.74rem;margin-bottom:2px}
-        .legend-strip{display:flex;flex-wrap:wrap;gap:5px;width:100%;margin-top:6px}
-        .legend-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:999px;background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.28);font-size:.66rem;font-weight:800;color:#f1f5f9}
+        .guide-card{background:rgba(10,17,36,.92);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px;text-align:left;font-size:.72rem;line-height:1.35;color:#cbd5e1}
+        .guide-card strong{display:block;color:#fef08a;font-size:.76rem;margin-bottom:2px}
         .slide-verify{position:relative;width:100%;height:46px;border-radius:13px;background:#0b1328;border:1.5px solid rgba(0,229,160,.45);overflow:hidden;display:flex;align-items:center;justify-content:center}
         .slide-verify.verified{border-color:#22c55e;background:rgba(20,83,45,.45)}
         .slide-label{font-size:.76rem;font-weight:900;letter-spacing:.6px;color:#cbd5e1;pointer-events:none}
@@ -151,20 +149,10 @@
             </div>
             <div class="panel" style="margin-bottom:0;">
                 <div class="guide-grid">
-                    <div class="guide-card"><strong>🪙 ZXS &amp; 🤖 Bots</strong>Zbieraš ZXS; 🤖 vytiahne štít aspoň na 50% a obnovuje svetlo/regen.</div>
-                    <div class="guide-card"><strong>🫀 Hull &amp; 🛡️ Shield</strong>🫀 = +1 kruh (0–4). Štít tlmí zásahy; po pauze sa dobíja.</div>
-                    <div class="guide-card"><strong>🔴 ⚪ 🔵 Threats</strong>🔴 2 zásahy (3 úlomky), ⚪ 3 zásahy (2 úlomky), 🔵 body + SURGE.</div>
-                    <div class="guide-card"><strong>🪨 MSL &amp; ⚡ SURGE</strong>🪨 3–6 zásahov (2-stĺpcová medzera). MSL láme štít bossa, SURGE čistí líniu.</div>
-                </div>
-                <div class="legend-strip">
-                    <span class="legend-pill">🪙 Minca</span>
-                    <span class="legend-pill">🤖 Oprava</span>
-                    <span class="legend-pill">🫀 Život</span>
-                    <span class="legend-pill">🔴 Hazard</span>
-                    <span class="legend-pill">⚪ Pulz</span>
-                    <span class="legend-pill">🔵 Dron</span>
-                    <span class="legend-pill">🔸▫️ Úlomky</span>
-                    <span class="legend-pill">🪨 Meteorit</span>
+                    <div class="guide-card"><strong>ZXS &amp; Bots</strong>Collect coins; bots restore shield &amp; regen.</div>
+                    <div class="guide-card"><strong>Hull Core</strong>Rare repair orb scaled by sector &amp; NG+.</div>
+                    <div class="guide-card"><strong>Belt Corridor</strong>Shoot or weave through falling asteroid gaps.</div>
+                    <div class="guide-card"><strong>MSL &amp; SURGE</strong>Missiles pierce shields; SURGE clears lanes.</div>
                 </div>
             </div>
             <div class="panel" style="display:flex;flex-direction:column;gap:8px;">
@@ -266,7 +254,7 @@
                 <button id="start-btn" class="btn primary" style="flex:1.35;">PLAY</button>
                 <button id="hangar-btn" class="btn gold">HANGAR</button>
                 <button id="jukebox-btn" class="btn">JUKEBOX</button>
-                <button id="pilot-btn" class="btn hidden">PILOTS</button>
+                <button id="pilot-btn" class="btn">PILOTS</button>
                 <button id="ng-btn" class="btn hidden">NG+</button>
             </div>
         </div>
@@ -308,7 +296,7 @@
     <div id="pilots-menu" class="overlay center no-bg hidden">
         <div class="modal-card">
             <h1 style="font-size:1.42rem;flex:0 0 auto;">PILOT ROSTER</h1>
-            <div id="pilots-status" class="sub" style="color:#fef08a;flex:0 0 auto;">Starter pilot locked. Bosses unlock at Sector 50.</div>
+            <div id="pilots-status" class="sub" style="color:#fef08a;flex:0 0 auto;">Starter pilot locked. Unlock bosses at 160 ZXS or Sector 50.</div>
             <div class="modal-scroll" id="pilots-list"></div>
             <button class="btn primary close-btn" style="width:100%;flex:0 0 auto;">BACK</button>
         </div>
@@ -363,9 +351,10 @@
 
 <script>
 (() => {
-    const KEY = 'zixeus_protocol_v59';
+    const KEY = 'zixeus_protocol_v58';
     const TOTAL_SECTORS = 200;
     const UNLOCK_SECTOR_REQ = 49;
+    const PILOT_UNLOCK_COST = 160;
     const MAX_COLLECT_COINS = 20;
     const VOL_STEPS = [0, 0.25, 0.5, 0.75, 1.0];
     const DIRS = ['', './', 'assets/', './assets/', 'img/', 'images/'];
@@ -384,16 +373,8 @@
         omega:  { name: 'ARCHON OMEGA',  short: 'Omega',  tag: 'OM', headPng: 'zixeus-omega.png',  color: '#fb923c', beam: '#fdba74', rocket: '#fed7aa' }
     };
 
-    const PILOT_HEAD_FILES = {
-        zixeus: ['avatar-zixeus.png', 'zixeus-prime.png'],
-        aegis:  ['aegis-core.png'],
-        vortex: ['vortex-relay.png'],
-        chrono: ['chrono-warden.png'],
-        omega:  ['zixeus-omega.png']
-    };
-
     const BOSS_META = {
-        aegis:  { name: 'AEGIS CORE',    short: 'Aegis',  tag: 'AG', headPng: 'aegis-core.png',    weakness: 'Missiles crack Aegis shields first.',      msMul: 1.5,  color: '#2dd4bf', beam: '#5eead4', rocket: '#99f6e4' },
+        aegis:  { name: 'AEGIS CORE',    short: 'Aegis',  tag: 'AG', headPng: 'aegis-core.png',    weakness: 'Missiles crack Aegis shields early.',      msMul: 1.5,  color: '#2dd4bf', beam: '#5eead4', rocket: '#99f6e4' },
         vortex: { name: 'VORTEX RELAY',  short: 'Vortex', tag: 'VX', headPng: 'vortex-relay.png',  weakness: 'SURGE breaks Vortex resonance.',          msMul: 1.0,  color: '#e879f9', beam: '#f0abfc', rocket: '#f5d0fe' },
         chrono: { name: 'CHRONO WARDEN', short: 'Chrono', tag: 'CH', headPng: 'chrono-warden.png', weakness: 'Focused hits during Overload deal 1.8x.', msMul: 1.15, color: '#a3e635', beam: '#bef264', rocket: '#d9f99d' },
         omega:  { name: 'ARCHON OMEGA',  short: 'Omega',  tag: 'OM', headPng: 'zixeus-omega.png',  weakness: 'Alternate MSL + SURGE to shatter core.',  msMul: 1.35, color: '#fb923c', beam: '#fdba74', rocket: '#fed7aa' }
@@ -479,11 +460,6 @@
     }
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
-    let sectorIdx = 0;
-    let playing = false, paused = false, introOpen = false, phase = 'flight', waveEnding = false;
-    let beltTimer = 0, beltGatesLeft = 0, beltGraceTimer = 0, drainTimer = 0, flyInTimer = 0;
-    let boss = null;
-
     const decaTier = idx => Math.floor(idx / 10);
     const ngScale = (idx = sectorIdx) => (1 + state.ngCycle * 0.2) * (1 + decaTier(idx) * 0.08);
     const isBossRushSector = idx => (idx + 1) % 10 === 0;
@@ -500,13 +476,7 @@
 
     const el = id => document.getElementById(id);
     let toastT = null;
-    const toast = msg => {
-        const t = el('toast');
-        t.textContent = msg;
-        t.classList.remove('hidden');
-        if (toastT) clearTimeout(toastT);
-        toastT = setTimeout(() => t.classList.add('hidden'), 2300);
-    };
+    const toast = msg => { const t = el('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 2300); };
 
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let actx = null, comp = null, musicBus = null, sfxBus = null, voxBus = null, seqTimer = null, step = 0, lastHitMs = 0, lastVoxMs = 0, activeThemeKey = '', activeTempo = 0;
@@ -601,25 +571,13 @@
         for (let i = 0; i < TOTAL_SECTORS; i++) {
             const b = BASE_SECTORS[i % BASE_SECTORS.length], key = state.bossRot?.[i] || b.key, meta = BOSS_META[key] || BOSS_META.aegis;
             const t = decaTier(i), rush = isBossRushSector(i);
-            const hazardRatio = Math.min(0.45, 0.22 + (i / TOTAL_SECTORS) * 0.2);
-            const pulseRatio = Math.min(0.22, 0.05 + (i / TOTAL_SECTORS) * 0.15);
-            list.push({
-                title: `${b.title}${rush ? ' RUSH' : ''}`,
-                goal: Math.min(48, b.goal + t * 2),
-                beltSec: b.beltSec,
-                speed: Math.min(4.2, b.speed + t * 0.08),
-                key, boss: meta.name, rush, hazardRatio, pulseRatio,
-                shield: Math.round(b.shield * (1 + t * 0.12)),
-                hp: Math.round(b.hp * (1 + t * 0.12)),
-                zxs: Math.max(10, Math.round(b.zxs * (i < 3 ? 1 : 1 + t * 0.15))),
-                free: i === 0
-            });
+            list.push({ title: `${b.title}${rush ? ' RUSH' : ''}`, goal: Math.min(48, b.goal + t * 2), beltSec: b.beltSec, speed: Math.min(4.2, b.speed + t * 0.08), key, boss: meta.name, rush, shield: Math.round(b.shield * (1 + t * 0.1)), hp: Math.round(b.hp * (1 + t * 0.1)), zxs: Math.max(10, Math.round(b.zxs * (i < 3 ? 1 : 1 + t * 0.15))), free: i === 0 });
         }
         return list;
     }
 
     const art = { bg: '', avatarUrl: '', rocketImg: null, ships: {}, shipUrls: {}, heads: {}, headUrls: {}, introUrl: {}, walls: {} };
-    let assetsLoaded = 0, assetsTotal = 22, bootReady = false;
+    let assetsLoaded = 0, assetsTotal = 20, bootReady = false;
     function bumpLoad(label) {
         assetsLoaded = Math.min(assetsTotal, assetsLoaded + 1);
         const pct = Math.round((assetsLoaded / assetsTotal) * 100);
@@ -632,15 +590,10 @@
         const urls = []; for (const n of names) for (const d of DIRS) urls.push(`${d}${n}`);
         let i = 0; const next = () => { if (i >= urls.length) { bumpLoad(label); return cb(null, ''); } const img = new Image(), u = urls[i++]; img.onload = () => img.naturalWidth > 0 ? (bumpLoad(label), cb(img, u)) : next(); img.onerror = next; img.src = u; }; next();
     }
-    function fallbackHeadDataUri(key) {
-        const m = PILOT_META[key] || PILOT_META.zixeus;
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="g" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="${m.color}" stop-opacity=".55"/><stop offset="100%" stop-color="#070d1f"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#g)" stroke="${m.color}" stroke-width="3"/><circle cx="32" cy="25" r="10" fill="#f8fafc" fill-opacity=".92"/><path d="M14 54c3-10 11-15 18-15s15 5 18 15" fill="${m.color}" fill-opacity=".85"/></svg>`;
-        return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-    }
     function avatarHtml(key) {
         const meta = PILOT_META[key];
-        const u = (key && art.headUrls[key]) || (key === 'zixeus' ? art.avatarUrl : '') || fallbackHeadDataUri(key);
-        return `<img src="${u}" alt="${meta?.short || key}">`;
+        const u = (key && art.headUrls[key]) || (key === 'zixeus' ? art.avatarUrl : '') || '';
+        return u ? `<img src="${u}" alt="${meta?.short || key}">` : `<span>${meta?.tag || 'ZX'}</span>`;
     }
     function shipHtml(ship) {
         const u = art.shipUrls[ship.id];
@@ -650,22 +603,9 @@
         const k = state.activePilot || state.starterPilot || 'zixeus';
         document.querySelectorAll('.pilot-sync-slot').forEach(node => { node.innerHTML = avatarHtml(k); });
     }
-    function preloadPilotHeads() {
-        Object.entries(PILOT_HEAD_FILES).forEach(([key, files]) => {
-            loadImg(files, `Head ${key}...`, (img, u) => {
-                if (img) art.heads[key] = img;
-                if (u) {
-                    art.headUrls[key] = u;
-                    if (key === 'zixeus' && !art.avatarUrl) art.avatarUrl = u;
-                    syncPilotSlots();
-                    renderBootChoices();
-                }
-            });
-        });
-    }
     function preload() {
         loadImg(['top-zixeus.png', 'avatar-zixeus.png'], 'Backdrop...', (img, u) => { if (u) { art.bg = u; el('menu-bg').src = u; el('pause-bg').src = u; if (el('boot-banner-bg')) el('boot-banner-bg').src = u; } });
-        preloadPilotHeads();
+        loadImg(['avatar-zixeus.png'], 'Avatar...', (img, u) => { if (u) { art.avatarUrl = u; art.headUrls.zixeus = u; if (img) art.heads.zixeus = img; syncPilotSlots(); } });
         loadImg(['rocket.png', 'missile.png'], 'Missile...', img => { if (img) art.rocketImg = img; });
         SHIPS.forEach(s => loadImg(s.pngs, `Ship ${s.id}...`, (img, u) => {
             if (img) art.ships[s.id] = img;
@@ -677,8 +617,9 @@
             ['chrono', ['chrono-warden.png'], ['art-chrono-warden.png']],
             ['omega',  ['zixeus-omega.png'],  ['art-zixeus-superboss.png']]
         ];
-        defs.forEach(([k, , inFiles]) => {
-            loadImg(inFiles, `Art ${k}...`, (img, u) => { if (u) art.introUrl[k] = u; });
+        defs.forEach(([k, h, inFiles]) => {
+            loadImg(h, `Pilot ${k}...`, (img, u) => { if (img) art.heads[k] = img; if (u) art.headUrls[k] = u; syncPilotSlots(); });
+            loadImg(inFiles.concat(h), `Art ${k}...`, (img, u) => { if (u) art.introUrl[k] = u; });
             loadImg([`wall-${k}.png`], `Wall ${k}...`, img => { if (img) art.walls[k] = img; });
         });
         setTimeout(() => { if (!bootReady) { assetsLoaded = assetsTotal - 1; bumpLoad('Ready for launch'); } }, 900);
@@ -743,7 +684,7 @@
 
     function renderPilotsRoster() {
         const canBySector = state.unlocked >= UNLOCK_SECTOR_REQ || state.campaignDone;
-        el('pilots-status').textContent = `Starter: ${PILOT_META[state.starterPilot]?.short || 'Zixeus'} • Sector 50 unlock: ${canBySector ? 'UNLOCKED' : `Sector ${state.unlocked + 1}/50`}`;
+        el('pilots-status').textContent = `Starter: ${PILOT_META[state.starterPilot]?.short || 'Zixeus'} • Sector 50 unlock: ${canBySector ? 'UNLOCKED' : `Sector ${state.unlocked + 1}/50`} • ZXS ${state.coins}`;
         const keys = ['zixeus', 'aegis', 'vortex', 'chrono', 'omega'];
         el('pilots-list').innerHTML = keys.map(k => {
             const m = PILOT_META[k];
@@ -753,11 +694,19 @@
             let actionHtml = '';
             if (isActive) actionHtml = `<button class="btn active" style="flex:0 0 auto;" disabled>ACTIVE</button>`;
             else if (isUnlocked) actionHtml = `<button class="btn gold" data-equip-pilot="${k}" style="flex:0 0 auto;">EQUIP</button>`;
-            else actionHtml = `<button class="btn" style="flex:0 0 auto;" disabled>SEC 50</button>`;
-            return `<div class="shop-item ${isActive ? 'active-row' : ''}" style="gap:10px;"><div class="ship-thumb" style="border-color:${isActive ? '#00e5a0' : m.color}">${avatarHtml(k)}</div><div style="flex:1;"><strong>${m.name}</strong><div style="font-size:.69rem;color:#cbd5e1;">${k === 'zixeus' ? 'Core Pilot' : (isStarter ? 'Starter Lock' : (isUnlocked ? 'Unlocked by sector' : 'Locked until Sector 50'))}</div></div>${actionHtml}</div>`;
+            else actionHtml = `<button class="btn" data-buy-pilot="${k}" style="flex:0 0 auto;" ${state.coins < PILOT_UNLOCK_COST ? 'disabled' : ''}>UNLOCK ${PILOT_UNLOCK_COST}</button>`;
+            return `<div class="shop-item ${isActive ? 'active-row' : ''}" style="gap:10px;"><div class="ship-thumb" style="border-color:${isActive ? '#00e5a0' : m.color}">${avatarHtml(k)}</div><div style="flex:1;"><strong>${m.name}</strong><div style="font-size:.69rem;color:#cbd5e1;">${k === 'zixeus' ? 'Core Pilot' : (isStarter ? 'Starter Lock' : (isUnlocked ? 'Unlocked' : `Locked • ${PILOT_UNLOCK_COST} ZXS or Sector 50`))}</div></div>${actionHtml}</div>`;
         }).join('');
         el('pilots-list').querySelectorAll('[data-equip-pilot]').forEach(b => b.addEventListener('click', () => {
             state.activePilot = b.dataset.equipPilot; save(); syncMenu(); renderPilotsRoster(); toast(`Equipped ${PILOT_META[state.activePilot].short} core`);
+        }));
+        el('pilots-list').querySelectorAll('[data-buy-pilot]').forEach(b => b.addEventListener('click', () => {
+            const k = b.dataset.buyPilot;
+            if (state.coins < PILOT_UNLOCK_COST) return toast('Not enough ZXS.');
+            state.coins -= PILOT_UNLOCK_COST;
+            if (!state.unlockedPilots.includes(k)) state.unlockedPilots.push(k);
+            state.activePilot = k;
+            sfxFanfare(); save(); syncMenu(); renderPilotsRoster();
         }));
     }
 
@@ -777,20 +726,14 @@
         return { left, right: left + laneW, width: laneW, center: viewW * 0.5 };
     };
 
-    let pendingBossKey = 'aegis', heartSpawnedThisRun = false;
-    let score = 0, runCoins = 0, combo = 0, maxCombo = 0, shots = 0, hits = 0, swapUsed = false, rushRemaining = 1, violetBotsLeft = 1;
-    let lives = 3, shield = 100, shdDelay = 0, invuln = 0, surge = 0, spawnT = 0, asteroidSpawnT = 0, shake = 0, lastHudShield = 100, lastShotMs = 0, hudDirty = true;
-    let targets = [], asteroids = [], coins = [], bolts = [], rocketsFx = [], shipX = 240, targetShipX = 240, shipLift = 0, shipGone = false;
+    let playing = false, paused = false, introOpen = false, phase = 'flight', beltTimer = 0, flyInTimer = 0, pendingBossKey = 'aegis', heartSpawnedThisRun = false;
+    let sectorIdx = 0, score = 0, runCoins = 0, combo = 0, maxCombo = 0, shots = 0, hits = 0, swapUsed = false, rushRemaining = 1, violetBotsLeft = 1;
+    let lives = 3, shield = 100, shdDelay = 0, invuln = 0, surge = 0, spawnT = 0, asteroidSpawnT = 0, shake = 0, waveClearTimer = 0, lastHudShield = 100, lastShotMs = 0;
+    let boss = null, targets = [], asteroids = [], coins = [], bolts = [], rocketsFx = [], shipX = 240, targetShipX = 240, shipLift = 0, shipGone = false;
     const keysDown = new Set();
     let dragPointerId = null, dragStartX = 0, dragShipStartX = 240;
 
-    const markHudDirty = () => { hudDirty = true; };
-
-    window.addEventListener('keydown', e => {
-        if (['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)) keysDown.add(e.code);
-        if (e.code === 'KeyR' && playing && !paused && !introOpen) { e.preventDefault(); el('rocket-btn').click(); }
-        if (e.code === 'Space' && playing && !paused && !introOpen && surge >= 100) { e.preventDefault(); el('surge-btn').click(); }
-    });
+    window.addEventListener('keydown', e => { if (['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)) keysDown.add(e.code); });
     window.addEventListener('keyup', e => keysDown.delete(e.code));
 
     function renderShieldCells() {
@@ -831,9 +774,6 @@
         el('sec-prev').disabled = state.selected <= 0; el('sec-next').disabled = state.selected >= TOTAL_SECTORS - 1;
         el('menu-advisor').textContent = BOSS_META[cur.key]?.weakness || '';
         el('start-btn').disabled = !ok;
-        const pilotsUnlocked = state.unlocked >= UNLOCK_SECTOR_REQ || state.campaignDone;
-        el('pilot-btn').classList.toggle('hidden', !pilotsUnlocked);
-        if (!pilotsUnlocked) el('pilots-menu').classList.add('hidden');
         el('ng-btn').classList.toggle('hidden', !state.campaignDone);
         el('ng-btn').textContent = `NG+${state.ngCycle + 1}`;
         applyVolume();
@@ -845,7 +785,7 @@
         syncPilotSlots();
         el('hangar-list').innerHTML = `
             <div class="shop-item"><span class="tag-chip">PTS</span><div style="flex:1;"><strong>Convert Points</strong><div style="font-size:.7rem;color:#cbd5e1;">${ptsBatch} PTS -> +24 ZXS</div></div><button class="btn gold" id="ex-pts" style="flex:0 0 auto;min-width:96px;" ${state.pointsBank < ptsBatch ? 'disabled' : ''}>+24</button></div>
-            <div class="shop-item"><span class="tag-chip">${art.rocketImg ? `<img src="${art.rocketImg.src}" alt="MSL">` : 'MSL'}</span><div style="flex:1;"><strong>Breach Missile</strong><div style="font-size:.7rem;color:#cbd5e1;">Targets boss shield first</div></div><button class="btn gold" id="buy-rkt" style="flex:0 0 auto;min-width:96px;" ${state.coins < rktCost ? 'disabled' : ''}>${rktCost}</button></div>
+            <div class="shop-item"><span class="tag-chip">${art.rocketImg ? `<img src="${art.rocketImg.src}" alt="MSL">` : 'MSL'}</span><div style="flex:1;"><strong>Breach Missile</strong><div style="font-size:.7rem;color:#cbd5e1;">Corridor blast + shield pierce</div></div><button class="btn gold" id="buy-rkt" style="flex:0 0 auto;min-width:96px;" ${state.coins < rktCost ? 'disabled' : ''}>${rktCost}</button></div>
             <div class="shop-item"><span class="tag-chip">POD</span><div style="flex:1;"><strong>Reserve Pods</strong><div style="font-size:.7rem;color:#cbd5e1;">Auto rescue if hull fails</div></div><button class="btn gold" id="buy-swap" style="flex:0 0 auto;min-width:96px;" ${state.reserveSwap || state.coins < swapCost ? 'disabled' : ''}>${state.reserveSwap ? 'ARMED' : swapCost}</button></div>
             <div class="shop-item"><span class="tag-chip">LV${state.beamLv}</span><div style="flex:1;"><strong>Pulse Coil LV${state.beamLv}</strong><div style="font-size:.7rem;color:#cbd5e1;">+22% damage &amp; wider volley</div></div><button class="btn gold" id="buy-beam" style="flex:0 0 auto;min-width:96px;" ${state.coins < beamCost ? 'disabled' : ''}>${beamCost}</button></div>
         ` + SHIPS.map(s => {
@@ -890,67 +830,51 @@
     }
 
     function startRun(idx) {
-        initAudio(); sectorIdx = Math.max(0, Math.min(TOTAL_SECTORS - 1, idx)); playing = true; paused = false; introOpen = false; swapUsed = false; heartSpawnedThisRun = false; waveEnding = false;
+        initAudio(); sectorIdx = Math.max(0, Math.min(TOTAL_SECTORS - 1, idx)); playing = true; paused = false; introOpen = false; swapUsed = false; heartSpawnedThisRun = false;
         const sec = buildSectors()[sectorIdx]; pendingBossKey = resolveSectorBossKey(sectorIdx, 0);
         rushRemaining = sec.rush ? 2 : 1; violetBotsLeft = sec.rush ? 2 : 1;
-        phase = 'flight'; beltTimer = 0; beltGatesLeft = 0; beltGraceTimer = 0; drainTimer = 0; asteroidSpawnT = 0; flyInTimer = 0;
-        score = 0; runCoins = 0; combo = 0; maxCombo = 0; shots = 0; hits = 0; lives = 3; shield = 100; lastHudShield = 100; shdDelay = 0; invuln = 1.0; surge = 0;
-        boss = null; targets.length = 0; asteroids.length = 0; coins.length = 0; bolts.length = 0; rocketsFx.length = 0;
-        shipX = viewW * 0.5; targetShipX = viewW * 0.5; shipLift = 0; shipGone = false; dragPointerId = null;
+        phase = 'flight'; beltTimer = 0; flyInTimer = 0; waveClearTimer = 0; score = 0; runCoins = 0; combo = 0; maxCombo = 0; shots = 0; hits = 0; lives = 3; shield = 100; lastHudShield = 100; shdDelay = 0; invuln = 1.0; surge = 0;
+        boss = null; targets = []; asteroids = []; coins = []; bolts = []; rocketsFx = []; shipX = viewW * 0.5; targetShipX = viewW * 0.5; shipLift = 0; shipGone = false; dragPointerId = null;
         ['start-menu','end-menu','boss-intro','boot-screen','pilots-menu'].forEach(id => el(id).classList.add('hidden'));
         ['hud','rocket-btn','surge-btn'].forEach(id => el(id).classList.remove('hidden'));
-        hudDirty = true; updateHUD(); startSynth(true);
+        updateHUD(); startSynth(true);
     }
 
     function spawnAsteroidGate() {
         const lane = laneBounds();
-        const cols = lane.width >= 520 ? 5 : 4;
+        const cols = 4;
         const gapCol = Math.floor(Math.random() * cols);
-        const padX = 28;
-        const stepX = (lane.width - padX * 2) / cols;
-        const baseVy = 118 + Math.min(52, decaTier(sectorIdx) * 6);
-        const safeCols = new Set([gapCol, (gapCol + 1) % cols]);
+        const stepX = Math.max(68, (lane.width - 56) / cols);
+        const baseVy = 112 + Math.min(70, decaTier(sectorIdx) * 8);
+        const baseHp = sectorIdx === 0 ? 1 : Math.min(3, 1 + Math.floor(sectorIdx / 8));
         for (let c = 0; c < cols; c++) {
-            if (safeCols.has(c)) continue;
-            const r = 20 + Math.random() * 4;
-            const x = lane.left + padX + c * stepX + stepX * 0.5;
-            const hp = Math.max(3, Math.min(6, 3 + Math.floor(decaTier(sectorIdx) / 2)));
+            if (c === gapCol || (c === gapCol + 1 && lane.width < 430)) continue;
+            const r = 20 + Math.random() * 6;
+            const x = lane.left + 28 + c * stepX + stepX * 0.5;
             asteroids.push({
-                active: true,
-                x: Math.max(lane.left + r + 8, Math.min(lane.right - r - 8, x)),
-                y: -r - 18,
-                vx: (Math.random() - 0.5) * 4,
-                vy: baseVy,
+                x: Math.max(lane.left + r + 10, Math.min(lane.right - r - 10, x)),
+                y: -r - 18 - Math.random() * 24,
+                vx: (Math.random() - 0.5) * 6,
+                vy: baseVy + (Math.random() - 0.5) * 10,
                 r,
-                hp,
-                maxHp: hp,
-                shard: false,
+                hp: baseHp,
                 rot: Math.random() * Math.PI * 2,
-                vRot: (Math.random() < 0.5 ? -1 : 1) * 0.65,
+                vRot: (Math.random() < 0.5 ? -1 : 1) * 0.8,
                 hitCd: 0
             });
         }
     }
     function spawnCoinTrail() {
         const lane = laneBounds(), count = Math.min(MAX_COLLECT_COINS, 10 + Math.min(8, decaTier(sectorIdx) * 2));
-        coins.length = 0;
+        coins = [];
         const spanX = Math.max(120, lane.width * 0.62), topY = Math.max(165, viewH * 0.25), botY = Math.max(topY + 130, viewH * 0.72);
         for (let i = 0; i < count; i++) {
             const p = count === 1 ? 0.5 : i / (count - 1);
-            coins.push({ active: true, x: lane.center + Math.sin(p * Math.PI * 2.4) * (spanX * 0.45), y: botY - p * (botY - topY), r: 19 });
+            coins.push({ x: lane.center + Math.sin(p * Math.PI * 2.4) * (spanX * 0.45), y: botY - p * (botY - topY), r: 19 });
         }
     }
-    function startCoinRun() {
-        phase = 'coin_run'; waveEnding = false;
-        asteroids.length = 0; targets.length = 0;
-        shipLift = 0; shipGone = false; shield = Math.max(shield, 100);
-        spawnCoinTrail(); markHudDirty(); toast('🪙 Coin weave');
-    }
-    function startFlyInToBoss(key) {
-        pendingBossKey = key; phase = 'flyin'; waveEnding = false;
-        asteroids.length = 0;
-        flyInTimer = 0.95; shipGone = false; shield = Math.max(shield, 100); markHudDirty();
-    }
+    function startCoinRun() { phase = 'coin_run'; targets = []; asteroids = []; shipLift = 0; shipGone = false; shield = Math.max(shield, 100); spawnCoinTrail(); updateHUD(); toast('Coin weave'); }
+    function startFlyInToBoss(key) { pendingBossKey = key; phase = 'flyin'; flyInTimer = 0.95; shipGone = false; targets = []; asteroids = []; coins = []; shield = Math.max(shield, 100); updateHUD(); }
     function openBossIntro() {
         const key = pendingBossKey || resolveSectorBossKey(sectorIdx, 0), meta = BOSS_META[key] || BOSS_META.aegis;
         introOpen = true; shipLift = 0; shipGone = false; stopSynth();
@@ -965,21 +889,20 @@
     }
     function engageBoss() {
         const sec = buildSectors()[sectorIdx], m = ngScale(sectorIdx), key = pendingBossKey || resolveSectorBossKey(sectorIdx, 0), meta = BOSS_META[key] || BOSS_META.aegis;
-        introOpen = false; phase = 'boss'; waveEnding = false; el('boss-intro').classList.add('hidden');
-        asteroids.length = 0; targets.length = 0;
+        introOpen = false; phase = 'boss'; el('boss-intro').classList.add('hidden');
         boss = { key, name: meta.name, x: laneBounds().center, y: 205, r: 58, vx: 95 * Math.min(1.4, m), shield: Math.round(sec.shield * m), maxShield: Math.round(sec.shield * m), hp: Math.round(sec.hp * m), maxHp: Math.round(sec.hp * m), cd: 0 };
-        el('boss-vox').textContent = `${boss.name}: "Engage."`; markHudDirty(); startSynth(true);
+        el('boss-vox').textContent = `${boss.name}: "Engage."`; targets = []; updateHUD(); startSynth(true);
     }
     function updateHUD() {
         const sec = buildSectors()[sectorIdx], s = shipSpec(), volleys = shotCountForShip();
         el('hud-score').textContent = score; el('hud-coins').textContent = `ZXS ${state.coins}`;
-        const tag = phase === 'coin_run' ? `WEAVE ${coins.length}` : (phase === 'belt_drain' ? 'DRAIN' : (phase === 'belt' ? `BELT ${Math.ceil(beltTimer)}s` : `#${sectorIdx + 1}/${TOTAL_SECTORS} ${sec.title}`));
+        const tag = phase === 'coin_run' ? `WEAVE ${coins.length}` : (phase === 'belt' ? `BELT ${Math.ceil(beltTimer)}s` : `#${sectorIdx + 1}/${TOTAL_SECTORS} ${sec.title}`);
         el('hud-chapter').textContent = `${tag}${state.ngCycle ? ` NG+${state.ngCycle}` : ''}`;
         el('hud-combo').textContent = combo >= 2 ? `${combo}x` : '';
         const shd = Math.max(0, Math.round(shield)); lastHudShield = shd; el('hud-shield').textContent = `SHD ${shd}%`;
         el('hud-rockets').textContent = `MSL ${state.rockets}`; el('rocket-cnt').textContent = state.rockets;
         el('hud-weapon').textContent = `${volleys}x ${s.weapon.replace(/^\dx\s*/, '')} LV${state.beamLv}`;
-        el('hud-progress').style.width = `${boss ? 100 : (phase === 'coin_run' ? 96 : (phase === 'belt' || phase === 'belt_drain' ? 86 : Math.min(80, (hits / sec.goal) * 80)))}%`;
+        el('hud-progress').style.width = `${boss ? 100 : (phase === 'coin_run' ? 96 : (phase === 'belt' ? 86 : Math.min(80, (hits / sec.goal) * 80)))}%`;
         el('surge-pct').textContent = `${Math.min(100, Math.round(surge))}%`; el('surge-btn').classList.toggle('ready', surge >= 100);
         renderHull();
         if (boss) {
@@ -987,17 +910,12 @@
             el('boss-shd-bar').style.width = `${Math.max(0, (boss.shield / boss.maxShield) * 100)}%`; el('boss-hp-bar').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
             el('boss-state').textContent = boss.shield > 0 ? 'SHIELD' : 'HULL';
         } else el('boss-hud').classList.add('hidden');
-        hudDirty = false;
         if (playing && !paused && !introOpen && flyInTimer <= 0 && state.volMusic > 0) startSynth(false);
     }
 
     function finishRun(breached = false) {
         const defeatedBoss = boss; boss = null;
-        if (!breached && rushRemaining > 1) {
-            rushRemaining--; score += 45; shield = Math.min(100, shield + 25);
-            startFlyInToBoss(resolveSectorBossKey(sectorIdx, rushRemaining));
-            return;
-        }
+        if (!breached && rushRemaining > 1) { rushRemaining--; score += 45; shield = Math.min(100, shield + 25); startFlyInToBoss(resolveSectorBossKey(sectorIdx, rushRemaining)); return; }
         playing = false; stopSynth();
         const sec = buildSectors()[sectorIdx], wallKey = pendingBossKey || defeatedBoss?.key || sec.key;
         const acc = shots > 0 ? Math.round((hits / shots) * 100) : 100;
@@ -1021,23 +939,15 @@
         if (!breached) sfxFanfare();
     }
 
-    function applyHullImpact(hullOrbs, shdDrain) {
+    function damage(hullDmg, shdDrain) {
         if (invuln > 0 || phase === 'coin_run' || phase === 'flyin' || flyInTimer > 0) return;
         combo = 0; shdDelay = 2.4; shake = 8;
-        const scale = Math.min(1.25, ngScale(sectorIdx));
-        const drain = (shdDrain * scale) / shipSpec().shieldMul;
-        if (shield > 0 && hullOrbs <= 0.5) {
-            shield = Math.max(0, shield - drain);
-            sfxImpact(false);
-        } else {
-            if (shield > 0) shield = Math.max(0, shield - drain * 0.5);
-            lives = Math.max(0, lives - hullOrbs);
-            invuln = 1.25;
-            sfxImpact(true);
-        }
-        markHudDirty();
+        const drain = (shdDrain * Math.min(1.25, ngScale(sectorIdx))) / shipSpec().shieldMul;
+        if (shield > 0) { shield = Math.max(0, shield - drain); sfxImpact(false); }
+        else { lives = Math.max(0, lives - Math.max(0.5, Math.min(1, hullDmg))); invuln = 1.25; sfxImpact(true); }
+        updateHUD();
         if (lives <= 0) {
-            if (state.reserveSwap && !swapUsed) { state.reserveSwap = false; swapUsed = true; lives = 2.5; shield = 100; invuln = 2.2; sfxHeal(); save(); markHudDirty(); return; }
+            if (state.reserveSwap && !swapUsed) { state.reserveSwap = false; swapUsed = true; lives = 2.5; shield = 100; invuln = 2.2; sfxHeal(); save(); updateHUD(); return; }
             playing = false; stopSynth(); const sec = buildSectors()[sectorIdx];
             ['hud','boss-hud','rocket-btn','surge-btn'].forEach(id => el(id).classList.add('hidden'));
             el('end-banner').classList.add('down-banner'); el('end-title').textContent = 'DOWN';
@@ -1046,33 +956,6 @@
             el('next-btn').classList.add('hidden');
             el('end-stats').innerHTML = [[score,'Score'],[maxCombo,'Combo'],[`+${runCoins}`,'ZXS'],[state.pointsBank,'Bank']].map(([v,l]) => `<div class="stat-box done"><strong>${v}</strong><span>${l}</span></div>`).join('');
             el('end-menu').classList.remove('hidden');
-        }
-    }
-
-    function applyBotRepair() {
-        const halfMissing = shield < 50 ? 50 : Math.min(100, shield + (100 - shield) * 0.5);
-        shield = Math.max(shield + 20, halfMissing);
-        shield = Math.min(100, shield);
-        shdDelay = 0.2;
-        state.coins += 2; runCoins += 2;
-        sfxHeal();
-        markHudDirty();
-    }
-
-    function spawnShards(t, count, type) {
-        for (let k = 0; k < count; k++) {
-            const angle = (k - (count - 1) * 0.5) * 0.55;
-            targets.push({
-                active: true,
-                x: t.x + k * 6 - (count - 1) * 3,
-                y: t.y,
-                vx: Math.sin(angle) * 115,
-                vy: Math.max(115, t.vy * 0.85),
-                r: 15,
-                hp: 1,
-                shard: true,
-                type
-            });
         }
     }
 
@@ -1085,56 +968,19 @@
         if (!playing || paused || introOpen || flyInTimer > 0 || phase === 'coin_run' || state.rockets <= 0) return;
         const pal = activePalette(); state.rockets--; save(); sfxRocket(); shake = 11;
         const cx = boss ? boss.x : laneBounds().center;
-        for (let i = targets.length - 1; i >= 0; i--) {
-            const t = targets[i];
-            if (t.type === 'bot' || t.type === 'violet_bot' || t.type === 'heart') continue;
-            if (Math.abs(t.x - cx) <= 150) { t.active = false; targets.splice(i, 1); }
-        }
-        for (let i = asteroids.length - 1; i >= 0; i--) {
-            const a = asteroids[i];
-            if (Math.abs(a.x - cx) <= 150) { a.hp -= a.maxHp || 10; if (a.hp <= 0) { a.active = false; asteroids.splice(i, 1); } }
-        }
-        rocketsFx.push({ x: shipX, y: viewH - 76 - shipLift, tx: cx, ty: boss ? boss.y : 85, color: pal.rocket, life: 1 });
-        if (boss) {
-            const msMul = BOSS_META[boss.key]?.msMul || 1;
-            let rktDmg = 240 * msMul;
-            if (boss.shield > 0) {
-                const shdAbsorb = Math.min(boss.shield, rktDmg * 1.45);
-                boss.shield -= shdAbsorb;
-                rktDmg = Math.max(0, rktDmg - shdAbsorb / 1.45);
-            }
-            if (rktDmg > 0) boss.hp -= Math.min(boss.maxHp * 0.22, rktDmg * 0.65);
-            markHudDirty();
-            if (boss.hp <= 0) finishRun(false);
-        }
+        targets = targets.filter(t => t.type === 'bot' || t.type === 'violet_bot' || t.type === 'heart' || Math.abs(t.x - cx) > 140);
+        asteroids = asteroids.filter(a => Math.abs(a.x - cx) > 140);
+        rocketsFx.push({ x: shipX, y: viewH - 76 - shipLift, tx: cx, ty: 85, color: pal.rocket, life: 1 });
+        if (boss) { boss.hp -= 185 * (BOSS_META[boss.key]?.msMul || 1); updateHUD(); if (boss.hp <= 0) finishRun(false); }
     });
     el('breach-btn').addEventListener('click', () => { if (boss) { shield = Math.max(0, shield - 50); finishRun(true); } });
     el('surge-btn').addEventListener('click', () => {
         if (!playing || paused || introOpen || flyInTimer > 0 || phase === 'coin_run' || surge < 100) return;
         surge = 0; shield = Math.min(100, shield + 20); sfxHeal();
-        for (let i = targets.length - 1; i >= 0; i--) {
-            const t = targets[i];
-            if (t.type !== 'bot' && t.type !== 'violet_bot' && t.type !== 'heart') { t.active = false; targets.splice(i, 1); }
-        }
-        for (let i = asteroids.length - 1; i >= 0; i--) {
-            asteroids[i].hp -= 6;
-            if (asteroids[i].hp <= 0) { asteroids[i].active = false; asteroids.splice(i, 1); }
-        }
-        if (boss) {
-            if (boss.shield > 0) boss.shield = Math.max(0, boss.shield - 95);
-            else boss.hp -= 55;
-            if (boss.hp <= 0) finishRun(false);
-        }
-        markHudDirty();
+        targets = targets.filter(t => t.type === 'bot' || t.type === 'violet_bot' || t.type === 'heart');
+        asteroids = [];
+        if (boss) { boss.hp -= 75; if (boss.hp <= 0) finishRun(false); } updateHUD();
     });
-
-    function checkWaveTransition() {
-        if (phase === 'flight' && !waveEnding && hits >= buildSectors()[sectorIdx].goal) {
-            phase = 'belt_drain'; waveEnding = true; drainTimer = 0;
-            toast('Clearing wave before asteroid belt...');
-            markHudDirty();
-        }
-    }
 
     canvas.addEventListener('pointerdown', e => {
         if (!playing || paused || introOpen || flyInTimer > 0) return;
@@ -1145,53 +991,34 @@
         if (phase === 'coin_run' || performance.now() - lastShotMs < 115) return;
         lastShotMs = performance.now(); shots++;
         const s = shipSpec(), pal = activePalette(), volleys = shotCountForShip(), pwr = (1 + (state.beamLv - 1) * 0.22) * s.dmg;
-
-        const cIdx = coins.findIndex(c => c.active && Math.hypot(c.x - x, c.y - y) <= c.r + 22);
-        if (cIdx !== -1) {
-            coins[cIdx].active = false; coins.splice(cIdx, 1);
-            state.coins += 2; runCoins += 2; score += 3; sfxCoin(); spawnVolley(x, y, pal.beam, volleys); markHudDirty(); return;
-        }
         if (boss && Math.hypot(boss.x - x, boss.y - y) <= boss.r + 24) {
             hits++; sfxLaser(volleys); if (boss.shield > 0) boss.shield = Math.max(0, boss.shield - 11 * pwr); else boss.hp -= 15 * pwr;
-            spawnVolley(x, y, pal.beam, volleys); markHudDirty(); if (boss.hp <= 0) finishRun(false); return;
+            spawnVolley(x, y, pal.beam, volleys); updateHUD(); if (boss.hp <= 0) finishRun(false); return;
         }
-        const aIdx = asteroids.findIndex(a => a.active && Math.hypot(a.x - x, a.y - y) <= a.r + 22);
+        const aIdx = asteroids.findIndex(a => Math.hypot(a.x - x, a.y - y) <= a.r + 22);
         if (aIdx !== -1) {
             const a = asteroids[aIdx];
             hits++; sfxLaser(volleys); spawnVolley(a.x, a.y, pal.beam, volleys);
             a.hp -= Math.max(1, Math.round(pwr));
             if (a.hp <= 0) {
-                a.active = false; asteroids.splice(aIdx, 1);
-                combo++; maxCombo = Math.max(maxCombo, combo); score += 6; surge = Math.min(100, surge + 12);
+                asteroids.splice(aIdx, 1);
+                combo++; maxCombo = Math.max(maxCombo, combo); score += 3; surge = Math.min(100, surge + 6);
             }
-            markHudDirty(); return;
+            updateHUD(); return;
         }
-        const idx = targets.findIndex(t => t.active && Math.hypot(t.x - x, t.y - y) <= t.r + 20);
+        const idx = targets.findIndex(t => Math.hypot(t.x - x, t.y - y) <= t.r + 20);
         if (idx === -1) { spawnVolley(x, y, pal.beam, volleys); sfxLaser(volleys); return; }
-        const t = targets[idx]; spawnVolley(t.x, t.y, pal.beam, volleys); sfxLaser(volleys);
-
-        if (t.type === 'heart') { t.active = false; targets.splice(idx, 1); lives = Math.min(4, lives + 1); sfxHeal(); toast('🫀 +1 Hull core'); markHudDirty(); return; }
-        if (t.type === 'violet_bot') { t.active = false; targets.splice(idx, 1); lives = Math.min(4, lives + 2); shield = 100; sfxHeal(); markHudDirty(); return; }
-        if (t.type === 'bot') { t.active = false; targets.splice(idx, 1); applyBotRepair(); return; }
-
-        t.hp = (t.hp || 1) - 1;
-        if (t.hp > 0) return;
-
-        if (!t.shard && t.type === 'hazard') {
-            spawnShards(t, 3, 'hazard_shard');
-            t.active = false; targets.splice(idx, 1);
-            combo++; maxCombo = Math.max(maxCombo, combo); hits++; score += 5; surge = Math.min(100, surge + 10);
-            checkWaveTransition(); markHudDirty(); return;
+        const t = targets[idx]; spawnVolley(t.x, t.y, pal.beam, volleys);
+        if (t.type === 'hazard') { t.hp = (t.hp || 2) - 1; sfxLaser(volleys); if (t.hp > 0) return; targets.splice(idx, 1); combo++; maxCombo = Math.max(maxCombo, combo); hits++; score += 5; surge = Math.min(100, surge + 10); updateHUD(); return; }
+        targets.splice(idx, 1); sfxLaser(volleys);
+        if (t.type === 'heart') { lives = Math.min(4, lives + 1); sfxHeal(); toast('+1 Hull core'); updateHUD(); return; }
+        if (t.type === 'violet_bot') { lives = Math.min(4, lives + 2); shield = 100; sfxHeal(); save(); updateHUD(); return; }
+        if (t.type === 'bot') { shield = Math.min(100, shield + 28); shdDelay = 0.2; state.coins += 2; runCoins += 2; sfxHeal(); save(); updateHUD(); return; }
+        combo++; maxCombo = Math.max(maxCombo, combo); hits++; score += 4; surge = Math.min(100, surge + 11); updateHUD();
+        if (phase === 'flight' && hits >= buildSectors()[sectorIdx].goal) {
+            phase = 'belt'; beltTimer = buildSectors()[sectorIdx].beltSec; asteroidSpawnT = 0.4; waveClearTimer = 0.8; targets = []; asteroids = [];
+            toast('Asteroid belt — shoot or weave through gaps'); startSynth(false);
         }
-        if (!t.shard && t.type === 'pulse') {
-            spawnShards(t, 2, 'pulse_shard');
-            t.active = false; targets.splice(idx, 1);
-            combo++; maxCombo = Math.max(maxCombo, combo); hits++; score += 7; surge = Math.min(100, surge + 14);
-            checkWaveTransition(); markHudDirty(); return;
-        }
-        t.active = false; targets.splice(idx, 1);
-        combo++; maxCombo = Math.max(maxCombo, combo); hits++; score += t.shard ? 2 : 4; surge = Math.min(100, surge + (t.shard ? 4 : 11));
-        checkWaveTransition(); markHudDirty();
     });
     canvas.addEventListener('pointermove', e => {
         if (!playing || paused || introOpen || flyInTimer > 0 || e.pointerId !== dragPointerId) return;
@@ -1209,7 +1036,7 @@
         ctx.fillStyle = bgFill; ctx.fill();
         ctx.lineWidth = 2.8; ctx.strokeStyle = rim;
         ctx.beginPath(); ctx.arc(0, 0, bubbleR, 0, Math.PI * 2); ctx.stroke();
-        ctx.font = `900 ${Math.max(12, Math.round(bubbleR * 0.66))}px Inter,system-ui,sans-serif`;
+        ctx.font = `900 ${Math.max(10, Math.round(bubbleR * 0.56))}px Inter,system-ui,sans-serif`;
         ctx.fillStyle = '#f8fafc';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(label, 0, 1);
@@ -1226,8 +1053,9 @@
         ctx.beginPath(); ctx.arc(0, 0, 36, 0, Math.PI * 2); ctx.clip();
         ctx.fillStyle = 'rgba(8, 15, 34, 0.94)'; ctx.fillRect(-38, -38, 76, 76);
         const shipImg = shipSpecObj ? art.ships[shipSpecObj.id] : null;
-        if (shipImg) ctx.drawImage(shipImg, -36, -36, 72, 72);
-        else {
+        if (shipImg) {
+            ctx.drawImage(shipImg, -36, -36, 72, 72);
+        } else {
             ctx.font = '900 13px Inter,system-ui,sans-serif'; ctx.fillStyle = '#e2e8f0';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(shipSpecObj ? shipSpecObj.tag : 'ZX', 0, 1);
@@ -1240,8 +1068,9 @@
         ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.clip();
         ctx.fillStyle = 'rgba(3, 6, 15, 0.96)'; ctx.fillRect(-19, -19, 38, 38);
         const headImg = headKey && art.heads[headKey];
-        if (headImg) ctx.drawImage(headImg, -17, -17, 34, 34);
-        else {
+        if (headImg) {
+            ctx.drawImage(headImg, -17, -17, 34, 34);
+        } else {
             ctx.font = '900 10px Inter,system-ui,sans-serif'; ctx.fillStyle = '#fef08a';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(headTag, 0, 1);
@@ -1274,46 +1103,24 @@
             targetShipX = Math.max(lane.left + 38, Math.min(lane.right - 38, targetShipX));
             shipX += (targetShipX - shipX) * Math.min(1, dt * 18);
 
-            if (phase === 'belt_drain') {
-                drainTimer += dt;
-                if (targets.length === 0 || drainTimer >= 1.5) {
-                    targets.length = 0;
-                    phase = 'belt';
-                    beltGatesLeft = Math.min(3, 2 + Math.floor(decaTier(sectorIdx) / 4));
-                    beltTimer = Math.min(5.0, sec.beltSec);
-                    beltGraceTimer = 2.0;
-                    asteroidSpawnT = 0;
-                    spawnAsteroidGate();
-                    beltGatesLeft--;
-                    markHudDirty();
-                }
-            } else if (phase === 'belt') {
+            asteroidSpawnT += dt;
+            if (phase === 'belt') {
                 beltTimer = Math.max(0, beltTimer - dt);
-                asteroidSpawnT += dt;
-                if (beltGatesLeft > 0 && asteroidSpawnT >= 1.65) {
-                    asteroidSpawnT = 0;
-                    spawnAsteroidGate();
-                    beltGatesLeft--;
-                }
-                if (beltGatesLeft === 0 || beltTimer <= 0) {
-                    beltGraceTimer -= dt;
-                    for (let i = 0; i < asteroids.length; i++) asteroids[i].vy = Math.max(asteroids[i].vy, 240);
-                    if (asteroids.length === 0 || beltGraceTimer <= 0) {
-                        asteroids.length = 0;
-                        startCoinRun();
-                    }
-                }
+                if (asteroidSpawnT >= 1.85 && asteroids.length < 6) { asteroidSpawnT = 0; spawnAsteroidGate(); }
+                if (beltTimer <= 0) { asteroids = []; startCoinRun(); }
+            } else if (asteroidSpawnT >= 6.5 && asteroids.length < 2) {
+                asteroidSpawnT = 0; spawnAsteroidGate();
             }
 
             const shipY = viewH - 76 - shipLift;
-            if (asteroids.length > 0) {
-                for (let i = asteroids.length - 1; i >= 0; i--) {
-                    const a = asteroids[i];
-                    a.x += a.vx * dt; a.y += a.vy * dt; a.rot += (a.vRot || 0) * dt;
-                    if (a.hitCd > 0) a.hitCd -= dt;
-                    if (a.hitCd <= 0 && Math.hypot(a.x - shipX, a.y - shipY) < a.r + 14) { a.hitCd = 0.9; applyHullImpact(0.5, 16); }
-                    if (a.y > viewH + a.r + 50 || a.hp <= 0) asteroids.splice(i, 1);
-                }
+            for (let i = asteroids.length - 1; i >= 0; i--) {
+                const a = asteroids[i];
+                a.x += a.vx * dt;
+                a.y += a.vy * dt;
+                a.rot += (a.vRot || 0) * dt;
+                if (a.hitCd > 0) a.hitCd -= dt;
+                if (a.hitCd <= 0 && Math.hypot(a.x - shipX, a.y - shipY) < a.r + 14) { a.hitCd = 0.85; damage(0.5, 16); }
+                if (a.y > viewH + a.r + 40) asteroids.splice(i, 1);
             }
 
             if (flyInTimer > 0) {
@@ -1324,10 +1131,11 @@
                 const cy = viewH - 76 - shipLift;
                 for (let i = coins.length - 1; i >= 0; i--) {
                     const c = coins[i];
-                    if (Math.hypot(c.x - shipX, c.y - cy) < c.r + 40) { coins.splice(i, 1); state.coins += 2; runCoins += 2; score += 3; sfxCoin(); markHudDirty(); }
+                    if (Math.hypot(c.x - shipX, c.y - cy) < c.r + 40) { coins.splice(i, 1); state.coins += 2; runCoins += 2; score += 3; sfxCoin(); save(); updateHUD(); }
                 }
-                if (shipLift >= viewH - 125) { coins.length = 0; save(); startFlyInToBoss(resolveSectorBossKey(sectorIdx, rushRemaining > 1 ? rushRemaining - 1 : 0)); }
+                if (shipLift >= viewH - 125) { coins = []; startFlyInToBoss(resolveSectorBossKey(sectorIdx, rushRemaining > 1 ? rushRemaining - 1 : 0)); }
             } else {
+                if (waveClearTimer > 0) waveClearTimer = Math.max(0, waveClearTimer - dt);
                 if (invuln > 0) invuln = Math.max(0, invuln - dt);
                 if (shdDelay > 0) shdDelay = Math.max(0, shdDelay - dt);
                 else if (shield < 100) {
@@ -1342,49 +1150,42 @@
                     boss.cd += dt;
                     if (boss.cd >= Math.max(1.2, 1.7 / Math.min(1.2, m))) {
                         boss.cd = 0;
-                        targets.push({ active: true, x: boss.x, y: boss.y + 46, vx: (shipX - boss.x) * 0.25, vy: 165, r: 22, hp: 2, shard: false, type: 'hazard' });
+                        targets.push({ x: boss.x, y: boss.y + 46, vx: (shipX - boss.x) * 0.25, vy: 165, r: 22, hp: 2, type: 'hazard' });
                     }
-                } else if (phase === 'flight' && !waveEnding && spawnT >= Math.max(0.58, 0.85 / ((sec.speed / 2.3) * Math.min(1.2, m)))) {
+                } else if (phase === 'flight' && spawnT >= Math.max(0.58, 0.85 / ((sec.speed / 2.3) * Math.min(1.2, m)))) {
                     spawnT = 0;
-                    const roll = Math.random(); let type = 'core', hp = 1;
+                    const roll = Math.random(); let type = 'core';
                     if (!heartSpawnedThisRun && lives < 4 && roll < (lives <= 2 ? 0.06 : 0.02)) { heartSpawnedThisRun = true; type = 'heart'; }
                     else if (violetBotsLeft > 0 && lives <= 2 && roll < 0.1) { violetBotsLeft--; type = 'violet_bot'; }
                     else if (roll < 0.16) type = 'bot';
-                    else if (roll < 0.16 + sec.pulseRatio) { type = 'pulse'; hp = 3; }
-                    else if (roll < 0.16 + sec.pulseRatio + sec.hazardRatio) { type = 'hazard'; hp = 2; }
-                    targets.push({ active: true, x: lane.left + 36 + Math.random() * Math.max(40, lane.width - 72), y: -24, vx: (Math.random() - 0.5) * 42, vy: sec.speed * 54, r: 24, hp, shard: false, type });
+                    else if (roll < 0.46) type = 'hazard';
+                    targets.push({ x: lane.left + 36 + Math.random() * Math.max(40, lane.width - 72), y: -24, vx: (Math.random() - 0.5) * 42, vy: sec.speed * 54, r: 24, hp: type === 'hazard' ? 2 : 1, type });
                 }
                 for (let i = targets.length - 1; i >= 0; i--) {
                     const t = targets[i]; t.x += t.vx * dt; t.y += t.vy * dt;
                     if (t.x < lane.left + 28 || t.x > lane.right - 28) t.vx *= -1;
                     if (Math.hypot(t.x - shipX, t.y - shipY) < t.r + 32) {
                         targets.splice(i, 1);
-                        if (t.type === 'heart') { lives = Math.min(4, lives + 1); sfxHeal(); toast('🫀 +1 Hull core'); markHudDirty(); }
-                        else if (t.type === 'violet_bot') { lives = Math.min(4, lives + 2); shield = 100; sfxHeal(); markHudDirty(); }
-                        else if (t.type === 'bot') { applyBotRepair(); }
-                        else if (t.type === 'pulse') applyHullImpact(2.0, 35);
-                        else if (t.type === 'pulse_shard') applyHullImpact(0.8, 18);
-                        else if (t.type === 'hazard_shard') applyHullImpact(0.4, 12);
-                        else applyHullImpact(1.0, 24);
-                    } else if (t.y > viewH + t.r + 50) {
+                        if (t.type === 'heart') { lives = Math.min(4, lives + 1); sfxHeal(); toast('+1 Hull core'); updateHUD(); }
+                        else if (t.type === 'violet_bot') { lives = Math.min(4, lives + 2); shield = 100; sfxHeal(); save(); updateHUD(); }
+                        else if (t.type === 'bot') { shield = Math.min(100, shield + 28); shdDelay = 0.2; state.coins += 2; runCoins += 2; sfxHeal(); save(); updateHUD(); }
+                        else damage(0.75, 22);
+                    } else if (t.y > viewH + 24) {
                         targets.splice(i, 1);
-                        if (!waveEnding && t.type === 'hazard') applyHullImpact(1.0, 24);
+                        if (t.type === 'core' && waveClearTimer <= 0) damage(0.5, 9);
                     }
                 }
             }
-            if (hudDirty) updateHUD();
         }
 
-        for (let i = 0; i < asteroids.length; i++) {
-            const a = asteroids[i];
-            ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(a.rot || 0);
-            drawNodeBadge(0, 0, a.r + 4, a.hp < a.maxHp ? `🪨${a.hp}` : '🪨', '#cbd5e1', 'rgba(30,41,59,0.92)');
+        asteroids.forEach(a => {
+            ctx.save();
+            ctx.translate(a.x, a.y);
+            ctx.rotate(a.rot || 0);
+            drawNodeBadge(0, 0, a.r + 4, a.hp > 1 ? `A${a.hp}` : 'AST', '#cbd5e1', 'rgba(30,41,59,0.92)');
             ctx.restore();
-        }
-        for (let i = 0; i < coins.length; i++) {
-            const c = coins[i];
-            drawNodeBadge(c.x, c.y, c.r + 4, '🪙', '#facc15', 'rgba(38,27,6,0.92)');
-        }
+        });
+        coins.forEach(c => drawNodeBadge(c.x, c.y, c.r + 4, 'ZXS', '#facc15', 'rgba(38,27,6,0.92)'));
 
         if (boss) {
             const bm = BOSS_META[boss.key] || BOSS_META.aegis;
@@ -1396,17 +1197,13 @@
             }
         }
 
-        for (let i = 0; i < targets.length; i++) {
-            const t = targets[i];
-            if (t.type === 'heart') drawNodeBadge(t.x, t.y, t.r + 4, '🫀', '#4ade80', 'rgba(6,40,24,0.92)');
-            else if (t.type === 'violet_bot') drawNodeBadge(t.x, t.y, t.r + 4, '🟣', '#c084fc', 'rgba(36,12,56,0.92)');
-            else if (t.type === 'bot') drawNodeBadge(t.x, t.y, t.r + 4, '🤖', '#facc15', 'rgba(36,28,8,0.92)');
-            else if (t.type === 'pulse') drawNodeBadge(t.x, t.y, t.r + 4, '⚪', '#f8fafc', 'rgba(51,65,85,0.92)');
-            else if (t.type === 'pulse_shard') drawNodeBadge(t.x, t.y, t.r, '▫️', '#e2e8f0', 'rgba(30,41,59,0.9)');
-            else if (t.type === 'hazard') drawNodeBadge(t.x, t.y, t.r + 4, '🔴', '#ff3b5c', 'rgba(42,10,18,0.92)');
-            else if (t.type === 'hazard_shard') drawNodeBadge(t.x, t.y, t.r, '🔸', '#fb7185', 'rgba(56,12,24,0.9)');
-            else drawNodeBadge(t.x, t.y, t.r + 4, '🔵', '#38bdf8', 'rgba(8,32,58,0.92)');
-        }
+        targets.forEach(t => {
+            if (t.type === 'heart') return drawNodeBadge(t.x, t.y, t.r + 4, '+HP', '#4ade80', 'rgba(6,40,24,0.92)');
+            if (t.type === 'violet_bot') return drawNodeBadge(t.x, t.y, t.r + 4, 'BIO', '#c084fc', 'rgba(36,12,56,0.92)');
+            if (t.type === 'bot') return drawNodeBadge(t.x, t.y, t.r + 4, 'BOT', '#facc15', 'rgba(36,28,8,0.92)');
+            if (t.type === 'hazard') return drawNodeBadge(t.x, t.y, t.r + 4, 'HZD', '#ff3b5c', 'rgba(42,10,18,0.92)');
+            return drawNodeBadge(t.x, t.y, t.r + 4, 'DRN', '#38bdf8', 'rgba(8,32,58,0.92)');
+        });
 
         for (let i = bolts.length - 1; i >= 0; i--) { const b = bolts[i]; ctx.strokeStyle = b.color; ctx.globalAlpha = b.life; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke(); b.life -= 8 * dt; if (b.life <= 0) bolts.splice(i, 1); }
         for (let i = rocketsFx.length - 1; i >= 0; i--) {
@@ -1438,13 +1235,10 @@
     el('start-btn').addEventListener('click', () => startRun(state.selected));
     el('hangar-btn').addEventListener('click', () => { renderHangar(); el('hangar-menu').classList.remove('hidden'); });
     el('jukebox-btn').addEventListener('click', () => { renderJukebox(); el('jukebox-menu').classList.remove('hidden'); });
-    el('pilot-btn').addEventListener('click', () => {
-        if (state.unlocked < UNLOCK_SECTOR_REQ && !state.campaignDone) return;
-        renderPilotsRoster(); el('pilots-menu').classList.remove('hidden');
-    });
+    el('pilot-btn').addEventListener('click', () => { renderPilotsRoster(); el('pilots-menu').classList.remove('hidden'); });
     el('ng-btn').addEventListener('click', () => { state.ngCycle++; state.unlocked = 0; state.selected = 0; sfxFanfare(); save(); syncMenu(); });
-    el('intro-buy-msl').addEventListener('click', () => { initAudio(); if (state.coins < 65) return toast('Need 65 ZXS'); state.coins -= 65; state.rockets++; sfxHeal(); save(); markHudDirty(); openBossIntro(); });
-    el('intro-refill-shd').addEventListener('click', () => { initAudio(); if (state.coins < 40) return toast('Need 40 ZXS'); state.coins -= 40; shield = 100; sfxHeal(); save(); markHudDirty(); openBossIntro(); });
+    el('intro-buy-msl').addEventListener('click', () => { initAudio(); if (state.coins < 65) return toast('Need 65 ZXS'); state.coins -= 65; state.rockets++; sfxHeal(); save(); updateHUD(); openBossIntro(); });
+    el('intro-refill-shd').addEventListener('click', () => { initAudio(); if (state.coins < 40) return toast('Need 40 ZXS'); state.coins -= 40; shield = 100; sfxHeal(); save(); updateHUD(); openBossIntro(); });
     el('intro-engage').addEventListener('click', engageBoss);
     document.querySelectorAll('.close-btn').forEach(b => b.addEventListener('click', () => { b.closest('.overlay').classList.add('hidden'); syncMenu(); }));
     const togglePause = () => {
