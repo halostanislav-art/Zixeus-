@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>ZIXEUS v100.5 — Arcade Boss Rush</title>
+<title>ZIXEUS v100.6 — Arcade Boss Rush</title>
 <meta name="theme-color" content="#030407">
 <style>
 :root { --accent:#00e5a0; --gold:#facc15; --danger:#ff3b5c; --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px); --pc-lane:640px; }
@@ -143,7 +143,7 @@ h1{font-size:1.48rem;letter-spacing:2.5px;font-weight:900;color:#fef08a}
 <img id="boot-banner-bg" class="boot-banner-bg" alt="">
 <div class="boot-scrim"></div>
 <div class="boot-inner">
-<div class="tagline-title">ZIXEUS v100.5 • STARTER PILOT LOCK</div>
+<div class="tagline-title">ZIXEUS v100.6 • STARTER PILOT LOCK</div>
 <div style="width:100%;">
 <div class="wave-loader"><div id="wave-fill" class="wave-fill"></div></div>
 <div class="wave-meta"><span id="wave-label">Loading assets...</span><span id="wave-pct">0%</span></div>
@@ -297,7 +297,7 @@ h1{font-size:1.48rem;letter-spacing:2.5px;font-weight:900;color:#fef08a}
 <div id="pilots-menu" class="overlay center no-bg hidden">
 <div class="modal-card">
 <h1 style="font-size:1.42rem;flex:0 0 auto;">🏅 PILOT ROSTER</h1>
-<div id="pilots-status" class="sub" style="color:#fef08a;flex:0 0 auto;">Starter pilot locked. Unlock bosses at 160 ZXS or Sector 50.</div>
+<div id="pilots-status" class="sub" style="color:#fef08a;flex:0 0 auto;">Unlock pilots every 50 sectors (50/100/150/200) or 160 ZXS.</div>
 <div class="modal-scroll" id="pilots-list"></div>
 <button class="btn primary close-btn" style="width:100%;flex:0 0 auto;">BACK</button>
 </div>
@@ -354,11 +354,18 @@ h1{font-size:1.48rem;letter-spacing:2.5px;font-weight:900;color:#fef08a}
 (() => {
 const KEY = 'zixeus_protocol_v58';
 const TOTAL_SECTORS = 200;
-const UNLOCK_SECTOR_REQ = 49;
 const PILOT_UNLOCK_COST = 160;
 const MAX_COLLECT_COINS = 20;
 const VOL_STEPS = [0, 0.25, 0.5, 0.75, 1.0];
 const DIRS = ['', './', 'assets/', './assets/', 'img/', 'images/'];
+const GITHUB_RAW_BASE = ''; // Optional: e.g. 'https://raw.githubusercontent.com/<user>/<repo>/<branch>/assets/'
+
+const PILOT_MILESTONES = {
+aegis:  { reqUnlocked: 49,  label: 'Sector 50' },
+vortex: { reqUnlocked: 99,  label: 'Sector 100' },
+chrono: { reqUnlocked: 149, label: 'Sector 150' },
+omega:  { reqUnlocked: 199, label: 'Sector 200' }
+};
 
 const SHIPS = [
 { id: 'falcon', name: 'ZX-01 Falcon', tag: '🚀', pngs: ['ship-falcon.png', 'zx-01-falcon.png', 'falcon.png'], role: 'VANGUARD', price: 0, shieldMul: 1.0, regen: 5.0, dmg: 1.05, shots: 1, weapon: '1x PULSE', shipColor: '#00e5a0', beamColor: '#34d399', rocketColor: '#6ee7b7' },
@@ -523,6 +530,13 @@ const m = PILOT_META[state.activePilot];
 return { color: m.color, beam: m.beam, rocket: m.rocket, label: `${s.name} • ${m.short}` };
 }
 return { color: s.shipColor, beam: s.beamColor, rocket: s.rocketColor, label: s.name };
+};
+
+const pilotMilestoneUnlocked = key => {
+if (key === 'zixeus' || state.starterPilot === key || state.unlockedPilots.includes(key)) return true;
+if (state.campaignDone) return true;
+const ms = PILOT_MILESTONES[key];
+return ms ? state.unlocked >= ms.reqUnlocked : false;
 };
 
 const el = id => document.getElementById(id);
@@ -714,7 +728,11 @@ if (el('wave-label')) el('wave-label').textContent = pct >= 100 ? 'Ready for lau
 if (pct >= 100) bootReady = true;
 }
 function loadImg(names, label, cb) {
-const urls = []; for (const n of names) for (const d of DIRS) urls.push(`${d}${n}`);
+const urls = [];
+for (const n of names) {
+for (const d of DIRS) urls.push(`${d}${n}`);
+if (GITHUB_RAW_BASE) urls.push(`${GITHUB_RAW_BASE.replace(/\/+$/, '')}/${n}`);
+}
 let i = 0; const next = () => { if (i >= urls.length) { bumpLoad(label); return cb(null, ''); } const img = new Image(), u = urls[i++]; img.onload = () => img.naturalWidth > 0 ? (bumpLoad(label), cb(img, u)) : next(); img.onerror = next; img.src = u; }; next();
 }
 function avatarHtml(key) {
@@ -795,19 +813,20 @@ el('boot-screen').classList.add('hidden'); speakPilot(selectedStarter, 'lock', t
 });
 
 function renderPilotsRoster() {
-const canBySector = state.unlocked >= UNLOCK_SECTOR_REQ || state.campaignDone;
-el('pilots-status').textContent = `🏅 Starter: ${PILOT_META[state.starterPilot]?.short || 'Zixeus'} • Sector 50: ${canBySector ? '🔓 UNLOCKED' : `🔒 ${state.unlocked + 1}/50`} • 💎 ${state.coins}`;
+const reached = state.campaignDone ? TOTAL_SECTORS : Math.min(TOTAL_SECTORS, state.unlocked + 1);
+el('pilots-status').textContent = `🏅 Starter: ${PILOT_META[state.starterPilot]?.short || 'Zixeus'} • Progress: ${reached}/${TOTAL_SECTORS} • 💎 ${state.coins}`;
 const keys = ['zixeus', 'aegis', 'vortex', 'chrono', 'omega'];
 el('pilots-list').innerHTML = keys.map(k => {
-const m = PILOT_META[k], isStarter = state.starterPilot === k;
-const isUnlocked = k === 'zixeus' || isStarter || state.unlockedPilots.includes(k) || canBySector;
+const m = PILOT_META[k], ms = PILOT_MILESTONES[k], isStarter = state.starterPilot === k;
+const isUnlocked = pilotMilestoneUnlocked(k);
 const isActive = state.activePilot === k;
 const medal = k === 'omega' ? '🏆' : (isUnlocked ? '🎖️' : '🔒');
+const milestoneTxt = ms ? `${ms.label} (${Math.min(reached, ms.reqUnlocked + 1)}/${ms.reqUnlocked + 1})` : 'Core Pilot';
 let actionHtml = '';
 if (isActive) actionHtml = `<button class="btn active" style="flex:0 0 auto;" disabled>ACTIVE</button>`;
 else if (isUnlocked) actionHtml = `<button class="btn gold" data-equip-pilot="${k}" style="flex:0 0 auto;">🔓 EQUIP</button>`;
 else actionHtml = `<button class="btn" data-buy-pilot="${k}" style="flex:0 0 auto;" ${state.coins < PILOT_UNLOCK_COST ? 'disabled' : ''}>🔒 ${PILOT_UNLOCK_COST}</button>`;
-return `<div class="shop-item ${isActive ? 'active-row' : ''}" style="gap:10px;"><div class="ship-thumb" style="border-color:${isActive ? '#00e5a0' : m.color}">${avatarHtml(k)}</div><div style="flex:1;"><strong>${medal} ${m.name}</strong><div style="font-size:.69rem;color:#cbd5e1;">${k === 'zixeus' ? 'Core Pilot' : (isStarter ? 'Starter Lock' : (isUnlocked ? 'Unlocked' : `Locked • 💎 ${PILOT_UNLOCK_COST} or Sec 50`))}</div></div>${actionHtml}</div>`;
+return `<div class="shop-item ${isActive ? 'active-row' : ''}" style="gap:10px;"><div class="ship-thumb" style="border-color:${isActive ? '#00e5a0' : m.color}">${avatarHtml(k)}</div><div style="flex:1;"><strong>${medal} ${m.name}</strong><div style="font-size:.69rem;color:#cbd5e1;">${k === 'zixeus' ? 'Core Pilot' : (isStarter ? 'Starter Lock' : (isUnlocked ? `Unlocked • ${milestoneTxt}` : `${milestoneTxt} or 💎 ${PILOT_UNLOCK_COST}`))}</div></div>${actionHtml}</div>`;
 }).join('');
 el('pilots-list').querySelectorAll('[data-equip-pilot]').forEach(b => b.addEventListener('click', () => { initAudio(); state.activePilot = b.dataset.equipPilot; save(); syncMenu(); renderPilotsRoster(); speakPilot(state.activePilot, 'select', true); }));
 el('pilots-list').querySelectorAll('[data-buy-pilot]').forEach(b => b.addEventListener('click', () => {
@@ -1033,7 +1052,9 @@ if (state.jukeboxRuns > 0) state.jukeboxRuns = Math.max(0, state.jukeboxRuns - 1
 const gain = Math.max(8, Math.round((breached ? sec.zxs * 0.3 : sec.zxs * (1 + (stars - 1) * 0.1)) * (1 + state.ngCycle * 0.15)));
 state.coins += gain; runCoins += gain; state.pointsBank += score; state.best = Math.max(state.best, score);
 state.stars[sectorIdx] = Math.max(state.stars[sectorIdx] || 0, stars);
+if (!breached) {
 if (sectorIdx < TOTAL_SECTORS - 1) state.unlocked = Math.max(state.unlocked, sectorIdx + 1); else state.campaignDone = true;
+}
 save(); syncMenu();
 ['hud','boss-hud','rocket-btn','surge-btn'].forEach(id => el(id).classList.add('hidden'));
 el('end-wall-bg').src = art.walls[wallKey]?.src || art.bg || '';
@@ -1042,7 +1063,7 @@ el('end-banner').classList.toggle('down-banner', breached);
 el('end-title').textContent = breached ? '💀 BREACHED' : `${medalForStars(stars) || '🏆'} SECTOR CLEARED`;
 el('end-summary').innerHTML = `${state.nick} • #${sectorIdx + 1}/${TOTAL_SECTORS} ${sec.title} • ${starsHtml(stars)}`;
 const defeatLine = BOSS_VOX[wallKey]?.defeat?.[0] || 'Next sector unlocked.';
-el('end-note').textContent = defeatLine;
+el('end-note').textContent = breached ? 'Breached without victory — next sector remains locked.' : defeatLine;
 if (!breached) speakBoss(wallKey, 'defeat', true);
 el('next-btn').classList.toggle('hidden', breached);
 el('end-stats').innerHTML = [[score,'Score'],[maxCombo,'🔥 Combo'],[`+${gain}`,'💎 ZXS'],[`${acc}%`,'Acc']].map(([v,l]) => `<div class="stat-box done"><strong>${v}</strong><span>${l}</span></div>`).join('');
