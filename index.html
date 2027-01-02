@@ -1434,7 +1434,7 @@ if (paused) { stopSynth(); cancelSpeech(); } else startSynth(true);
 el('hud-pause').addEventListener('click', togglePause); el('resume-btn').addEventListener('click', togglePause);
 el('pause-hud-btn').addEventListener('click', () => { const c = el('pause-menu').querySelector('.pause-card'); c.classList.add('hidden'); const once = () => { c.classList.remove('hidden'); el('pause-menu').removeEventListener('click', once); }; el('pause-menu').addEventListener('click', once); });
 el('restart-btn').addEventListener('click', () => { el('pause-menu').classList.add('hidden'); startRun(sectorIdx); });
-const toMenu = () => { playing = false; paused = false; introOpen = false; flyInTimer = 0; shipLift = 0; shipGone = false; stopSynth(); cancelSpeech(); ['hud','boss-hud','rocket-btn','surge-btn','pause-menu','end-menu','boss-intro','pilots-menu',ranks-menu'].forEach(id => el(id).classList.add('hidden')); el('start-menu').classList.remove('hidden'); syncMenu(); };
+const toMenu = () => { playing = false; paused = false; introOpen = false; flyInTimer = 0; shipLift = 0; shipGone = false; stopSynth(); cancelSpeech(); ['hud','boss-hud','rocket-btn','surge-btn','pause-menu','end-menu','boss-intro','pilots-menu','ranks-menu'].forEach(id => el(id).classList.add('hidden')); el('start-menu').classList.remove('hidden'); syncMenu(); };
 el('hud-menu').addEventListener('click', toMenu); el('menu-btn').addEventListener('click', toMenu); el('end-menu-btn').addEventListener('click', toMenu);
 el('retry-btn').addEventListener('click', () => startRun(sectorIdx));
 el('next-btn').addEventListener('click', () => { const nextIdx = sectorIdx < TOTAL_SECTORS - 1 ? sectorIdx + 1 : 0; state.selected = nextIdx; save(); startRun(nextIdx); });
